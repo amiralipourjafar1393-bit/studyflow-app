@@ -513,6 +513,102 @@ function renderRunner(run){
  return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(run.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
 }
 
+let lastQuizPrompt='';
+function parseAIJson(raw){
+ let source=String(raw||'').trim();
+ source=source.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'').trim();
+ const first=source.indexOf('{'),last=source.lastIndexOf('}');
+ if(first<0||last<=first)throw new Error('ساختار JSON پیدا نشد.');
+ return JSON.parse(source.slice(first,last+1));
+}
+function selectedQuizCourseName(){
+ const el=$('#quizCourseFilter'),opt=el?.selectedOptions?.[0];
+ return !el||el.value==='all'?'همه درس‌ها':(opt?.textContent||'درس انتخاب‌شده');
+}
+function buildQuizAIPrompt(){
+ const mode=$('#quizModeFilter').value,course=selectedQuizCourseName(),topic=$('#quizTopic').value.trim()||'مباحث اصلی درس',level=$('#quizLevel').value,count=Math.max(1,Math.min(30,+$('#quizQuestionCount').value||10)),grade=gradeNames[state.profile.grade]||'هشتم';
+ const schema=mode==='essay'
+  ?'هر عضو questions باید فیلدهای type برابر "essay"، text، maxPoints (عدد مثبت؛ مجموع بارم همه سؤال‌ها دقیقاً ۲۰ شود)، rubric (معیارهای تقسیم نمره به بندهای روشن)، و sampleAnswer (پاسخ نمونه کامل برای راهنمای دبیر؛ به دانش‌آموز نشان داده نمی‌شود) داشته باشد.'
+  :'هر عضو questions باید فیلدهای type برابر "mcq"، text، options (دقیقاً چهار گزینه رشته‌ای و متمایز)، correctIndex (عدد صفر تا سه)، و explanation (توضیح علمی کوتاه پاسخ درست) داشته باشد. فقط یک گزینه درست باشد.';
+ return 'برای دانش‌آموز پایه '+grade+'، درس «'+course+'»، از مبحث «'+topic+'» یک آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در سطح «'+level+'» با دقیقاً '+count+' سؤال طراحی کن. زبان فارسی و سطح آموزشی مناسب پایه را رعایت کن. سؤال‌ها دقیق، متنوع، مستقل و منطبق با محتوای درسی باشند؛ از مطلب نامطمئن یا خارج از محدوده استفاده نکن و سؤال تکراری نساز.\n\n'+schema+'\n\nخروجی فقط یک شیء JSON معتبر و بدون Markdown یا کدبلاک باشد، به این شکل: {"questions":[...]}. هیچ متن توضیحی بیرون JSON ننویس. پاسخ صحیح و پاسخ نمونه فقط در فیلدهای مخصوص خودشان قرار بگیرند.';
+}
+function handoffToChatGPT(prompt){
+ lastQuizPrompt=prompt;
+ const preview=$('#quizPromptPreview');
+ if(preview){preview.textContent=prompt;preview.classList.remove('hidden')}
+ const copy=$('#copyQuizPrompt');if(copy)copy.disabled=false;
+ let copied=false;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(prompt).then(()=>notify('دستور کپی شد؛ در ChatGPT آن را جای‌گذاری و ارسال کن.')).catch(()=>notify('دستور آماده شد؛ از کادر نمایش‌داده‌شده آن را کپی کن.'));
+   copied=true;
+  }
+ }catch{}
+ const win=window.open('https://chatgpt.com/','_blank','noopener,noreferrer');
+ if(!win)notify(copied?'دستور کپی شد؛ ChatGPT را باز و آن را جای‌گذاری کن.':'بازشدن خودکار مسدود شد؛ دستور را از کادر کپی کن و ChatGPT را باز کن.');
+}
+function generateQuizWithAI(){
+ if($('#quizCourseFilter').value==='all'){notify('برای ساخت سؤال، ابتدا یک درس مشخص انتخاب کن.');return}
+ handoffToChatGPT(buildQuizAIPrompt());
+}
+function importAIQuestions(){
+ try{
+  const payload=parseAIJson($('#aiQuestionImport').value),items=Array.isArray(payload)?payload:payload.questions;
+  if(!Array.isArray(items)||!items.length)throw new Error('فهرست questions در پاسخ پیدا نشد.');
+  if(items.length>30)throw new Error('در هر نوبت حداکثر ۳۰ سؤال وارد کن.');
+  const mode=$('#quizModeFilter').value,courseId=$('#quizCourseFilter').value;
+  if(courseId==='all')throw new Error('برای ثبت سؤال‌ها ابتدا یک درس مشخص انتخاب کن.');
+  const added=[];
+  for(const item of items){
+   const text=String(item.text||item.question||'').trim();
+   if(!text)continue;
+   const type=String(item.type||mode).toLowerCase();
+   if(mode==='mcq'){
+    const options=Array.isArray(item.options)?item.options.map(x=>typeof x==='string'?x:String(x.label||x.text||'')).map(x=>x.trim()):[];
+    const correct=Number(item.correctIndex??item.correct??item.correctAnswerIndex);
+    if((type!=='mcq'&&type!=='multiple_choice'&&type!=='multiple-choice')||options.length!==4||options.some(x=>!x)||!Number.isInteger(correct)||correct<0||correct>3)continue;
+    added.push({id:uid(),type:'mcq',courseId,text,options,correct,explanation:String(item.explanation||'')});
+   }else{
+    if(type!=='essay'&&type!=='descriptive'&&type!=='short_answer')continue;
+    const rawPoints=Number(item.maxPoints??item.points)||5;
+    const maxPoints=Math.max(0.5,Math.min(20,Math.round(rawPoints*2)/2));
+    added.push({id:uid(),type:'essay',courseId,text,maxPoints,rubric:String(item.rubric||''),sampleAnswer:String(item.sampleAnswer||item.modelAnswer||'')});
+   }
+  }
+  if(!added.length)throw new Error('هیچ سؤال معتبری پیدا نشد. نوع سؤال و قالب JSON را بررسی کن.');
+  state.questions.push(...added);save();$('#aiQuestionImport').value='';notify(fa(added.length)+' سؤال به بانک اضافه شد.');
+ }catch(e){notify('ورود سؤال‌ها ناموفق بود: '+e.message)}
+}
+function requestEssayGrade(){
+ const run=state.quizRun;if(!run||run.mode!=='essay')return;
+ const unanswered=run.ids.filter(id=>!String(run.answers[id]||'').trim()).length;
+ if(unanswered&&!confirm(fa(unanswered)+' سؤال بدون پاسخ مانده است. با همین وضعیت برای تصحیح بفرستم؟'))return;
+ const entries=run.ids.map((id,i)=>{
+  const q=state.questions.find(x=>x.id===id);
+  return {id,index:i+1,question:q?.text||'',student_answer:run.answers[id]||'',max_points:q?.maxPoints||5,rubric:q?.rubric||'بر اساس درستی علمی، کامل‌بودن و روش استدلال نمره بده.',sample_answer:q?.sampleAnswer||''};
+ });
+ const total=entries.reduce((a,x)=>a+x.max_points,0);
+ const prompt='نقش دبیر دقیق و منصف را برای تصحیح آزمون تشریحی دانش‌آموز پایه '+(gradeNames[state.profile.grade]||'هشتم')+' داشته باش. پاسخ‌ها را بر اساس معیارها و بارم هر سؤال ارزیابی کن. برای پاسخ‌های درست اما ناقص نمره جزئی بده؛ اشتباه علمی را مشخص کن؛ برای هر سؤال بازخورد آموزشی کوتاه و محترمانه بنویس. پاسخ نمونه راهنمای تصحیح است، نه تنها عبارت قابل قبول؛ پاسخ هم‌معنی و استدلال درست را بپذیر. نمره هر سؤال نباید از بارم آن بیشتر شود.\n\nاطلاعات آزمون:\n'+JSON.stringify(entries)+'\n\nفقط JSON معتبر و بدون Markdown برگردان، با این ساختار: {"earnedPoints":0,"totalPoints":'+total+',"overallFeedback":"بازخورد کلی","questions":[{"id":"شناسه دقیق سؤال","earnedPoints":0,"maxPoints":5,"feedback":"توضیح و نکته آموزشی","strengths":["نکته درست"],"improvements":["نکته قابل بهبود"]}]}. برای تمام شناسه‌ها دقیقاً یک نتیجه بده.';
+ handoffToChatGPT(prompt);
+}
+function importEssayGrade(){
+ const run=state.quizRun;if(!run||run.mode!=='essay')return;
+ try{
+  const result=parseAIJson($('#essayGradeImport').value),grades=Array.isArray(result.questions)?result.questions:[];
+  if(grades.length!==run.ids.length)throw new Error('تعداد نتیجه‌های تصحیح با تعداد سؤال‌های آزمون یکسان نیست.');
+  let total=0,earned=0;const questionGrades=[];
+  for(const id of run.ids){
+   const g=grades.find(x=>String(x.id)===String(id));if(!g)throw new Error('نتیجهٔ یکی از سؤال‌ها پیدا نشد.');
+   const q=state.questions.find(x=>x.id===id),max=Math.max(0.5,Number(q?.maxPoints)||Number(g.maxPoints)||5);
+   const score=Number(g.earnedPoints);
+   if(!Number.isFinite(score)||score<0||score>max)throw new Error('نمرهٔ یکی از سؤال‌ها معتبر نیست.');
+   total+=max;earned+=score;
+   questionGrades.push({id,earnedPoints:score,maxPoints:max,feedback:String(g.feedback||''),strengths:Array.isArray(g.strengths)?g.strengths:[],improvements:Array.isArray(g.improvements)?g.improvements:[]});
+  }
+  const record={id:uid(),type:'essay',title:run.title,date:today(),earnedPoints:earned,totalPoints:total,percent:Math.round(earned/Math.max(1,total)*100),overallFeedback:String(result.overallFeedback||''),questions:questionGrades};
+  state.quizResults.push(record);state.quizRun=null;clearInterval(window.quizClock);save();renderQuiz();notify('تصحیح آزمون ثبت شد: '+fa(earned)+' از '+fa(total));
+ }catch(e){notify('ثبت تصحیح ناموفق بود: '+e.message)}
+}
 function refreshAICourses(){const grade=$('#aiGrade').value||state.profile.grade;const track=+grade<10?'general':($('#aiTrack').value||state.profile.track||'general');$('#aiTrackWrap').classList.toggle('hidden',+grade<10);const names=[...subjectsFor(grade,track),...state.courses.filter(c=>c.grade===grade&&['custom','school'].includes(c.source)&&c.active!==false).map(c=>c.name)];const unique=[...new Set(names)];const old=$('#aiCourse').value;$('#aiCourse').innerHTML=unique.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')||'<option value="">درسی برای این پایه وجود ندارد</option>';if(unique.includes(old))$('#aiCourse').value=old;}
 function renderAI(){$('#aiGrade').value=state.profile.grade;$('#aiTrack').value=state.profile.track||'general';refreshAICourses();$('#aiToolSelect').innerHTML=state.aiTools.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('#aiToolsList').innerHTML=state.aiTools.map(t=>`<div class="ai-tool"><div class="ai-logo">${esc(t.mark||t.name.slice(0,1))}</div><div class="ai-tool-info"><strong>${esc(t.name)}</strong><small>${esc(t.desc||t.url)}</small></div><button class="btn small soft" data-action="open-ai" data-id="${t.id}">بازکردن</button>${t.builtin?'':`<button class="mini-btn" data-action="delete-ai" data-id="${t.id}">×</button>`}</div>`).join('');if(!promptText)makePrompt()}
 function renderProgress(){const total=state.sessions.reduce((a,s)=>a+(+s.minutes||0),0);const start=new Date();start.setDate(start.getDate()-weekdayIndex(start));const days=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=toISO(d),n=state.sessions.filter(s=>s.date===key).reduce((a,s)=>a+s.minutes,0);days.push({d,n})}$('#totalMinutes').textContent=fa(total)+' دقیقه';$('#totalSessions').textContent=fa(state.sessions.length);$('#doneTasks').textContent=fa(state.tasks.filter(t=>t.done).length);$('#avgMinutes').textContent=fa(Math.round(days.reduce((a,x)=>a+x.n,0)/7))+' دقیقه';const max=Math.max(30,...days.map(x=>x.n));$('#studyChart').innerHTML=days.map((x,i)=>`<div class="chart-col"><b>${fa(x.n)}</b><div class="chart-bar" style="height:${Math.max(4,x.n/max*100)}%"></div><small>${weekdays[i].slice(0,2)}</small></div>`).join('');const groups=activeCourses().map(c=>({name:c.name,minutes:state.sessions.filter(s=>s.courseId===c.id).reduce((a,s)=>a+s.minutes,0)})).filter(x=>x.minutes).sort((a,b)=>b.minutes-a.minutes);$('#courseBars').innerHTML=groups.length?groups.map((x,i)=>`<div class="bar-row"><span>${esc(x.name)}</span><div class="bar"><span style="width:${x.minutes/Math.max(...groups.map(a=>a.minutes))*100}%;background:${colors[i%colors.length][0]}"></span></div><b>${fa(x.minutes)}د</b></div>`).join(''):'<div class="empty">با ثبت جلسه مطالعه، گزارش هر درس اینجا ساخته می‌شود.</div>';const avg=state.quizResults.length?Math.round(state.quizResults.reduce((a,r)=>a+r.percent,0)/state.quizResults.length):null;$('#quizStats').innerHTML=avg===null?'<div class="empty">هنوز آزمونی انجام نداده‌ای.</div>':`<div class="result-card"><strong>${fa(avg)}٪</strong><div style="font-size:10px;color:#60758a">میانگین درصد آزمون‌های ذخیره‌شده · ${fa(state.quizResults.length)} آزمون</div></div>`}
