@@ -201,6 +201,16 @@ body.dark .mobile-nav button.active{background:#203c4a;color:#75ddce}
  .essay-grade-panel{padding:12px}
 }
 </style>
+<style id="essay-results-ux">
+.essay-result-item{margin-bottom:9px}
+.essay-result-details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper2);font-size:11px}
+.essay-result-details summary{cursor:pointer;font-weight:800;color:#4f6381;padding:3px}
+.essay-feedback-item{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.essay-feedback-item strong{font-size:12px;line-height:1.8}
+.essay-feedback-item p{margin:0;font-size:11px;line-height:1.9}
+.essay-feedback-good,.essay-feedback-next{font-size:10px;line-height:1.8;color:var(--muted)}
+body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
+</style>
 </head>
 <body>
 <div class="app">
@@ -316,7 +326,7 @@ body.dark .mobile-nav button.active{background:#203c4a;color:#75ddce}
       <button class="btn outline" data-action="new-question">＋ افزودن دستی</button>
       <button class="btn softblue" data-action="start-quiz">شروع آزمون</button>
     </div>
-    <div class="note" style="margin-top:12px">برای ساخت سؤال، درس‌یار یک دستور آماده به ChatGPT می‌دهد. پاسخ ساختاریافتهٔ آن را در کادر پایین وارد کن تا همهٔ سؤال‌ها یک‌جا به بانک اضافه شوند. سؤال‌ها پیش از ورود قابل بررسی‌اند.</div>
+    <div class="note" style="margin-top:12px">با زدن دکمه، دستور کپی و ChatGPT باز می‌شود؛ آن را جای‌گذاری و ارسال کن. سپس خروجی JSON را کپی و در کادر پایین وارد کن تا سؤال‌ها یک‌جا به بانک اضافه شوند. اتصال مستقیم API در این نسخه فعال نیست؛ کلید محرمانه داخل برنامهٔ عمومی ذخیره نمی‌شود.</div>
     <div class="field" style="margin-top:12px"><label>پاسخ ChatGPT (متن JSON سؤال‌ها)</label><textarea id="aiQuestionImport" rows="5" placeholder='{"questions":[...]} را اینجا جای‌گذاری کن.'></textarea></div>
     <div class="toolbar" style="margin-top:8px"><button class="btn soft" data-action="import-ai-questions">واردکردن سؤال‌ها به بانک</button><button class="btn outline" data-action="copy-quiz-prompt" id="copyQuizPrompt" disabled>کپی دستور ساخت سؤال</button></div>
     <div class="prompt-box hidden" id="quizPromptPreview" style="margin-top:10px;min-height:80px"></div>
@@ -511,7 +521,16 @@ function renderQuiz(){
  $('#quizResults').innerHTML=state.quizResults.length?state.quizResults.slice(-6).reverse().map(r=>{
   const essay=r.type==='essay',pct=essay?Math.round((+r.earnedPoints/Math.max(1,+r.totalPoints))*100):r.percent;
   const score=essay?fa(r.earnedPoints)+' از '+fa(r.totalPoints)+' نمره':fa(r.correct)+' از '+fa(r.total)+' درست';
-  return '<div class="data-row"><div class="grow"><strong>'+esc(r.title)+'</strong><small>'+dateLabel(r.date)+' · '+score+(essay&&r.overallFeedback?' · '+esc(r.overallFeedback.slice(0,100)):'')+'</small></div><span class="pill '+(pct>=70?'teal':'amber')+'">'+fa(pct)+'٪</span></div>';
+  let details='';
+  if(essay&&Array.isArray(r.questions)){
+   details='<details class="essay-result-details"><summary>دیدن تصحیح تک‌تک سؤال‌ها</summary>'+r.questions.map(g=>{
+    const q=state.questions.find(x=>x.id===g.id);
+    const strengths=Array.isArray(g.strengths)&&g.strengths.length?'<div class="essay-feedback-good">نکات درست: '+esc(g.strengths.join('، '))+'</div>':'';
+    const improvements=Array.isArray(g.improvements)&&g.improvements.length?'<div class="essay-feedback-next">برای بهترشدن: '+esc(g.improvements.join('، '))+'</div>':'';
+    return '<div class="essay-feedback-item"><strong>'+(q?esc(q.text):'سؤال')+'</strong><div class="pill blue">'+fa(g.earnedPoints)+' از '+fa(g.maxPoints)+' نمره</div><p>'+esc(g.feedback||'بازخوردی ثبت نشده است.')+'</p>'+strengths+improvements+'</div>';
+   }).join('')+'</details>';
+  }
+  return '<div class="essay-result-item"><div class="data-row"><div class="grow"><strong>'+esc(r.title)+'</strong><small>'+dateLabel(r.date)+' · '+score+(essay&&r.overallFeedback?' · '+esc(r.overallFeedback.slice(0,100)):'')+'</small></div><span class="pill '+(pct>=70?'teal':'amber')+'">'+fa(pct)+'٪</span></div>'+details+'</div>';
  }).join(''):'<div class="empty">بعد از انجام آزمون، نمره و بازخوردت اینجا ثبت می‌شود.</div>';
 }
 
