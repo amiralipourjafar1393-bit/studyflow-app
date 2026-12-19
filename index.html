@@ -185,6 +185,22 @@ body.dark .mobile-nav{background:rgba(23,36,61,.97);border-color:#2b3a56}
 body.dark .mobile-nav button{color:#a7b3ca}
 body.dark .mobile-nav button.active{background:#203c4a;color:#75ddce}
 </style>
+<style id="quiz-modes-ux">
+.quiz-builder{margin-bottom:14px}
+.quiz-builder .field label{font-size:11px}
+.quiz-builder .field input,.quiz-builder .field select,.quiz-builder .field textarea{font-size:13px}
+.quiz-builder .toolbar{gap:8px;flex-wrap:wrap}
+.quiz-builder .toolbar .btn{min-height:42px}
+.essay-grade-panel{padding:14px;background:var(--paper2);border:1px solid var(--line);border-radius:15px}
+.essay-grade-panel .panel-desc{font-size:11px;line-height:1.8}
+#quizRunner .runner-question{white-space:pre-wrap}
+@media(max-width:760px){
+ .quiz-builder{padding:13px}
+ .quiz-builder .toolbar .btn{flex:1 1 145px}
+ .quiz-builder .field textarea{min-height:120px}
+ .essay-grade-panel{padding:12px}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -685,7 +701,7 @@ document.addEventListener('click',e=>{
  case 'new-exam':newExam();break;case 'edit-exam':newExam(id);break;case 'delete-exam':if(confirm('این امتحان حذف شود؟')){state.exams=state.exams.filter(x=>x.id!==id);save();notify('امتحان حذف شد.')}break;case 'exam-plan':examPlan(id);break;
  case 'new-ai-tool':newAiTool();break;case 'open-ai':{const t=state.aiTools.find(x=>x.id===id);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}case 'delete-ai':if(confirm('این ابزار از فهرست حذف شود؟')){state.aiTools=state.aiTools.filter(x=>x.id!==id);save();notify('لینک حذف شد.')}break;case 'open-ai-selected':{const t=state.aiTools.find(x=>x.id===$('#aiToolSelect').value);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}
  case 'build-prompt':makePrompt();notify('پرامپت آماده شد.');break;case 'copy-prompt':{const p=makePrompt();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(p).then(()=>notify('پرامپت کپی شد.')).catch(()=>notify('متن را از کادر انتخاب و کپی کن.'))}else notify('متن را از کادر انتخاب و کپی کن.');break}
- case 'new-question':newQuestion();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);save();notify('سؤال حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
+ case 'new-question':newQuestion();break;case 'generate-quiz-ai':generateQuizWithAI();break;case 'copy-quiz-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'import-ai-questions':importAIQuestions();break;case 'request-essay-grade':requestEssayGrade();break;case 'import-essay-grade':importEssayGrade();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);save();notify('سؤال حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(state.quizRun?.mode==='essay')requestEssayGrade();else if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
  case 'save-profile':{applyProfile({name:$('#profileName').value,grade:$('#profileGrade').value,year:$('#profileYear').value,track:$('#profileTrack').value,goal:$('#profileGoal').value});save();notify('مشخصات و فهرست درس‌ها به‌روزرسانی شد.');break}
  case 'save-timer-settings':if(state.timer.endsAt){notify('برای تغییر طول تایمر، ابتدا آن را مکث کن.');break}state.settings.focus=Math.max(5,Math.min(120,+$('#focusLength').value||25));state.settings.break=Math.max(1,Math.min(30,+$('#breakLength').value||5));state.timer.mode='focus';state.timer.remaining=state.settings.focus*60;state.timer.targetSeconds=state.timer.remaining;state.timer.elapsedSeconds=0;delete state.timer._runStartedAt;save();notify('زمان‌های تمرکز ذخیره شدند.');break;
  case 'export':exportData();break;case 'import':importData();break;case 'reset':if(confirm('اطلاعات شخصی درس‌یار، تکالیف و امتحان‌ها پاک شود و برنامه اولیه مدرسه بازگردد؟ این کار برگشت‌پذیر نیست.')){localStorage.removeItem('studyflow-pro-v2');localStorage.removeItem('studyflow-data');schoolTimes=defaultSchoolTimes.map(x=>({...x}));state=loadState();save();notify('اطلاعات شخصی پاک شد و برنامه اولیه بازگشت.')}break;
@@ -697,6 +713,8 @@ $('#profileGrade').addEventListener('change',()=>$('#trackWrap').classList.toggl
 $('#profileGrade').addEventListener('change',()=>{});
 $$('[data-type]').forEach(b=>b.addEventListener('click',()=>{promptType=b.dataset.type;$$('[data-type]').forEach(x=>x.classList.toggle('active',x===b));$('#aiAnswerWrap').classList.toggle('hidden',promptType!=='check');makePrompt()}));$('#aiGrade').addEventListener('change',()=>{refreshAICourses();makePrompt()});$('#aiTrack').addEventListener('change',()=>{refreshAICourses();makePrompt()});['#aiCourse','#aiTopic','#aiLevel','#aiCount','#aiAnswer'].forEach(sel=>$(sel).addEventListener('input',()=>{if(promptText)makePrompt()}));$('#darkMode').addEventListener('change',()=>{state.settings.dark=$('#darkMode').checked;save(false);applyTheme()});$('#showGoal').addEventListener('change',()=>{state.settings.showGoal=$('#showGoal').checked;save(false)});$$('[data-theme]').forEach(b=>b.addEventListener('click',()=>{state.settings.theme=b.dataset.theme;save(false);renderSettings();applyTheme()}));
 $('#quizRunner').addEventListener('change',e=>{const r=e.target.closest('[data-answer]');if(r&&state.quizRun){state.quizRun.answers[r.dataset.answer]=r.value;save(false)}});
+$('#quizRunner').addEventListener('input',e=>{const field=e.target.closest('[data-essay-answer]');if(field&&state.quizRun?.mode==='essay'){state.quizRun.answers[field.dataset.essayAnswer]=field.value;save(false)}});
+$('#quizModeFilter').addEventListener('change',renderQuiz);
 // Resume active countdowns after refresh.
 if(state.timer.endsAt){if(state.timer.endsAt>Date.now()){clockInterval=setInterval(tickTimer,400)}else tickTimer()}
 if(state.settings.reminders){reminderInterval=setInterval(checkTimeReminders,20000)}else{reminderInterval=setInterval(checkTimeReminders,30000)}
