@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "درس‌یار | همراه مطالعه",
+  "short_name": "درس‌یار",
+  "description": "برنامه‌ریز مطالعه، مدیریت تکالیف، آزمون‌ها و کنترل زمان از پایه هشتم تا دوازدهم",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6fb",
+  "theme_color": "#101a33",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
