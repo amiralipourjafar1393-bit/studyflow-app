@@ -355,25 +355,28 @@ function applySchoolDefaults(value){
  const result=normalize(value);
  result.profile={...schoolDefaults.profile,...result.profile};
  result.profile.setupDone=true;
- for(const course of schoolDefaults.courses){
-  if(!result.courses.some(x=>x.id===course.id||x.name===course.name)){
-   result.courses.push({...course});
+ if((+result.schoolDefaultsVersion||0)<1){
+  for(const course of schoolDefaults.courses){
+   if(!result.courses.some(x=>x.id===course.id||x.name===course.name)){
+    result.courses.push({...course});
+   }
   }
- }
- for(const entry of schoolDefaults.schoolSchedule){
-  if(!result.schoolSchedule.some(x=>x.id===entry.id)){
-   result.schoolSchedule.push({...entry});
+  for(const entry of schoolDefaults.schoolSchedule){
+   if(!result.schoolSchedule.some(x=>x.id===entry.id)){
+    result.schoolSchedule.push({...entry});
+   }
   }
- }
- if(!Array.isArray(result.schoolTimes)||result.schoolTimes.length!==4){
-  result.schoolTimes=schoolDefaults.schoolTimes.map(x=>({...x}));
- }else if(!value.schoolSchedule||value.schoolSchedule.length===0){
-  result.schoolTimes=schoolDefaults.schoolTimes.map(x=>({...x}));
- }
- for(const tool of schoolDefaults.aiTools){
-  if(!result.aiTools.some(x=>x.id===tool.id)){
-   result.aiTools.push({...tool});
+  if(!value.schoolTimes||value.schoolTimes.length!==4){
+   result.schoolTimes=schoolDefaults.schoolTimes.map(x=>({...x}));
+  }else if(!value.schoolSchedule||value.schoolSchedule.length===0){
+   result.schoolTimes=schoolDefaults.schoolTimes.map(x=>({...x}));
   }
+  for(const tool of schoolDefaults.aiTools){
+   if(!result.aiTools.some(x=>x.id===tool.id)){
+    result.aiTools.push({...tool});
+   }
+  }
+  result.schoolDefaultsVersion=1;
  }
  result.schoolTimes=result.schoolTimes.map(x=>({...x}));
  try{localStorage.setItem('studyflow-pro-v2',JSON.stringify(result))}catch{}
@@ -488,7 +491,7 @@ function submitQuiz(timeout=false){const r=state.quizRun;if(!r)return;const tota
 function promptTemplates(){const grade=$('#aiGrade').value||state.profile.grade,g=gradeNames[grade],track=+grade>=10?($('#aiTrack').selectedOptions[0]?.textContent||'رشته انتخابی'):'',s=$('#aiCourse').selectedOptions[0]?.textContent||'درس انتخابی',topic=$('#aiTopic').value.trim()||'مبحثی که مشخص می‌کنم',level=$('#aiLevel').value,n=$('#aiCount').value,year=yearTitle(state.profile.year);const head=`نقش یک دبیر حرفه‌ای، دقیق و صبور را برای دانش‌آموز پایه ${g} ${track?'در رشته '+track:''} در سال تحصیلی ${year} داشته باش. درس: «${s}». مبحث: «${topic}». سطح کتاب درسی و سن دانش‌آموز را رعایت کن و از مطالب خارج از محدوده خودداری کن.\n\n`;const t={quiz:head+`از این مبحث یک آزمون ${level} با ${n} سؤال بساز. سؤال‌ها را یکی‌یکی بپرس؛ تا وقتی پاسخ نداده‌ام، پاسخ صحیح یا راه‌حل را نشان نده. ترکیبی از سؤال مفهومی، کاربردی و محاسباتی متناسب با درس بده. بعد از هر پاسخ، آن را بررسی و دلیل را توضیح بده. در پایان نمره از ۲۰، نقاط قوت، نقاط ضعف و تمرین پیشنهادی ارائه کن. از سؤال اول شروع کن.`,teach:head+`این مبحث را از پایه و مرحله‌به‌مرحله به من آموزش بده. ابتدا پیش‌نیازها را بررسی کن، سپس با توضیح ساده، مثال حل‌شده و مثال روزمره پیش برو. اصطلاحات دشوار را تعریف کن، اشتباهات رایج را نشان بده و بعد از هر بخش یک سؤال کوتاه از من بپرس. پاسخ را تا قبل از تلاش من نگو.`,check:head+`پاسخ من را از نظر درستی علمی، روش حل، کامل‌بودن و نگارش بررسی کن. ابتدا قسمت‌های درست را مشخص کن، سپس اشتباه‌ها را محترمانه توضیح بده و روش درست را مرحله‌به‌مرحله آموزش بده. در پایان از ۲۰ نمره بده و یک تمرین برای رفع اشکال معرفی کن.\n\nپاسخ من:\n${$('#aiAnswer').value.trim()||'[پاسخ خودم را اینجا وارد می‌کنم]'}`,review:head+`یک برنامه مرور واقع‌بینانه برای این مبحث طراحی کن. زمان در دسترس و حجم مبحث را در نظر بگیر. برنامه شامل یادگیری، بازیابی فعال بدون نگاه به کتاب، حل تمرین، مرور فاصله‌دار و استراحت باشد. برای هر روز هدف قابل سنجش و چک‌لیست ارائه کن.`,practice:head+`تعداد ${n} تمرین در سطح ${level} طراحی کن که از ساده به دشوار مرتب شده باشند. ابتدا فقط سؤال‌ها را بده و پاسخ‌ها را پنهان نگه دار. وقتی جواب دادم، روش حل گام‌به‌گام و نکته آموزشی هر تمرین را توضیح بده.`,exam:head+`یک شبیه‌ساز امتحان شبیه آزمون مدرسه بساز: ${n} سؤال در سطح ${level}، بارم‌بندی مجموعاً ۲۰، ترکیبی از مفهومی و کاربردی. سؤال‌ها را یکی‌یکی و بدون پاسخ‌نامه نمایش بده. زمان پیشنهادی آزمون را مشخص کن. پس از پایان، پاسخ‌نامه تشریحی، نمره، تحلیل اشتباهات و برنامه جبرانی ارائه بده.`};return t[promptType]||t.quiz}
 function makePrompt(){promptText=promptTemplates();$('#promptPreview').textContent=promptText;return promptText}
 function showMore(){openModal('بخش‌های دیگر درس‌یار',`<div class="more-menu-grid">${[['time','کنترل زمان'],['exams','امتحان‌ها'],['focus','اتاق تمرکز'],['subjects','درس‌ها و مباحث'],['quiz','بانک سؤال و آزمون'],['ai','ابزارهای هوش مصنوعی'],['progress','گزارش پیشرفت'],['settings','شخصی‌سازی']].map(([p,n])=>`<button type="button" class="btn outline block" data-more-page="${p}">${n}</button>`).join('')}</div>`,()=>true,'بستن')}
-function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DarsYar-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);notify('فایل پشتیبان آماده شد.')}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DarsYar-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('فایل پشتیبان آماده شد.')}
 function importData(){ $('#importFile').click() }
 $('#importFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.profile||!Array.isArray(obj.courses)||!Array.isArray(obj.tasks))throw new Error('bad');if(confirm('اطلاعات فعلی با اطلاعات فایل جایگزین شود؟')){state=normalize(obj);save();notify('اطلاعات بازیابی شد.')}}catch{notify('فایل پشتیبان معتبر نیست.')}e.target.value=''});
 function logFocusSession(seconds){const t=state.timer,minutes=Math.floor(Math.max(0,seconds)/60);if(minutes>=1){state.sessions.push({id:uid(),courseId:t.courseId,date:today(),minutes,time:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})});return minutes}return 0}
@@ -515,7 +518,7 @@ document.addEventListener('click',e=>{
  case 'new-question':newQuestion();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);save();notify('سؤال حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
  case 'save-profile':{applyProfile({name:$('#profileName').value,grade:$('#profileGrade').value,year:$('#profileYear').value,track:$('#profileTrack').value,goal:$('#profileGoal').value});save();notify('مشخصات و فهرست درس‌ها به‌روزرسانی شد.');break}
  case 'save-timer-settings':if(state.timer.endsAt){notify('برای تغییر طول تایمر، ابتدا آن را مکث کن.');break}state.settings.focus=Math.max(5,Math.min(120,+$('#focusLength').value||25));state.settings.break=Math.max(1,Math.min(30,+$('#breakLength').value||5));state.timer.mode='focus';state.timer.remaining=state.settings.focus*60;state.timer.targetSeconds=state.timer.remaining;state.timer.elapsedSeconds=0;delete state.timer._runStartedAt;save();notify('زمان‌های تمرکز ذخیره شدند.');break;
- case 'export':exportData();break;case 'import':importData();break;case 'reset':if(confirm('همه اطلاعات درس‌یار از این مرورگر پاک شود؟ این کار برگشت‌پذیر نیست.')){localStorage.removeItem('studyflow-pro-v2');schoolTimes=defaultSchoolTimes.map(x=>({...x}));state=blank();save();notify('برنامه بازنشانی شد.')}break;
+ case 'export':exportData();break;case 'import':importData();break;case 'reset':if(confirm('اطلاعات شخصی درس‌یار، تکالیف و امتحان‌ها پاک شود و برنامه اولیه مدرسه بازگردد؟ این کار برگشت‌پذیر نیست.')){localStorage.removeItem('studyflow-pro-v2');localStorage.removeItem('studyflow-data');schoolTimes=defaultSchoolTimes.map(x=>({...x}));state=loadState();save();notify('اطلاعات شخصی پاک شد و برنامه اولیه بازگشت.')}break;
  case 'refresh-progress':renderProgress();notify('گزارش به‌روزرسانی شد.');break;
  }
 });
