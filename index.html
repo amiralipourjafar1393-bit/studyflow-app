@@ -545,7 +545,7 @@ function renderRunner(run){
   questionBody=(q.options||[]).map((op,i)=>'<label class="answer-option"><input type="radio" name="answer" value="'+i+'" '+(String(answered)===String(i)?'checked':'')+' data-answer="'+q.id+'"><span>'+fa(i+1)+'. '+esc(op)+'</span></label>').join('');
  }
  const essayTools=mode==='essay'?'<div class="panel essay-grade-panel" style="margin-top:13px"><div class="panel-title">تصحیح پاسخ‌های تشریحی با هوش مصنوعی</div><p class="panel-desc">پس از پاسخ به همهٔ سؤال‌ها، دستور تصحیح را در ChatGPT اجرا کن و گزارش JSON آن را اینجا برگردان.</p><div class="field" style="margin-top:10px"><label>گزارش تصحیح ChatGPT</label><textarea id="essayGradeImport" rows="4" placeholder="گزارش JSON تصحیح را اینجا جای‌گذاری کن..."></textarea></div><div class="toolbar" style="margin-top:9px"><button class="btn primary" data-action="request-essay-grade">درخواست تصحیح هوش مصنوعی</button><button class="btn soft" data-action="import-essay-grade">ثبت نمره و بازخورد</button></div></div>':'';
- return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(run.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+(run.expired?'پایان زمان':fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه')+'</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
+ return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(run.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+(run.sentForGrading?'در انتظار تصحیح':run.expired?'پایان زمان':fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه')+'</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
 }
 
 let lastQuizPrompt='';
@@ -579,8 +579,8 @@ function handoffToChatGPT(prompt){
    copied=true;
   }
  }catch{}
- const win=window.open('https://chatgpt.com/','_blank','noopener,noreferrer');
- if(!win)notify(copied?'دستور کپی شد؛ ChatGPT را باز و آن را جای‌گذاری کن.':'بازشدن خودکار مسدود شد؛ دستور را از کادر کپی کن و ChatGPT را باز کن.');
+ window.open('https://chatgpt.com/','_blank');
+ notify(copied?'دستور کپی شد؛ به برگه ChatGPT برو و آن را جای‌گذاری و ارسال کن.':'دستور آماده شد؛ از کادر آن را کپی کن و در ChatGPT جای‌گذاری کن.');
 }
 function generateQuizWithAI(){
  if($('#quizCourseFilter').value==='all'){notify('برای ساخت سؤال، ابتدا یک درس مشخص انتخاب کن.');return}
@@ -623,6 +623,7 @@ function requestEssayGrade(){
   return {id,index:i+1,question:q?.text||'',student_answer:run.answers[id]||'',max_points:q?.maxPoints||5,rubric:q?.rubric||'بر اساس درستی علمی، کامل‌بودن و روش استدلال نمره بده.',sample_answer:q?.sampleAnswer||''};
  });
  const total=entries.reduce((a,x)=>a+x.max_points,0);
+ clearInterval(window.quizClock);run.sentForGrading=true;run.endsAt=null;save(false);const countdown=$('#quizCountdown');if(countdown)countdown.textContent='در انتظار تصحیح';
  const prompt='نقش دبیر دقیق و منصف را برای تصحیح آزمون تشریحی دانش‌آموز پایه '+(gradeNames[state.profile.grade]||'هشتم')+' داشته باش. پاسخ‌ها را بر اساس معیارها و بارم هر سؤال ارزیابی کن. برای پاسخ‌های درست اما ناقص نمره جزئی بده؛ اشتباه علمی را مشخص کن؛ برای هر سؤال بازخورد آموزشی کوتاه و محترمانه بنویس. پاسخ نمونه راهنمای تصحیح است، نه تنها عبارت قابل قبول؛ پاسخ هم‌معنی و استدلال درست را بپذیر. نمره هر سؤال نباید از بارم آن بیشتر شود.\n\nاطلاعات آزمون:\n'+JSON.stringify(entries)+'\n\nفقط JSON معتبر و بدون Markdown برگردان، با این ساختار: {"earnedPoints":0,"totalPoints":'+total+',"overallFeedback":"بازخورد کلی","questions":[{"id":"شناسه دقیق سؤال","earnedPoints":0,"maxPoints":5,"feedback":"توضیح و نکته آموزشی","strengths":["نکته درست"],"improvements":["نکته قابل بهبود"]}]}. برای تمام شناسه‌ها دقیقاً یک نتیجه بده و برای هر سؤال، maxPoints را دقیقاً برابر max_points همان سؤال در ورودی قرار بده.';
  handoffToChatGPT(prompt);
 }
@@ -692,7 +693,7 @@ function startQuiz(){
  save();go('quiz');startQuizClock();
 }
 function startQuizClock(){
- clearInterval(window.quizClock);if(!state.quizRun)return;
+ clearInterval(window.quizClock);if(!state.quizRun||state.quizRun.expired||state.quizRun.sentForGrading||!state.quizRun.endsAt)return;
  window.quizClock=setInterval(()=>{
   if(!state.quizRun){clearInterval(window.quizClock);return}
   const run=state.quizRun,el=$('#quizCountdown'),sec=Math.max(0,Math.ceil((run.endsAt-Date.now())/1000));
