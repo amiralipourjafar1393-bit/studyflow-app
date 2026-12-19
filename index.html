@@ -27,6 +27,164 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
 @media(max-width:760px){.time-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.time-kpi{padding:10px}.time-kpi strong{font-size:17px}.time-side-stack{grid-template-columns:1fr}.time-datebar{gap:6px;padding:10px}.time-date-center{order:-1;width:100%}.timeline-item{grid-template-columns:54px minmax(0,1fr);gap:7px}.timeline-card{padding:8px}.timeline-title{font-size:9px}.timeline-sub{font-size:8px}.school-grid{grid-template-columns:1fr}.school-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.school-kpi{padding:10px}.school-kpi strong{font-size:14px}.unscheduled-list{grid-template-columns:1fr}.app{display:block}.sidebar{display:none}main{padding:15px 13px 92px}.topbar{margin-bottom:15px}.top-title{font-size:18px}.top-sub{font-size:9px}.date-chip{display:none}.hero{padding:21px 19px;min-height:160px;border-radius:20px}.hero h1{font-size:20px}.hero p{max-width:450px;font-size:10px}.hero-art{width:90px;transform:scale(.82);transform-origin:center}.stats{gap:8px;margin:12px 0}.stat{padding:11px;border-radius:14px}.stat-number{font-size:19px}.content-grid,.focus-layout{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column;margin-bottom:13px}.section-head h1{font-size:19px}.course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.course-card{padding:11px}.settings-grid{grid-template-columns:1fr}.timer-panel{min-height:390px}.timer-ring{width:195px;height:195px}.mobile-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);padding:8px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e8ecf3;box-shadow:0 -8px 24px #17284712}.mobile-nav button{background:transparent;border:0;color:#8994a8;font-size:8px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0}.mobile-nav button span:first-child{font-size:17px}.mobile-nav button.active{color:#178e81;font-weight:900}.mobile-more{display:block}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.modal{padding:17px;max-height:92vh}.hero-art{display:none}.date-chip{display:none}.chart{height:175px}.bar-row{grid-template-columns:76px 1fr 35px}}
 @media(max-width:380px){.course-grid{grid-template-columns:1fr}.mobile-nav button{font-size:7px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-actions .btn{padding:8px 10px}}
 </style>
+<style id="mobile-ux-v4">
+@media(max-width:760px){
+  html{scroll-padding-bottom:110px;-webkit-text-size-adjust:100%}
+  body{font-size:15px;line-height:1.85}
+  main{padding:15px 14px calc(108px + env(safe-area-inset-bottom))}
+  .topbar{gap:9px;margin-bottom:16px;align-items:flex-start}
+  .top-title{font-size:19px;line-height:1.5}
+  .top-sub{font-size:11px;line-height:1.7}
+  .section-head{gap:10px;margin:5px 0 15px}
+  .section-head h1{font-size:20px;line-height:1.55}
+  .section-head p{font-size:11px;line-height:1.8}
+  .toolbar{width:100%;gap:8px}
+  .toolbar .btn{flex:1 1 145px;white-space:normal;text-align:center;line-height:1.5}
+  .btn{min-height:44px;padding:10px 13px;font-size:12px;white-space:normal;line-height:1.5}
+  .btn.small{min-height:40px;padding:8px 11px;font-size:11px}
+  .icon-btn{width:44px;height:44px}
+  .panel{padding:14px;border-radius:17px}
+  .panel-title{font-size:14px}
+  .panel-desc{font-size:11px;line-height:1.7}
+  .stat{padding:12px}
+  .stat-head{font-size:11px}
+  .stat-number{font-size:22px}
+  .stat-foot{font-size:10px;line-height:1.6}
+  .hero{padding:19px 17px;min-height:0}
+  .hero h1{font-size:20px;line-height:1.65}
+  .hero p{font-size:12px;line-height:1.8}
+  .hero-actions{gap:7px}
+  .course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .course-card{padding:12px}
+  .course-card h3{font-size:13px;line-height:1.6}
+  .course-meta,.course-bottom{font-size:10px}
+  .school-grid{grid-template-columns:1fr;gap:10px}
+  .school-day{padding:12px}
+  .school-day-head strong{font-size:14px}
+  .school-day-head small{font-size:10px}
+  .school-period{grid-template-columns:36px minmax(0,1fr);gap:8px;padding:10px 0}
+  .period-number{width:34px;height:34px;font-size:12px}
+  .school-period-title{font-size:13px;line-height:1.65}
+  .school-period-time,.school-period-teacher{font-size:11px;line-height:1.6}
+  .school-period-actions{flex-wrap:wrap}
+  .school-period-actions button,.event-actions button{min-height:38px;padding:5px 8px;font-size:11px}
+  .school-warning,.pill{font-size:10px}
+  .school-schedule-note{font-size:12px;line-height:1.9;margin-top:8px}
+  .school-kpi{padding:9px 7px}
+  .school-kpi small{font-size:10px;line-height:1.55}
+  .school-kpi strong{font-size:15px;line-height:1.5}
+  .field label{font-size:12px}
+  .field input,.field select,.field textarea,.input,.filter{
+    min-height:46px;padding:11px 12px;font-size:15px;line-height:1.5
+  }
+  .field textarea{min-height:115px}
+  .form-grid{grid-template-columns:1fr;gap:12px}
+  .wide{grid-column:auto}
+  .note{font-size:12px;line-height:1.9;padding:12px}
+  .data-row{padding:11px;gap:9px}
+  .data-row strong{font-size:12px;line-height:1.6}
+  .data-row small{font-size:10px;line-height:1.6}
+  .mini-btn{width:38px;height:38px;font-size:16px}
+  .check{width:25px;height:25px}
+  .schedule-wrap{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .schedule-grid{min-width:950px;gap:9px}
+  .day-col{padding:10px}
+  .day-col h3{font-size:11px}
+  .event{padding:9px}
+  .event strong{font-size:11px;line-height:1.6}
+  .event small{font-size:10px;line-height:1.7}
+  .time-summary{gap:8px}
+  .time-kpi{padding:11px}
+  .time-kpi small,.time-kpi span{font-size:10px;line-height:1.6}
+  .time-kpi strong{font-size:18px}
+  .timeline-item{grid-template-columns:58px minmax(0,1fr);gap:8px}
+  .timeline-card{padding:10px}
+  .timeline-title{font-size:11px}
+  .timeline-sub{font-size:10px}
+  .timer-panel{min-height:0;padding:24px 16px}
+  .timer-ring{width:188px;height:188px;margin:14px auto}
+  .timer-value{font-size:36px}
+  .timer-controls{width:100%;flex-wrap:wrap;justify-content:center}
+  .timer-controls .btn{flex:1 1 90px}
+  .timer-quick{flex-wrap:wrap;justify-content:center}
+  .timer-quick button{min-height:40px;padding:8px 12px;font-size:11px}
+  .prompt-box{font-size:12px;line-height:1.9;max-height:260px}
+  .template-btn{min-height:40px;font-size:11px}
+  .ai-tool-info strong{font-size:12px}
+  .ai-tool-info small{font-size:10px}
+  .settings-card{padding:15px}
+  .settings-card h3{font-size:14px}
+  .switch-row{font-size:12px;min-height:44px}
+  .switch-row input{width:20px;height:20px}
+  .chart{height:180px}
+  .bar-row{font-size:10px}
+  .bar-row b{font-size:10px}
+  .mobile-nav{
+    position:fixed;z-index:30;left:0;right:0;bottom:0;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;padding:6px 7px calc(6px + env(safe-area-inset-bottom));
+    min-height:68px;background:rgba(255,255,255,.97);
+    border-top:1px solid #e5eaf2;box-shadow:0 -8px 24px rgba(23,40,71,.12);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+  }
+  .mobile-nav button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;min-width:0;min-height:54px;padding:5px 2px;
+    border:0;border-radius:12px;background:transparent;color:#738099;
+    font-size:11px;line-height:1.35;font-weight:700;touch-action:manipulation
+  }
+  .mobile-nav button span:first-child{font-size:20px;line-height:1}
+  .mobile-nav button span:last-child{font-size:11px;white-space:nowrap}
+  .mobile-nav button.active{background:#e8f8f5;color:#137f73;font-weight:900}
+  .mobile-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .mobile-more{display:flex;flex-direction:column}
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal{
+    width:100%;max-height:84vh;max-height:84dvh;overflow-y:auto;
+    padding:18px 14px calc(15px + env(safe-area-inset-bottom));
+    border-radius:22px 22px 0 0
+  }
+  .modal-head{margin-bottom:16px}
+  .modal-head h2{font-size:17px}
+  .modal-close{width:42px;height:42px;font-size:22px}
+  .modal-actions{gap:8px;flex-wrap:wrap}
+  .modal-actions .btn{flex:1 1 120px;min-height:44px}
+  .more-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .more-menu-grid .btn{
+    min-height:58px;padding:9px 7px;white-space:normal;
+    text-align:center;line-height:1.55;justify-content:center;font-size:12px
+  }
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom));font-size:12px;line-height:1.7}
+  .runner-question{font-size:15px;line-height:1.9}
+  .answer-option{font-size:13px;line-height:1.8;padding:12px}
+  .runner-actions{flex-wrap:wrap}
+  .result-card{padding:13px}
+  .result-card strong{font-size:24px}
+}
+@media(max-width:400px){
+  .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .course-card{padding:10px}
+  .course-emoji{width:32px;height:32px}
+  .school-summary{gap:5px}
+  .school-kpi{padding:8px 5px}
+  .school-kpi small{font-size:9px}
+  .more-menu-grid{gap:7px}
+  .more-menu-grid .btn{font-size:11px;padding-inline:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .mobile-nav{min-height:58px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .mobile-nav button{min-height:46px}
+  main{padding-bottom:80px}
+  .modal{max-height:92vh}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page{animation:none}
+}
+body.dark .mobile-nav{background:rgba(23,36,61,.97);border-color:#2b3a56}
+body.dark .mobile-nav button{color:#a7b3ca}
+body.dark .mobile-nav button.active{background:#203c4a;color:#75ddce}
+</style>
 </head>
 <body>
 <div class="app">
@@ -66,6 +224,7 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
 <section class="page" id="page-school">
   <div class="section-head"><div><h1>برنامه مدرسه من</h1><p>روزها، زنگ‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.</p></div><div class="toolbar"><button class="btn primary" data-action="new-school-class">＋ افزودن زنگ</button><button class="btn outline" data-action="edit-school-times">تنظیم ساعت زنگ‌ها</button><button class="btn outline" data-action="restore-school">پاک‌سازی برنامه مدرسه</button></div></div>
   <div class="school-summary" id="schoolSummary"></div>
+  <div class="note school-schedule-note">برنامهٔ مدرسه ۲۰ زنگ دارد؛ ۲۱ عنوان درسی ثبت شده چون یک زنگ شامل دو عنوان درسی است.</div>
   <div class="school-grid" id="schoolGrid"></div>
   <div class="panel" style="margin-top:14px" id="unscheduledSchoolPanel"><div class="panel-head"><div><div class="panel-title">کلاس‌های بدون زمان مشخص</div><div class="panel-desc">این کلاس‌ها ثبت شده‌اند اما هنوز روز و زنگشان تعیین نشده است.</div></div><button class="btn small soft" data-action="new-school-class">＋ تعیین زمان</button></div><div class="unscheduled-list" id="unscheduledSchoolList"></div></div>
   <div class="note" style="margin-top:13px">زمان زنگ‌ها و کلاس‌ها قابل شخصی‌سازی هستند. برای شروع، برنامه خودت را وارد کن یا فایل پشتیبان اختصاصی‌ات را بازیابی کن.</div>
@@ -106,7 +265,7 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
 </section>
 <section class="page" id="page-planner">
   <div class="section-head"><div><h1>برنامه هفتگی</h1><p>برای هر درس زمان مشخص بگذار؛ بعد از انجام، جلسه را در گزارش ثبت کن.</p></div><div class="toolbar"><button class="btn primary" data-action="new-schedule">＋ افزودن بازه مطالعه</button></div></div>
-  <div class="panel"><div class="panel-head"><div><div class="panel-title">برنامه تکرارشونده هفته</div><div class="panel-desc">بازه‌ها بر اساس روز و ساعت مرتب می‌شوند. برای ویرایش روی هر بازه بزن.</div></div><span class="pill teal">قابل ویرایش</span></div><div class="schedule-wrap"><div class="schedule-grid" id="scheduleGrid"></div></div></div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">برنامه تکرارشونده هفته</div><div class="panel-desc">بازه‌ها بر اساس روز و ساعت مرتب می‌شوند. برای ویرایش روی هر بازه بزن. برای دیدن روزهای دیگر، جدول را به چپ و راست بکش.</div></div><span class="pill teal">قابل ویرایش</span></div><div class="schedule-wrap"><div class="schedule-grid" id="scheduleGrid"></div></div></div>
   <div class="note" style="margin-top:13px">پیشنهاد: هر نوبت را به یک کار روشن مثل «حل ۶ مسئله از مبحث توان» تبدیل کن. بعد از هر ۴۵ تا ۶۰ دقیقه، استراحت کوتاه بگذار.</div>
 </section>
 <section class="page" id="page-subjects">
@@ -157,7 +316,7 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
 </section>
 </main>
 </div>
-<nav class="mobile-nav" id="mobileNav"><button class="active" data-page="home"><span>⌂</span>خانه</button><button data-page="planner"><span>▦</span>برنامه</button><button data-page="tasks"><span>☑</span>کارها</button><button data-page="exams"><span>▣</span>امتحان</button><button data-page="focus"><span>◷</span>تمرکز</button><button class="mobile-more" data-action="more"><span>⋯</span>بیشتر</button></nav>
+<nav class="mobile-nav" id="mobileNav" aria-label="پیمایش اصلی"><button type="button" class="active" data-page="home" aria-label="خانه"><span aria-hidden="true">⌂</span><span>خانه</span></button><button type="button" data-page="school" aria-label="برنامه مدرسه"><span aria-hidden="true">🏫</span><span>مدرسه</span></button><button type="button" data-page="planner" aria-label="برنامه مطالعه"><span aria-hidden="true">▦</span><span>برنامه</span></button><button type="button" data-page="tasks" aria-label="تکالیف"><span aria-hidden="true">☑</span><span>کارها</span></button><button type="button" id="mobileMore" class="mobile-more" data-action="more" aria-label="بخش‌های بیشتر"><span aria-hidden="true">⋯</span><span>بیشتر</span></button></nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h2 id="modalTitle">افزودن</h2><button class="modal-close" data-action="close-modal" aria-label="بستن">×</button></div><form id="modalForm"><div id="modalBody"></div><div class="modal-actions"><button class="btn primary" type="submit" id="modalSubmit">ذخیره</button><button class="btn outline" type="button" data-action="close-modal">انصراف</button></div></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -257,7 +416,7 @@ function minsToday(){return state.sessions.filter(s=>s.date===today()).reduce((a
 function activeCourses(){return state.courses.filter(c=>c.active!==false)}
 function courseOptions(selected='',includeArchived=false){return state.courses.filter(c=>includeArchived||c.active!==false).map(c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name)}${c.active===false?' (آرشیو)':''}</option>`).join('')}
 const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['درس‌ها و مباحث من','درس‌ها و روند یادگیری‌ات را مدیریت کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.']};
-function go(p){if(!pageMeta[p])return;pageNow=p;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();window.scrollTo({top:0,behavior:'smooth'})}
+function go(p){if(!pageMeta[p])return;pageNow=p;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderSidebar();fillFilters();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
 function yearTitle(v){const parts=String(v||defaultYear).split('-').map(Number);return parts.length===2?`${yearDigits(parts[0])}–${yearDigits(parts[1])}`:String(v)}
@@ -290,7 +449,7 @@ function renderCourses(){const filter=$('#courseFilter')?.value||'active';let li
 function renderTasks(){const f=$('#taskFilter')?.value||'open',cf=$('#taskCourseFilter')?.value||'all';let arr=state.tasks.filter(t=>(f==='all'||(f==='open'?!t.done:t.done))&&(cf==='all'||t.courseId===cf)).sort((a,b)=>(a.done-b.done)||(a.due||'9999').localeCompare(b.due||'9999'));$('#taskList').innerHTML=arr.length?arr.map(t=>{const late=t.due&&t.due<today()&&!t.done;return `<div class="data-row"><button class="check ${t.done?'done':''}" data-action="toggle-task" data-id="${t.id}" title="تغییر وضعیت">✓</button><div class="grow"><strong style="${t.done?'text-decoration:line-through;opacity:.55':''}">${esc(t.title)}</strong><small>${esc(courseName(t.courseId))} · ${t.due?'مهلت: '+dateLabel(t.due):'بدون مهلت'}${t.note?' · '+esc(t.note):''}${t.estimate?' · حدود '+fa(t.estimate)+' دقیقه':''}</small></div><span class="pill ${late?'rose':t.priority==='زیاد'?'amber':''}">${late?'عقب‌افتاده':esc(t.priority||'معمولی')}</span><button class="mini-btn" data-action="edit-task" data-id="${t.id}" title="ویرایش">✎</button><button class="mini-btn" data-action="delete-task" data-id="${t.id}" title="حذف">×</button></div>`}).join(''):'<div class="empty"><span class="empty-ico">🗒️</span>در این فهرست کاری نیست. یک تکلیف ثبت کن.</div>'}
 function renderExams(){const arr=[...state.exams].sort((a,b)=>a.date.localeCompare(b.date));$('#examList').innerHTML=arr.length?arr.map(e=>{const n=daysUntil(e.date),days=Math.max(0,n);return `<div class="data-row"><div class="stat-ico" style="background:var(--blue2);color:#5c73d2">📝</div><div class="grow"><strong>${esc(courseName(e.courseId))} · ${esc(e.topic||'امتحان')}</strong><small>${dateLabel(e.date)} · ${n>=0?fa(days)+' روز باقی‌مانده':'تاریخ گذشته'}</small><div class="progress"><span style="width:${Math.max(0,Math.min(100,+e.ready||0))}%;background:var(--blue)"></span></div></div><div style="text-align:center;min-width:42px"><b style="font-size:12px;color:#586fd0">${fa(+e.ready||0)}٪</b><small style="display:block;color:#98a1b1;font-size:8px">آمادگی</small></div><button class="mini-btn" data-action="exam-plan" data-id="${e.id}" title="ساخت برنامه مرور">▦</button><button class="mini-btn" data-action="edit-exam" data-id="${e.id}" title="ویرایش">✎</button><button class="mini-btn" data-action="delete-exam" data-id="${e.id}" title="حذف">×</button></div>`}).join(''):'<div class="empty"><span class="empty-ico">🎯</span>اولین امتحانت را ثبت کن تا بتوانی برایش برنامه مرور بسازی.</div>'}
 function renderSchedule(){const grid=$('#scheduleGrid');grid.innerHTML=weekdays.map((d,i)=>`<div class="day-col"><h3>${d}</h3>${state.schedule.filter(s=>+s.day===i).sort((a,b)=>a.time.localeCompare(b.time)).map(s=>`<div class="event" style="--accent:${colors[i%colors.length][0]}"><strong>${esc(s.title||courseName(s.courseId))}</strong><small>${esc(courseName(s.courseId))}<br>${esc(s.time)} · ${fa(s.duration)} دقیقه</small><div class="event-actions"><button data-action="edit-schedule" data-id="${s.id}">ویرایش</button><button data-action="delete-schedule" data-id="${s.id}">حذف</button></div></div>`).join('')||'<div style="color:#a8b2c2;font-size:9px;text-align:center;padding:25px 0">بدون برنامه</div>'}</div>`).join('')}
-function renderSchool(){if(!$('#schoolGrid'))return;const days=weekdays.slice(0,5),records=state.schoolSchedule.filter(x=>!x.unscheduled&&+x.day>=0).sort((a,b)=>(+a.period)-(+b.period));const scheduledDays=new Set(records.map(x=>+x.day));const classCount=records.length;const occupied=new Set(records.map(x=>`${x.day}-${x.period}`)).size;const lastPeriod=records.length?Math.max(...records.map(x=>+x.period)): -1;const lastEnd=lastPeriod>=0?faClock(schoolTimes[lastPeriod]?.end||''):'—';$('#schoolSummary').innerHTML=`<div class="school-kpi"><small>تعداد کلاس‌های ثبت‌شده</small><strong>${fa(classCount)}</strong></div><div class="school-kpi"><small>زنگ‌های برنامه‌دار</small><strong>${fa(occupied)} از ۲۰</strong></div><div class="school-kpi"><small>پایان آخرین زنگ ثبت‌شده</small><strong>${lastEnd}</strong></div>`;$('#schoolGrid').innerHTML=days.map((day,i)=>{const arr=records.filter(x=>+x.day===i);return `<article class="school-day ${weekdayIndex(new Date())===i?'today':''}"><div class="school-day-head"><div><strong>${day}</strong><small>${arr.length?fa(arr.length)+' کلاس در '+fa(new Set(arr.map(x=>+x.period)).size)+' زنگ':'بدون کلاس ثبت‌شده'}</small></div>${weekdayIndex(new Date())===i?'<span class="pill teal">امروز</span>':''}</div>${[0,1,2,3].map(p=>{const slot=arr.filter(q=>+q.period===p);const t=schoolTimes[p];return `<div class="school-period"><div class="period-number">${fa(p+1)}</div><div class="school-period-body">${slot.length?slot.map(x=>`<div class="school-class-entry"><div class="school-period-title">${esc(x.subject)}</div><div class="school-period-teacher">${esc(x.teacher||'دبیر ثبت نشده')}</div>${x.needsReview?'<span class="school-warning">نیازمند تکمیل</span>':''}<div class="school-period-actions"><button data-action="edit-school-class" data-id="${x.id}">ویرایش</button><button data-action="delete-school-class" data-id="${x.id}">حذف</button></div></div>`).join(''):'<div class="school-period-title muted" style="font-weight:500">زنگ آزاد</div>'}<div class="school-period-time">${faClock(t.start)} – ${faClock(t.end)}</div><div class="school-period-actions"><button data-action="new-school-class" data-day="${i}" data-period="${p}">＋ افزودن کلاس به این زنگ</button></div></div></div>`}).join('')}</article>`}).join('');const u=state.schoolSchedule.filter(x=>x.unscheduled||+x.day<0);$('#unscheduledSchoolList').innerHTML=u.length?u.map(x=>`<div class="unscheduled-item"><div><strong>${esc(x.subject)}</strong><small>${esc(x.teacher||'روز و زنگ مشخص نشده')}</small></div><div class="toolbar"><button class="btn small soft" data-action="edit-school-class" data-id="${x.id}">تکمیل</button><button class="mini-btn" data-action="delete-school-class" data-id="${x.id}">×</button></div></div>`).join(''):'<div class="school-empty">فعلاً کلاسی بدون زمان باقی نمانده است.</div>';$('#unscheduledSchoolPanel').classList.toggle('hidden',!u.length)}
+function renderSchool(){if(!$('#schoolGrid'))return;const days=weekdays.slice(0,5),records=state.schoolSchedule.filter(x=>!x.unscheduled&&+x.day>=0).sort((a,b)=>(+a.period)-(+b.period));const scheduledDays=new Set(records.map(x=>+x.day));const classCount=records.length;const occupied=new Set(records.map(x=>`${x.day}-${x.period}`)).size;const lastPeriod=records.length?Math.max(...records.map(x=>+x.period)): -1;const lastEnd=lastPeriod>=0?faClock(schoolTimes[lastPeriod]?.end||''):'—';$('#schoolSummary').innerHTML=`<div class="school-kpi"><small>عنوان‌های درسی ثبت‌شده</small><strong>${fa(classCount)}</strong></div><div class="school-kpi"><small>زنگ‌های پرشده</small><strong>${fa(occupied)} از ۲۰</strong></div><div class="school-kpi"><small>پایان آخرین زنگ ثبت‌شده</small><strong>${lastEnd}</strong></div>`;$('#schoolGrid').innerHTML=days.map((day,i)=>{const arr=records.filter(x=>+x.day===i);return `<article class="school-day ${weekdayIndex(new Date())===i?'today':''}"><div class="school-day-head"><div><strong>${day}</strong><small>${arr.length?fa(arr.length)+' کلاس در '+fa(new Set(arr.map(x=>+x.period)).size)+' زنگ':'بدون کلاس ثبت‌شده'}</small></div>${weekdayIndex(new Date())===i?'<span class="pill teal">امروز</span>':''}</div>${[0,1,2,3].map(p=>{const slot=arr.filter(q=>+q.period===p);const t=schoolTimes[p];return `<div class="school-period"><div class="period-number">${fa(p+1)}</div><div class="school-period-body">${slot.length?slot.map(x=>`<div class="school-class-entry"><div class="school-period-title">${esc(x.subject)}</div><div class="school-period-teacher">${esc(x.teacher||'دبیر ثبت نشده')}</div>${x.needsReview?'<span class="school-warning">نیازمند تکمیل</span>':''}<div class="school-period-actions"><button data-action="edit-school-class" data-id="${x.id}">ویرایش</button><button data-action="delete-school-class" data-id="${x.id}">حذف</button></div></div>`).join(''):'<div class="school-period-title muted" style="font-weight:500">زنگ آزاد</div>'}<div class="school-period-time">${faClock(t.start)} – ${faClock(t.end)}</div><div class="school-period-actions"><button data-action="new-school-class" data-day="${i}" data-period="${p}">＋ افزودن کلاس به این زنگ</button></div></div></div>`}).join('')}</article>`}).join('');const u=state.schoolSchedule.filter(x=>x.unscheduled||+x.day<0);$('#unscheduledSchoolList').innerHTML=u.length?u.map(x=>`<div class="unscheduled-item"><div><strong>${esc(x.subject)}</strong><small>${esc(x.teacher||'روز و زنگ مشخص نشده')}</small></div><div class="toolbar"><button class="btn small soft" data-action="edit-school-class" data-id="${x.id}">تکمیل</button><button class="mini-btn" data-action="delete-school-class" data-id="${x.id}">×</button></div></div>`).join(''):'<div class="school-empty">فعلاً کلاسی بدون زمان باقی نمانده است.</div>';$('#unscheduledSchoolPanel').classList.toggle('hidden',!u.length)}
 function renderFocus(){renderFocusDisplay();const ss=state.sessions.filter(s=>s.date===today()).slice().reverse();$('#focusSessions').innerHTML=ss.length?ss.map(s=>`<div class="data-row"><span class="stat-ico" style="background:var(--accent2);color:#168d80">◷</span><div class="grow"><strong>${esc(courseName(s.courseId))}</strong><small>${esc(s.time||'جلسه مطالعه')} · ${fa(s.minutes)} دقیقه</small></div><span class="pill teal">ثبت شد</span></div>`).join(''):'<div class="empty">هنوز جلسه‌ای برای امروز ثبت نشده.</div>'}
 function timerRemaining(){const t=state.timer;if(t.endsAt)return Math.max(0,Math.ceil((t.endsAt-Date.now())/1000));return Math.max(0,+t.remaining||0)}
 function renderFocusDisplay(){const t=state.timer,rem=timerRemaining(),m=Math.floor(rem/60),s=rem%60;$('#timerValue').textContent=`${fa(String(m).padStart(2,'0'))}:${fa(String(s).padStart(2,'0'))}`;$('#timerMode').textContent=t.mode==='focus'?'زمان تمرکز':'زمان استراحت';$('#timerCaption').textContent=t.endsAt?(t.mode==='focus'?'روی همین هدف بمان؛ هر دقیقه ارزش دارد.':'کمی استراحت کن و بعد برگرد.'):t.mode==='focus'?'یک درس انتخاب کن و شروع کن.':'استراحت آماده شروع است.';$('#timerStart').textContent=t.endsAt?'مکث':rem<(t.mode==='focus'?state.settings.focus:state.settings.break)*60?'ادامه':'شروع';$('#timerFinish').disabled=t.mode!=='focus'||(!t.endsAt&&!t.elapsedSeconds&&!t._runStartedAt);$('#timerRing').style.setProperty('--timer-progress',`${rem/Math.max(1,t.targetSeconds||((t.mode==='focus'?state.settings.focus:state.settings.break)*60))*100}%`)}
@@ -328,7 +487,7 @@ function startQuizClock(){clearInterval(window.quizClock);if(!state.quizRun)retu
 function submitQuiz(timeout=false){const r=state.quizRun;if(!r)return;const total=r.ids.length;let correct=0;for(const id of r.ids){const q=state.questions.find(x=>x.id===id);if(q&&String(r.answers[id])===String(q.correct))correct++}const percent=Math.round(correct/Math.max(1,total)*100);state.quizResults.push({id:uid(),title:r.title,date:today(),correct,total,percent,timeout});state.quizRun=null;clearInterval(window.quizClock);save();renderQuiz();notify(`آزمون تمام شد؛ ${fa(correct)} پاسخ درست از ${fa(total)}.`)}
 function promptTemplates(){const grade=$('#aiGrade').value||state.profile.grade,g=gradeNames[grade],track=+grade>=10?($('#aiTrack').selectedOptions[0]?.textContent||'رشته انتخابی'):'',s=$('#aiCourse').selectedOptions[0]?.textContent||'درس انتخابی',topic=$('#aiTopic').value.trim()||'مبحثی که مشخص می‌کنم',level=$('#aiLevel').value,n=$('#aiCount').value,year=yearTitle(state.profile.year);const head=`نقش یک دبیر حرفه‌ای، دقیق و صبور را برای دانش‌آموز پایه ${g} ${track?'در رشته '+track:''} در سال تحصیلی ${year} داشته باش. درس: «${s}». مبحث: «${topic}». سطح کتاب درسی و سن دانش‌آموز را رعایت کن و از مطالب خارج از محدوده خودداری کن.\n\n`;const t={quiz:head+`از این مبحث یک آزمون ${level} با ${n} سؤال بساز. سؤال‌ها را یکی‌یکی بپرس؛ تا وقتی پاسخ نداده‌ام، پاسخ صحیح یا راه‌حل را نشان نده. ترکیبی از سؤال مفهومی، کاربردی و محاسباتی متناسب با درس بده. بعد از هر پاسخ، آن را بررسی و دلیل را توضیح بده. در پایان نمره از ۲۰، نقاط قوت، نقاط ضعف و تمرین پیشنهادی ارائه کن. از سؤال اول شروع کن.`,teach:head+`این مبحث را از پایه و مرحله‌به‌مرحله به من آموزش بده. ابتدا پیش‌نیازها را بررسی کن، سپس با توضیح ساده، مثال حل‌شده و مثال روزمره پیش برو. اصطلاحات دشوار را تعریف کن، اشتباهات رایج را نشان بده و بعد از هر بخش یک سؤال کوتاه از من بپرس. پاسخ را تا قبل از تلاش من نگو.`,check:head+`پاسخ من را از نظر درستی علمی، روش حل، کامل‌بودن و نگارش بررسی کن. ابتدا قسمت‌های درست را مشخص کن، سپس اشتباه‌ها را محترمانه توضیح بده و روش درست را مرحله‌به‌مرحله آموزش بده. در پایان از ۲۰ نمره بده و یک تمرین برای رفع اشکال معرفی کن.\n\nپاسخ من:\n${$('#aiAnswer').value.trim()||'[پاسخ خودم را اینجا وارد می‌کنم]'}`,review:head+`یک برنامه مرور واقع‌بینانه برای این مبحث طراحی کن. زمان در دسترس و حجم مبحث را در نظر بگیر. برنامه شامل یادگیری، بازیابی فعال بدون نگاه به کتاب، حل تمرین، مرور فاصله‌دار و استراحت باشد. برای هر روز هدف قابل سنجش و چک‌لیست ارائه کن.`,practice:head+`تعداد ${n} تمرین در سطح ${level} طراحی کن که از ساده به دشوار مرتب شده باشند. ابتدا فقط سؤال‌ها را بده و پاسخ‌ها را پنهان نگه دار. وقتی جواب دادم، روش حل گام‌به‌گام و نکته آموزشی هر تمرین را توضیح بده.`,exam:head+`یک شبیه‌ساز امتحان شبیه آزمون مدرسه بساز: ${n} سؤال در سطح ${level}، بارم‌بندی مجموعاً ۲۰، ترکیبی از مفهومی و کاربردی. سؤال‌ها را یکی‌یکی و بدون پاسخ‌نامه نمایش بده. زمان پیشنهادی آزمون را مشخص کن. پس از پایان، پاسخ‌نامه تشریحی، نمره، تحلیل اشتباهات و برنامه جبرانی ارائه بده.`};return t[promptType]||t.quiz}
 function makePrompt(){promptText=promptTemplates();$('#promptPreview').textContent=promptText;return promptText}
-function showMore(){openModal('بخش‌های دیگر درس‌یار',`<div class="list-stack">${[['school','برنامه مدرسه'],['time','کنترل زمان'],['planner','برنامه مطالعه'],['subjects','درس‌ها و مباحث'],['quiz','بانک سؤال و آزمون'],['ai','آزمایشگاه هوش مصنوعی'],['progress','گزارش پیشرفت'],['settings','شخصی‌سازی']].map(([p,n])=>`<button type="button" class="btn outline block" data-more-page="${p}">${n} ←</button>`).join('')}</div>`,()=>true,'بستن')}
+function showMore(){openModal('بخش‌های دیگر درس‌یار',`<div class="more-menu-grid">${[['time','کنترل زمان'],['exams','امتحان‌ها'],['focus','اتاق تمرکز'],['subjects','درس‌ها و مباحث'],['quiz','بانک سؤال و آزمون'],['ai','ابزارهای هوش مصنوعی'],['progress','گزارش پیشرفت'],['settings','شخصی‌سازی']].map(([p,n])=>`<button type="button" class="btn outline block" data-more-page="${p}">${n}</button>`).join('')}</div>`,()=>true,'بستن')}
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DarsYar-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);notify('فایل پشتیبان آماده شد.')}
 function importData(){ $('#importFile').click() }
 $('#importFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj.profile||!Array.isArray(obj.courses)||!Array.isArray(obj.tasks))throw new Error('bad');if(confirm('اطلاعات فعلی با اطلاعات فایل جایگزین شود؟')){state=normalize(obj);save();notify('اطلاعات بازیابی شد.')}}catch{notify('فایل پشتیبان معتبر نیست.')}e.target.value=''});
