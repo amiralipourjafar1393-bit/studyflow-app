@@ -19,12 +19,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Assemble installable PWA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          cp index.html manifest.webmanifest sw.js icon.svg site/
+          base64 --decode .build/icon-192.png.b64 > site/icon-192.png
+          base64 --decode .build/icon-512.png.b64 > site/icon-512.png
+          test "$(wc -c < site/icon-192.png)" -gt 500
+          test "$(wc -c < site/icon-512.png)" -gt 1000
+          test -s site/index.html
+          test -s site/manifest.webmanifest
+          test -s site/sw.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
