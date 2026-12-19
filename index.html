@@ -545,7 +545,7 @@ function renderRunner(run){
   questionBody=(q.options||[]).map((op,i)=>'<label class="answer-option"><input type="radio" name="answer" value="'+i+'" '+(String(answered)===String(i)?'checked':'')+' data-answer="'+q.id+'"><span>'+fa(i+1)+'. '+esc(op)+'</span></label>').join('');
  }
  const essayTools=mode==='essay'?'<div class="panel essay-grade-panel" style="margin-top:13px"><div class="panel-title">تصحیح پاسخ‌های تشریحی با هوش مصنوعی</div><p class="panel-desc">پس از پاسخ به همهٔ سؤال‌ها، دستور تصحیح را در ChatGPT اجرا کن و گزارش JSON آن را اینجا برگردان.</p><div class="field" style="margin-top:10px"><label>گزارش تصحیح ChatGPT</label><textarea id="essayGradeImport" rows="4" placeholder="گزارش JSON تصحیح را اینجا جای‌گذاری کن..."></textarea></div><div class="toolbar" style="margin-top:9px"><button class="btn primary" data-action="request-essay-grade">درخواست تصحیح هوش مصنوعی</button><button class="btn soft" data-action="import-essay-grade">ثبت نمره و بازخورد</button><button class="btn outline" data-action="copy-essay-grade-prompt" id="copyEssayGradePrompt" disabled>کپی دستور تصحیح</button></div><div class="prompt-box hidden" id="essayGradePromptPreview" style="margin-top:10px;max-height:240px"></div></div>':'';
- return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(run.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+(run.sentForGrading?'در انتظار تصحیح':run.expired?'پایان زمان':fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه')+'</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
+ return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(q.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+(run.sentForGrading?'در انتظار تصحیح':run.expired?'پایان زمان':fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه')+'</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
 }
 
 let lastQuizPrompt='';
@@ -606,11 +606,12 @@ function importAIQuestions(){
    }else{
     if(type!=='essay'&&type!=='descriptive'&&type!=='short_answer')continue;
     const rawPoints=Number(item.maxPoints??item.points)||5;
-    const maxPoints=Math.max(0.5,Math.min(20,Math.round(rawPoints*2)/2));
+    const maxPoints=Math.max(0.1,Math.min(20,Math.round(rawPoints*100)/100));
     added.push({id:uid(),type:'essay',courseId,text,maxPoints,rubric:String(item.rubric||''),sampleAnswer:String(item.sampleAnswer||item.modelAnswer||'')});
    }
   }
   if(!added.length)throw new Error('هیچ سؤال معتبری پیدا نشد. نوع سؤال و قالب JSON را بررسی کن.');
+  if(mode==='essay'){const totalPoints=added.reduce((sum,q)=>sum+q.maxPoints,0);if(Math.abs(totalPoints-20)>0.05)throw new Error('مجموع بارم سؤال‌های تشریحی باید ۲۰ باشد؛ از ChatGPT بخواه بارم‌ها را اصلاح کند.');}
   state.questions.push(...added);save();$('#aiQuestionImport').value='';notify(fa(added.length)+' سؤال به بانک اضافه شد.');
  }catch(e){notify('ورود سؤال‌ها ناموفق بود: '+e.message)}
 }
@@ -635,7 +636,7 @@ function importEssayGrade(){
   let total=0,earned=0;const questionGrades=[];
   for(const id of run.ids){
    const g=grades.find(x=>String(x.id)===String(id));if(!g)throw new Error('نتیجهٔ یکی از سؤال‌ها پیدا نشد.');
-   const q=state.questions.find(x=>x.id===id),max=Math.max(0.5,Number(q?.maxPoints)||Number(g.maxPoints)||5);
+   const q=state.questions.find(x=>x.id===id),max=Math.max(0.1,Number(q?.maxPoints)||Number(g.maxPoints)||5);
    const score=Number(g.earnedPoints);
    if(!Number.isFinite(score)||score<0||score>max)throw new Error('نمرهٔ یکی از سؤال‌ها معتبر نیست.');
    total+=max;earned+=score;
@@ -686,7 +687,7 @@ function startQuiz(){
  const course=$('#quizCourseFilter').value,mode=$('#quizModeFilter').value;
  const arr=state.questions.filter(q=>(q.type||'mcq')===mode&&(course==='all'||q.courseId===course));
  if(!arr.length){notify(mode==='essay'?'برای این درس هنوز سؤال تشریحی ثبت نشده است.':'برای این درس هنوز سؤال چهارگزینه‌ای ثبت نشده است.');return}
- const ids=arr.slice().sort(()=>Math.random()-.5).slice(0,Math.min(10,arr.length)).map(q=>q.id);
+ const ids=arr.slice().sort(()=>Math.random()-.5).slice(0,Math.min(Math.max(1,+$('#quizQuestionCount').value||10),arr.length)).map(q=>q.id);
  const c=course==='all'?(state.questions.find(q=>q.id===ids[0])?.courseId||''):course;
  const minutesPerQuestion=mode==='essay'?4:1.5;
  state.quizRun={ids,answers:{},index:0,courseId:c,mode,startedAt:Date.now(),endsAt:Date.now()+Math.max(5,ids.length*minutesPerQuestion)*60*1000,title:'آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' · '+(course==='all'?'ترکیبی':courseName(c))};
