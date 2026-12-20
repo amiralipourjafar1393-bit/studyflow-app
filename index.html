@@ -323,7 +323,7 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
 <section class="page" id="page-quiz">
   <div class="section-head"><div><h1>مرکز آزمون‌ها</h1><p>آزمون چهارگزینه‌ای یا تشریحی بساز، تمرین کن و نتیجه‌ات را بررسی کن.</p></div></div>
   <div class="panel quiz-builder" id="quizBuilder">
-    <div class="panel-head"><div><div class="panel-title">ساخت آزمون جدید</div><div class="panel-desc">نوع آزمون و مبحث را انتخاب کن؛ سؤال‌ها را مستقیم با هوش مصنوعی درس‌یار بساز.</div></div><span class="pill blue">آزمون‌ساز</span></div>
+    <div class="panel-head"><div><div class="panel-title">ساخت آزمون جدید</div><div class="panel-desc">نوع آزمون و مبحث را انتخاب کن؛ با ChatGPT یا اتصال مستقیم سؤال بساز.</div></div><span class="pill blue">آزمون‌ساز</span></div>
 
     <div class="panel" id="aiAuthPanel" style="margin:0 0 14px;border-color:#dcebe8">
       <div class="panel-head"><div><div class="panel-title">اتصال امن هوش مصنوعی درس‌یار</div><div class="panel-desc">ورود ایمیلی برای ساخت آزمون و تصحیح خودکار لازم است.</div></div><span class="pill amber" id="aiAuthState">در انتظار راه‌اندازی</span></div>
@@ -350,8 +350,15 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
       <button class="btn outline" data-action="new-question">＋ افزودن دستی</button>
       <button class="btn softblue" data-action="start-quiz">شروع آزمون</button>
     </div>
-    <div class="note" id="quizAiStatus" style="margin-top:12px">پس از ورود، سؤال‌ها مستقیم در بانک سؤال‌های درس‌یار ذخیره می‌شوند؛ برای آزمون تشریحی، نمره و بازخورد هم خودکار ثبت خواهد شد.</div>
-    <textarea id="aiQuestionImport" class="hidden" aria-hidden="true"></textarea>
+    <div class="note" id="quizAiStatus" style="margin-top:12px">برای ساخت سؤال، درس و مبحث را انتخاب کن؛ می‌توانی از ChatGPT کمک بگیری یا اتصال مستقیم را فعال کنی.</div>
+    <div class="panel hidden" id="chatgptImportPanel" style="margin-top:12px;border-color:#dcebe8">
+      <div class="panel-head"><div><div class="panel-title">واردکردن پاسخ ChatGPT</div><div class="panel-desc">بعد از دریافت پاسخ در ChatGPT، متن JSON را کپی کن و اینجا وارد کن.</div></div><a id="chatgptOpenLink" class="btn outline small" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">بازکردن ChatGPT</a></div>
+      <textarea id="aiQuestionImport" rows="7" placeholder="پاسخ JSON را اینجا بچسبان..." style="width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;direction:ltr;text-align:left;font:11px/1.7 Consolas,monospace"></textarea>
+      <div class="toolbar" style="margin-top:9px">
+        <button class="btn softblue" data-action="paste-chatgpt-response">چسباندن پاسخ کپی‌شده</button>
+        <button class="btn primary" data-action="import-ai-questions">افزودن سؤال‌ها به بانک</button>
+      </div>
+    </div>
     <div class="prompt-box hidden" id="quizPromptPreview" style="margin-top:10px;min-height:80px"></div>
   </div>
   <div id="quizRunner"></div>
@@ -583,7 +590,8 @@ function saveStudyFlowAiSession(s){studyFlowAiSession=s;try{localStorage.setItem
 function clearStudyFlowAiSession(){studyFlowAiSession=null;try{localStorage.removeItem(STUDYFLOW_AI_AUTH_KEY)}catch{}updateStudyFlowAIAuthUI()}
 function updateStudyFlowAIAuthUI(){
  const ready=studyFlowAiConfigured(),signed=!!studyFlowAiSession;
- const signedOut=$('#aiAuthSignedOut'),signedIn=$('#aiAuthSignedIn'),stateLabel=$('#aiAuthState'),help=$('#aiAuthHelp');
+ const panel=$('#aiAuthPanel'),signedOut=$('#aiAuthSignedOut'),signedIn=$('#aiAuthSignedIn'),stateLabel=$('#aiAuthState'),help=$('#aiAuthHelp');
+ if(panel)panel.classList.toggle('hidden',!ready);
  if(signedOut)signedOut.classList.toggle('hidden',signed);
  if(signedIn)signedIn.classList.toggle('hidden',!signed);
  if(stateLabel){stateLabel.textContent=signed?'متصل':ready?'ورود لازم است':'در انتظار راه‌اندازی';stateLabel.className='pill '+(signed?'teal':ready?'amber':'blue')}
@@ -591,13 +599,13 @@ function updateStudyFlowAIAuthUI(){
  const send=$('#aiSendCode'),verify=$('#aiVerifyCode'),generate=$('#generateQuizButton');
  if(send)send.disabled=!ready;
  if(verify)verify.disabled=!ready||!$('#aiAuthOtp')?.value?.trim();
- if(generate)generate.disabled=!ready||!signed;
+ if(generate)generate.disabled=false;
  if(help){
-  if(!ready)help.textContent='بخش سرور هنوز راه‌اندازی نشده است؛ بعد از اتصال امن سرور، این قسمت فعال می‌شود.';
-  else if(signed)help.textContent='اتصال فعال است. می‌توانی سؤال بسازی و پاسخ‌های تشریحی را بدون خروج از درس‌یار تصحیح کنی.';
-  else help.textContent='ایمیلت را وارد کن تا کد یک‌بارمصرف برای ورود ارسال شود. کلید هوش مصنوعی در مرورگر قرار نمی‌گیرد.';
+  if(signed)help.textContent='اتصال مستقیم فعال است. می‌توانی سؤال بسازی و پاسخ‌های تشریحی را داخل درس‌یار تصحیح کنی.';
+  else help.textContent='برای ورود مستقیم به سرور، ایمیلت را وارد کن. در غیر این صورت دکمه ساخت سؤال از ChatGPT استفاده می‌کند.';
  }
- const status=$('#quizAiStatus');if(status)status.textContent=signed?'اتصال هوش مصنوعی فعال است؛ ساخت آزمون و تصحیح پاسخ‌ها مستقیم داخل درس‌یار انجام می‌شود.':ready?'برای استفاده از ساخت سؤال و تصحیح خودکار، ابتدا با ایمیل وارد شو.':'سرور هوش مصنوعی هنوز به پروژه وصل نشده است.';
+ const status=$('#quizAiStatus');
+ if(status)status.textContent=signed?'اتصال مستقیم فعال است؛ سؤال‌ها و تصحیح‌ها در خود درس‌یار انجام می‌شوند.':ready?'اتصال مستقیم آماده است؛ برای استفاده از آن وارد شو، یا از مسیر ChatGPT کمک بگیر.':'برای ساخت سؤال، درس و مبحث را انتخاب کن؛ درس‌یار ChatGPT را با دستور آماده باز می‌کند و بعد می‌توانی پاسخ را اینجا وارد کنی.';
 }
 function ensureAIReady(){
  if(!studyFlowAiConfigured()){updateStudyFlowAIAuthUI();return false}
@@ -700,20 +708,27 @@ function handoffToChatGPT(prompt,previewId){
  lastQuizPrompt=prompt;
  const preview=previewId?$('#'+previewId):$('#quizPromptPreview');
  if(preview){preview.textContent=prompt;preview.classList.remove('hidden')}
- const copy=$(previewId?'#copyEssayGradePrompt':'#copyQuizPrompt');if(copy)copy.disabled=false;
+ const panel=$('#chatgptImportPanel');if(panel)panel.classList.remove('hidden');
+ const openLink=$('#chatgptOpenLink'),chatUrl='https://chatgpt.com/?q='+encodeURIComponent(prompt);
+ if(openLink)openLink.href=chatUrl;
  let copied=false;
  try{
   if(navigator.clipboard&&navigator.clipboard.writeText){
-   navigator.clipboard.writeText(prompt).then(()=>notify('دستور کپی شد؛ در ChatGPT آن را جای‌گذاری و ارسال کن.')).catch(()=>notify('دستور آماده شد؛ از کادر نمایش‌داده‌شده آن را کپی کن.'));
+   navigator.clipboard.writeText(prompt).then(()=>notify('پرامپت کپی شد. در ChatGPT فقط دکمه ارسال را بزن.')).catch(()=>notify('پرامپت داخل ChatGPT باز می‌شود؛ اگر متن آماده نبود، آن را از کادر پایین کپی کن.'));
    copied=true;
   }
  }catch{}
- window.open('https://chatgpt.com/','_blank');
- notify(copied?'دستور کپی شد؛ به برگه ChatGPT برو و آن را جای‌گذاری و ارسال کن.':'دستور آماده شد؛ از کادر آن را کپی کن و در ChatGPT جای‌گذاری کن.');
+ const opened=window.open(chatUrl,'_blank','noopener,noreferrer');
+ const status=$('#quizAiStatus');
+ if(status)status.textContent='ChatGPT باز شد. متن درخواست باید داخل کادر پیام آماده باشد. پس از ارسال، پاسخ JSON را کپی کن و در بخش «واردکردن پاسخ» بچسبان.';
+ notify(opened?'ChatGPT با دستور آماده باز شد؛ فقط ارسال را بزن.':copied?'پرامپت کپی شد؛ لینک ChatGPT را بزن و متن را ارسال کن.':'دستور آماده شد؛ از کادر نمایش‌داده‌شده کپی کن و در ChatGPT بفرست.');
 }
 async function generateQuizWithAI(){
  if($('#quizCourseFilter').value==='all'){notify('برای ساخت سؤال، ابتدا یک درس مشخص انتخاب کن.');return}
- if(!ensureAIReady()){notify('ابتدا اتصال امن هوش مصنوعی را کامل کن.');return}
+ if(!ensureAIReady()){
+  handoffToChatGPT(buildQuizAIPrompt(),'quizPromptPreview');
+  return;
+ }
  const button=$('#generateQuizButton');if(button)button.disabled=true;
  try{
   notify('در حال ساخت سؤال‌ها با هوش مصنوعی...');
@@ -761,10 +776,24 @@ function importAIQuestions(payload,silent=false){
   }
   if(!added.length)throw new Error('هیچ سؤال معتبری پیدا نشد. نوع سؤال و قالب پاسخ را بررسی کن.');
   if(mode==='essay'){const totalPoints=added.reduce((sum,q)=>sum+q.maxPoints,0);if(Math.abs(totalPoints-20)>0.05)throw new Error('مجموع بارم سؤال‌های تشریحی باید ۲۰ باشد.');}
-  state.questions.push(...added);save();$('#aiQuestionImport').value='';return added.length;
+  state.questions.push(...added);save();$('#aiQuestionImport').value='';$('#chatgptImportPanel')?.classList.add('hidden');if(!silent)notify(fa(added.length)+' سؤال به بانک سؤال اضافه شد.');return added.length;
  }catch(e){if(silent)throw e;notify('ورود سؤال‌ها ناموفق بود: '+e.message);return 0}
 }
 
+async function pasteChatGPTResponse(){
+ const field=$('#aiQuestionImport');
+ if(!field)return;
+ try{
+  if(!navigator.clipboard?.readText)throw new Error('clipboard-unavailable');
+  const copied=await navigator.clipboard.readText();
+  if(!String(copied||'').trim())throw new Error('clipboard-empty');
+  field.value=copied;
+  notify('پاسخ از کلیپ‌بورد وارد شد؛ حالا «افزودن سؤال‌ها به بانک» را بزن.');
+ }catch{
+  field.focus();
+  notify('دسترسی به کلیپ‌بورد ممکن نیست؛ داخل کادر لمس کن و پاسخ را دستی بچسبان.');
+ }
+}
 async function requestEssayGrade(){
  const run=state.quizRun;if(!run||run.mode!=='essay')return;
  if(!ensureAIReady()){notify('ابتدا اتصال امن هوش مصنوعی را کامل کن.');return}
@@ -909,7 +938,7 @@ document.addEventListener('click',e=>{
  case 'new-exam':newExam();break;case 'edit-exam':newExam(id);break;case 'delete-exam':if(confirm('این امتحان حذف شود؟')){state.exams=state.exams.filter(x=>x.id!==id);save();notify('امتحان حذف شد.')}break;case 'exam-plan':examPlan(id);break;
  case 'new-ai-tool':newAiTool();break;case 'open-ai':{const t=state.aiTools.find(x=>x.id===id);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}case 'delete-ai':if(confirm('این ابزار از فهرست حذف شود؟')){state.aiTools=state.aiTools.filter(x=>x.id!==id);save();notify('لینک حذف شد.')}break;case 'open-ai-selected':{const t=state.aiTools.find(x=>x.id===$('#aiToolSelect').value);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}
  case 'build-prompt':makePrompt();notify('پرامپت آماده شد.');break;case 'copy-prompt':{const p=makePrompt();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(p).then(()=>notify('پرامپت کپی شد.')).catch(()=>notify('متن را از کادر انتخاب و کپی کن.'))}else notify('متن را از کادر انتخاب و کپی کن.');break}
- case 'new-question':newQuestion();break;case 'generate-quiz-ai':generateQuizWithAI();break;case 'copy-quiz-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'copy-essay-grade-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور تصحیح کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'import-ai-questions':importAIQuestions();break;case 'request-essay-grade':requestEssayGrade();break;case 'import-essay-grade':importEssayGrade();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);save();notify('سؤال حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(state.quizRun?.mode==='essay')requestEssayGrade();else if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
+ case 'new-question':newQuestion();break;case 'generate-quiz-ai':generateQuizWithAI();break;case 'paste-chatgpt-response':pasteChatGPTResponse();break;case 'copy-quiz-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'copy-essay-grade-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور تصحیح کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'import-ai-questions':importAIQuestions();break;case 'request-essay-grade':requestEssayGrade();break;case 'import-essay-grade':importEssayGrade();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);save();notify('سؤال حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(state.quizRun?.mode==='essay')requestEssayGrade();else if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
  case 'save-profile':{applyProfile({name:$('#profileName').value,grade:$('#profileGrade').value,year:$('#profileYear').value,track:$('#profileTrack').value,goal:$('#profileGoal').value});save();notify('مشخصات و فهرست درس‌ها به‌روزرسانی شد.');break}
  case 'save-timer-settings':if(state.timer.endsAt){notify('برای تغییر طول تایمر، ابتدا آن را مکث کن.');break}state.settings.focus=Math.max(5,Math.min(120,+$('#focusLength').value||25));state.settings.break=Math.max(1,Math.min(30,+$('#breakLength').value||5));state.timer.mode='focus';state.timer.remaining=state.settings.focus*60;state.timer.targetSeconds=state.timer.remaining;state.timer.elapsedSeconds=0;delete state.timer._runStartedAt;save();notify('زمان‌های تمرکز ذخیره شدند.');break;
  case 'export':exportData();break;case 'import':importData();break;case 'reset':if(confirm('اطلاعات شخصی درس‌یار، تکالیف و امتحان‌ها پاک شود و برنامه اولیه مدرسه بازگردد؟ این کار برگشت‌پذیر نیست.')){localStorage.removeItem('studyflow-pro-v2');localStorage.removeItem('studyflow-data');schoolTimes=defaultSchoolTimes.map(x=>({...x}));state=loadState();save();notify('اطلاعات شخصی پاک شد و برنامه اولیه بازگشت.')}break;
