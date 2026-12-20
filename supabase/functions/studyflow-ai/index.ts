@@ -128,7 +128,7 @@ async function readModelJson(response) {
 async function askOpenAI(systemPrompt, userPrompt, schema, outputTokens) {
   const apiKey = Deno.env.get("OPENAI_API_KEY");
   if (!apiKey) throw new Error("کلید هوش مصنوعی در تنظیمات امن سرور ثبت نشده است.");
-  const model = Deno.env.get("OPENAI_MODEL") || "gpt-6-luna";
+  const model = Deno.env.get("OPENAI_MODEL") || "gpt-6.3-astra";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 90000);
   try {
@@ -141,7 +141,7 @@ async function askOpenAI(systemPrompt, userPrompt, schema, outputTokens) {
       },
       body: JSON.stringify({
         model,
-        reasoning: { effort: "low" },
+        reasoning: { effort: "max" },
         max_output_tokens: outputTokens,
         input: [
           { role: "system", content: systemPrompt },
