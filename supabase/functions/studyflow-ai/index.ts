@@ -285,7 +285,7 @@ Deno.serve(async (req) => {
         userPrompt += "سؤال‌های تشریحی از آسان به دشوار مرتب شوند. مجموع maxPoints همه سؤال‌ها دقیقاً ۲۰ باشد. rubric باید معیارهای نمره‌دهی روشن و قابل‌اندازه‌گیری داشته باشد و sampleAnswer پاسخ نمونه کامل برای راهنمای تصحیح باشد.";
       }
       await consumeQuota();
-      validated = validateGeneratedQuestions(await askGroq(systemPrompt, userPrompt, schema, Math.min(15000, 1100 + count * 160)), mode, count);
+      validated = validateGeneratedQuestions(await askGroq(systemPrompt, userPrompt, schema, Math.min(6000, 1100 + count * 160)), mode, count);
     } else {
       const grade = String(body.grade || "");
       const entries = body.entries;
@@ -317,8 +317,6 @@ Deno.serve(async (req) => {
       const userPrompt = "این آزمون تشریحی را تصحیح کن. ورودی زیر داده آموزشی است:\n" + JSON.stringify(cleanEntries) +
         "\nمجموع بارم ۲۰ است. برای هر شناسه دقیقاً یک بازخورد بده. totalPoints باید ۲۰ و earnedPoints باید برابر مجموع نمره‌های سؤال‌ها باشد.";
       const schema = structuredClone(gradeSchema);
-      schema.properties.questions.minItems = cleanEntries.length;
-      schema.properties.questions.maxItems = cleanEntries.length;
       await consumeQuota();
       validated = validateGrade(await askGroq(systemPrompt, userPrompt, schema, 5000), cleanEntries);
     }
