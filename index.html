@@ -789,11 +789,34 @@ function importAIQuestions(payload,silent=false){
    }
   }
   if(!added.length)throw new Error('هیچ سؤال معتبری پیدا نشد. نوع سؤال و قالب پاسخ را بررسی کن.');
-  if(mode==='essay'){const totalPoints=added.reduce((sum,q)=>sum+q.maxPoints,0);if(Math.abs(totalPoints-20)>0.05)throw new Error('مجموع بارم سؤال‌های تشریحی باید ۲۰ باشد.');}
+  const requestedCount=Math.max(1,Math.min(30,+$('#quizQuestionCount').value||10));
+  let marksAdjusted=false;
+  if(mode==='essay'){
+   const rawTotal=added.reduce((sum,q)=>sum+q.maxPoints,0);
+   if(!(rawTotal>0))throw new Error('بارم سؤال‌ها معتبر نیست.');
+   if(Math.abs(rawTotal-20)>0.001){
+    marksAdjusted=true;
+    let assigned=0;
+    added.forEach((q,index)=>{
+     const scaled=index===added.length-1?Math.round((20-assigned)*100)/100:Math.round((q.maxPoints/rawTotal*20)*100)/100;
+     q.maxPoints=Math.max(0.01,scaled);
+     assigned=Math.round((assigned+q.maxPoints)*100)/100;
+     q.rubric=(q.rubric?q.rubric+'\n':'')+'بارم نهایی این سؤال '+q.maxPoints+' نمره است؛ معیارهای بالا متناسب با این بارم ارزیابی شوند.';
+    });
+    const correction=Math.round((20-added.reduce((sum,q)=>sum+q.maxPoints,0))*100)/100;
+    added[added.length-1].maxPoints=Math.round((added[added.length-1].maxPoints+correction)*100)/100;
+   }
+  }
   const packageId=uid(),topic=$('#quizTopic').value.trim(),title=courseName(courseId)+' · '+(topic||'آزمون جدید')+' · '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای');
   added.forEach(q=>q.packageId=packageId);state.questions.push(...added);
   state.quizPackages.push({id:packageId,title,courseId,topic,mode,questionIds:added.map(q=>q.id),createdAt:Date.now()});
-  save();$('#aiQuestionImport').value='';$('#chatgptImportPanel')?.classList.add('hidden');if(!silent)notify(fa(added.length)+' سؤال در یک آزمون بسته‌بندی‌شده ذخیره شد.');return added.length;
+  save();$('#aiQuestionImport').value='';$('#chatgptImportPanel')?.classList.add('hidden');
+  if(!silent){
+   const countNote=added.length===requestedCount?'':' تعداد درخواستی '+fa(requestedCount)+' بود، اما '+fa(added.length)+' سؤال دریافت شد.';
+   const scoreNote=marksAdjusted?' بارم‌ها خودکار متناسب‌سازی شدند و مجموع دقیقاً ۲۰ شد.':'';
+   notify(fa(added.length)+' سؤال در بانک ذخیره شد.'+countNote+scoreNote);
+  }
+  return added.length;
  }catch(e){if(silent)throw e;notify('ورود سؤال‌ها ناموفق بود: '+e.message);return 0}
 }
 
