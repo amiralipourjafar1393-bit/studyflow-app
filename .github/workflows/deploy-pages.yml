@@ -32,6 +32,20 @@ jobs:
           test -s site/index.html
           test -s site/manifest.webmanifest
           test -s site/sw.js
+      - name: Validate frontend JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("site/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script>', html, flags=re.I)
+          if not scripts:
+              raise SystemExit("No inline JavaScript bundle found")
+          Path("/tmp/studyflow-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/studyflow-inline.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
