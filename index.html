@@ -690,14 +690,19 @@ function initializeStudyFlowAI(){
 let lastQuizPrompt='';
 function parseAIJson(raw){
  let source=String(raw||'').trim();
- source=source.replace(/\\+([\[\]])/g,'$1');
+ const slash=String.fromCharCode(92);
+ source=source.split(slash+'[').join('[').split(slash+']').join(']');
+ source=source.replace(/\\\\+([\\[\\]])/g,'$1');
  const first=source.indexOf('{'),last=source.lastIndexOf('}');
- if(first<0||last<=first)throw new Error('ساختار JSON پیدا نشد.');
+ if(first<0||last<=first)throw new Error('ساختار JSON پیدا نشد؛ پاسخ باید با یک شیء JSON شروع شود.');
  source=source.slice(first,last+1);
- source=source.replace(/\\([\[\]])/g,'$1');
  try{return JSON.parse(source)}catch(firstError){
-  const repaired=source.replace(/,\s*([}\]])/g,'$1').replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
-  try{return JSON.parse(repaired)}catch{throw firstError}
+  const repaired=source.replace(/,\\s*([}\\]])/g,'$1').replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
+  try{return JSON.parse(repaired)}catch{
+   const position=Number(firstError.message.match(/position (\\d+)/)?.[1]||0);
+   const excerpt=source.slice(Math.max(0,position-35),position+55);
+   throw new Error('پاسخ هنوز JSON معتبر نیست. بخش مشکل‌دار: '+excerpt);
+  }
  }
 }
 function selectedQuizCourseName(){
