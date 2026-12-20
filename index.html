@@ -211,6 +211,13 @@ body.dark .mobile-nav button.active{background:#203c4a;color:#75ddce}
 .essay-feedback-good,.essay-feedback-next{font-size:10px;line-height:1.8;color:var(--muted)}
 body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
 </style>
+<style id="dashboard-stat-links">
+.stat-link{border:0;padding:0;flex:0 0 auto;appearance:none;-webkit-appearance:none;cursor:pointer;transition:transform .16s ease,filter .16s ease}
+.stat-link:hover{transform:translateY(-2px);filter:brightness(.97)}
+.stat-link:active{transform:scale(.94)}
+.stat-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.stat-link{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:13px;font-size:19px}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -238,10 +245,10 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
 <section class="page active" id="page-home">
   <div class="hero"><div class="hero-copy"><div class="eyebrow" id="heroEyebrow">مسیرت از هشتم تا دوازدهم ✦</div><h1 id="heroTitle">امروز، یک قدم به هدفت نزدیک‌تر شو.</h1><p>برنامه‌ات را مرتب کن، با تمرکز درس بخوان و پیشرفتت را ببین. قرار نیست همه‌چیز را یک‌روزه انجام بدهی.</p><div class="hero-actions"><button class="btn primary" data-page="focus">شروع مطالعه ←</button><button class="btn trans" data-page="planner">برنامه هفتگی</button></div></div><div class="hero-art"><div class="book-stack"><div class="book a"></div><div class="book b"></div><div class="book c"></div></div><span class="spark one">✦</span><span class="spark two">✧</span></div></div>
   <div class="stats">
-    <div class="stat"><div class="stat-head"><span>مطالعه امروز</span><span class="stat-ico" style="background:var(--accent2);color:#168b7d">◷</span></div><div class="stat-number" id="statToday">۰ دقیقه</div><div class="stat-foot">زمان مطالعه ثبت‌شده</div></div>
-    <div class="stat"><div class="stat-head"><span>کارهای باقی‌مانده</span><span class="stat-ico" style="background:var(--amber2);color:#b17b2d">☑</span></div><div class="stat-number" id="statTasks">۰</div><div class="stat-foot">تکالیف انجام‌نشده</div></div>
-    <div class="stat"><div class="stat-head"><span>امتحان پیش‌رو</span><span class="stat-ico" style="background:var(--blue2);color:#596fd0">▣</span></div><div class="stat-number" id="statExam">—</div><div class="stat-foot" id="statExamSub">هنوز امتحانی ثبت نشده</div></div>
-    <div class="stat"><div class="stat-head"><span>درس‌های فعال</span><span class="stat-ico" style="background:var(--rose2);color:#cc6580">▤</span></div><div class="stat-number" id="statCourses">۰</div><div class="stat-foot">در مسیر تحصیلی تو</div></div>
+    <div class="stat"><div class="stat-head"><span>مطالعه امروز</span><button type="button" class="stat-ico stat-link" style="background:var(--accent2);color:#168b7d" data-page="focus" aria-label="رفتن به اتاق تمرکز" title="رفتن به اتاق تمرکز">◷</button></div><div class="stat-number" id="statToday">۰ دقیقه</div><div class="stat-foot">برای شروع مطالعه بزن</div></div>
+    <div class="stat"><div class="stat-head"><span>کارهای باقی‌مانده</span><button type="button" class="stat-ico stat-link" style="background:var(--amber2);color:#b17b2d" data-page="tasks" aria-label="رفتن به تکالیف و کارها" title="رفتن به تکالیف و کارها">☑</button></div><div class="stat-number" id="statTasks">۰</div><div class="stat-foot">برای مدیریت تکالیف بزن</div></div>
+    <div class="stat"><div class="stat-head"><span>امتحان پیش‌رو</span><button type="button" class="stat-ico stat-link" style="background:var(--blue2);color:#596fd0" data-page="exams" aria-label="رفتن به امتحان‌ها" title="رفتن به امتحان‌ها">▣</button></div><div class="stat-number" id="statExam">—</div><div class="stat-foot" id="statExamSub">برای مدیریت امتحان‌ها بزن</div></div>
+    <div class="stat"><div class="stat-head"><span>درس‌های فعال</span><button type="button" class="stat-ico stat-link" style="background:var(--rose2);color:#cc6580" data-page="subjects" aria-label="رفتن به درس‌ها و مباحث" title="رفتن به درس‌ها و مباحث">▤</button></div><div class="stat-number" id="statCourses">۰</div><div class="stat-foot">برای دیدن درس‌ها بزن</div></div>
   </div>
   <div class="content-grid"><div class="panel"><div class="panel-head"><div><div class="panel-title">کارهای امروز من</div><div class="panel-desc">برنامه و تکالیف امروزت را اینجا می‌بینی.</div></div><button class="link-btn" data-page="tasks">همه کارها ←</button></div><div class="today-list" id="todayList"></div></div>
   <div class="panel"><div class="panel-head"><div><div class="panel-title">امتحان بعدی</div><div class="panel-desc">برای آمادگی، مرور را زودتر شروع کن.</div></div><button class="link-btn" data-page="exams">همه امتحان‌ها</button></div><div id="nextExamBox" class="empty"><span class="empty-ico">📅</span>هنوز امتحانی ثبت نکرده‌ای.</div><div style="margin-top:15px"><div class="panel-head"><div><div class="panel-title">هدف مطالعه این هفته</div><div class="panel-desc">هر جلسه کوچک، یک قدم جلوتر.</div></div></div><div class="week-mini" id="weekMini"></div></div></div></div>
