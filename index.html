@@ -709,7 +709,7 @@ function handoffToChatGPT(prompt,previewId){
  window.open('https://chatgpt.com/','_blank');
  notify(copied?'دستور کپی شد؛ به برگه ChatGPT برو و آن را جای‌گذاری و ارسال کن.':'دستور آماده شد؛ از کادر آن را کپی کن و در ChatGPT جای‌گذاری کن.');
 }
-async async function generateQuizWithAI(){
+async function generateQuizWithAI(){
  if($('#quizCourseFilter').value==='all'){notify('برای ساخت سؤال، ابتدا یک درس مشخص انتخاب کن.');return}
  if(!ensureAIReady()){notify('ابتدا اتصال امن هوش مصنوعی را کامل کن.');return}
  const button=$('#generateQuizButton');if(button)button.disabled=true;
