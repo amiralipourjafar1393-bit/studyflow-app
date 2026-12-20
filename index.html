@@ -689,7 +689,12 @@ function parseAIJson(raw){
  source=source.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'').trim();
  const first=source.indexOf('{'),last=source.lastIndexOf('}');
  if(first<0||last<=first)throw new Error('ساختار JSON پیدا نشد.');
- return JSON.parse(source.slice(first,last+1));
+ source=source.slice(first,last+1);
+ source=source.replace(/\\\\([\[\]])/g,'$1');
+ try{return JSON.parse(source)}catch(firstError){
+  const repaired=source.replace(/,\s*([}\]])/g,'$1').replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
+  try{return JSON.parse(repaired)}catch{throw firstError}
+ }
 }
 function selectedQuizCourseName(){
  const el=$('#quizCourseFilter'),opt=el?.selectedOptions?.[0];
