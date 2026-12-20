@@ -26,6 +26,9 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
 @media(max-width:1100px){.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.ai-layout{grid-template-columns:1fr}}
 @media(max-width:760px){.time-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.time-kpi{padding:10px}.time-kpi strong{font-size:17px}.time-side-stack{grid-template-columns:1fr}.time-datebar{gap:6px;padding:10px}.time-date-center{order:-1;width:100%}.timeline-item{grid-template-columns:54px minmax(0,1fr);gap:7px}.timeline-card{padding:8px}.timeline-title{font-size:9px}.timeline-sub{font-size:8px}.school-grid{grid-template-columns:1fr}.school-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.school-kpi{padding:10px}.school-kpi strong{font-size:14px}.unscheduled-list{grid-template-columns:1fr}.app{display:block}.sidebar{display:none}main{padding:15px 13px 92px}.topbar{margin-bottom:15px}.top-title{font-size:18px}.top-sub{font-size:9px}.date-chip{display:none}.hero{padding:21px 19px;min-height:160px;border-radius:20px}.hero h1{font-size:20px}.hero p{max-width:450px;font-size:10px}.hero-art{width:90px;transform:scale(.82);transform-origin:center}.stats{gap:8px;margin:12px 0}.stat{padding:11px;border-radius:14px}.stat-number{font-size:19px}.content-grid,.focus-layout{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column;margin-bottom:13px}.section-head h1{font-size:19px}.course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.course-card{padding:11px}.settings-grid{grid-template-columns:1fr}.timer-panel{min-height:390px}.timer-ring{width:195px;height:195px}.mobile-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);padding:8px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e8ecf3;box-shadow:0 -8px 24px #17284712}.mobile-nav button{background:transparent;border:0;color:#8994a8;font-size:8px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0}.mobile-nav button span:first-child{font-size:17px}.mobile-nav button.active{color:#178e81;font-weight:900}.mobile-more{display:block}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.modal{padding:17px;max-height:92vh}.hero-art{display:none}.date-chip{display:none}.chart{height:175px}.bar-row{grid-template-columns:76px 1fr 35px}}
 @media(max-width:380px){.course-grid{grid-template-columns:1fr}.mobile-nav button{font-size:7px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-actions .btn{padding:8px 10px}}
+
+#aiAuthPanel{background:linear-gradient(135deg,#fbfffe,#f7fbff)}#aiAuthPanel .field input{min-width:0}#aiAuthPanel .toolbar{gap:9px}#aiAuthOtp{text-align:center;letter-spacing:3px;direction:ltr;font-weight:900}#generateQuizButton:disabled{opacity:.55}
+
 </style>
 <style id="mobile-ux-v4">
 @media(max-width:760px){
@@ -320,7 +323,21 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
 <section class="page" id="page-quiz">
   <div class="section-head"><div><h1>مرکز آزمون‌ها</h1><p>آزمون چهارگزینه‌ای یا تشریحی بساز، تمرین کن و نتیجه‌ات را بررسی کن.</p></div></div>
   <div class="panel quiz-builder" id="quizBuilder">
-    <div class="panel-head"><div><div class="panel-title">ساخت آزمون جدید</div><div class="panel-desc">نوع آزمون و مبحث را انتخاب کن؛ سؤال‌ها را می‌توانی با هوش مصنوعی بسازی.</div></div><span class="pill blue">آزمون‌ساز</span></div>
+    <div class="panel-head"><div><div class="panel-title">ساخت آزمون جدید</div><div class="panel-desc">نوع آزمون و مبحث را انتخاب کن؛ سؤال‌ها را مستقیم با هوش مصنوعی درس‌یار بساز.</div></div><span class="pill blue">آزمون‌ساز</span></div>
+
+    <div class="panel" id="aiAuthPanel" style="margin:0 0 14px;border-color:#dcebe8">
+      <div class="panel-head"><div><div class="panel-title">اتصال امن هوش مصنوعی درس‌یار</div><div class="panel-desc">ورود ایمیلی برای ساخت آزمون و تصحیح خودکار لازم است.</div></div><span class="pill amber" id="aiAuthState">در انتظار راه‌اندازی</span></div>
+      <div id="aiAuthSignedOut">
+        <div class="toolbar" style="align-items:end">
+          <div class="field" style="flex:1;min-width:220px"><label for="aiAuthEmail">ایمیل ورود</label><input id="aiAuthEmail" type="email" autocomplete="email" inputmode="email" placeholder="ایمیل خودت را وارد کن"></div>
+          <div class="field hidden" id="aiAuthOtpWrap" style="width:160px"><label for="aiAuthOtp">کد ۶ رقمی ایمیل</label><input id="aiAuthOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="۱۲۳۴۵۶"></div>
+          <button class="btn primary" id="aiSendCode" data-action="send-ai-code">ارسال کد ورود</button>
+          <button class="btn soft" id="aiVerifyCode" data-action="verify-ai-code" disabled>تأیید کد</button>
+        </div>
+      </div>
+      <div id="aiAuthSignedIn" class="hidden"><div class="toolbar"><span class="pill teal">متصل با ایمیل <b id="aiAuthEmailLabel"></b></span><button class="btn outline small" data-action="signout-ai">خروج از حساب</button></div></div>
+      <div class="note" id="aiAuthHelp" style="margin-top:10px">اتصال سرور هنوز تنظیم نشده است. پس از راه‌اندازی امن، می‌توانی همین‌جا وارد شوی.</div>
+    </div>
     <div class="form-grid">
       <div class="field"><label>نوع آزمون</label><select id="quizModeFilter"><option value="mcq">چهارگزینه‌ای</option><option value="essay">تشریحی</option></select></div>
       <div class="field"><label>درس</label><select class="filter" id="quizCourseFilter"><option value="all">همه درس‌ها</option></select></div>
@@ -329,13 +346,12 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
       <div class="field"><label>تعداد سؤال</label><select id="quizQuestionCount"><option value="5">۵ سؤال</option><option value="10" selected>۱۰ سؤال</option><option value="15">۱۵ سؤال</option><option value="20">۲۰ سؤال</option><option value="30">۳۰ سؤال</option></select></div>
     </div>
     <div class="toolbar" style="margin-top:13px">
-      <button class="btn primary" data-action="generate-quiz-ai">✧ ساخت سؤال با هوش مصنوعی</button>
+      <button class="btn primary" id="generateQuizButton" data-action="generate-quiz-ai">✧ ساخت سؤال با هوش مصنوعی</button>
       <button class="btn outline" data-action="new-question">＋ افزودن دستی</button>
       <button class="btn softblue" data-action="start-quiz">شروع آزمون</button>
     </div>
-    <div class="note" style="margin-top:12px">با زدن دکمه، دستور کپی و ChatGPT باز می‌شود؛ آن را جای‌گذاری و ارسال کن. سپس خروجی JSON را کپی و در کادر پایین وارد کن تا سؤال‌ها یک‌جا به بانک اضافه شوند. اتصال مستقیم API در این نسخه فعال نیست؛ کلید محرمانه داخل برنامهٔ عمومی ذخیره نمی‌شود.</div>
-    <div class="field" style="margin-top:12px"><label>پاسخ ChatGPT (متن JSON سؤال‌ها)</label><textarea id="aiQuestionImport" rows="5" placeholder='{"questions":[...]} را اینجا جای‌گذاری کن.'></textarea></div>
-    <div class="toolbar" style="margin-top:8px"><button class="btn soft" data-action="import-ai-questions">واردکردن سؤال‌ها به بانک</button><button class="btn outline" data-action="copy-quiz-prompt" id="copyQuizPrompt" disabled>کپی دستور ساخت سؤال</button></div>
+    <div class="note" id="quizAiStatus" style="margin-top:12px">پس از ورود، سؤال‌ها مستقیم در بانک سؤال‌های درس‌یار ذخیره می‌شوند؛ برای آزمون تشریحی، نمره و بازخورد هم خودکار ثبت خواهد شد.</div>
+    <textarea id="aiQuestionImport" class="hidden" aria-hidden="true"></textarea>
     <div class="prompt-box hidden" id="quizPromptPreview" style="margin-top:10px;min-height:80px"></div>
   </div>
   <div id="quizRunner"></div>
@@ -374,6 +390,7 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
 <nav class="mobile-nav" id="mobileNav" aria-label="پیمایش اصلی"><button type="button" class="active" data-page="home" aria-label="خانه"><span aria-hidden="true">⌂</span><span>خانه</span></button><button type="button" data-page="school" aria-label="برنامه مدرسه"><span aria-hidden="true">🏫</span><span>مدرسه</span></button><button type="button" data-page="planner" aria-label="برنامه مطالعه"><span aria-hidden="true">▦</span><span>برنامه</span></button><button type="button" data-page="tasks" aria-label="تکالیف"><span aria-hidden="true">☑</span><span>کارها</span></button><button type="button" id="mobileMore" class="mobile-more" data-action="more" aria-label="بخش‌های بیشتر"><span aria-hidden="true">⋯</span><span>بیشتر</span></button></nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h2 id="modalTitle">افزودن</h2><button class="modal-close" data-action="close-modal" aria-label="بستن">×</button></div><form id="modalForm"><div id="modalBody"></div><div class="modal-actions"><button class="btn primary" type="submit" id="modalSubmit">ذخیره</button><button class="btn outline" type="button" data-action="close-modal">انصراف</button></div></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./ai-config.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -551,8 +568,111 @@ function renderRunner(run){
  }else{
   questionBody=(q.options||[]).map((op,i)=>'<label class="answer-option"><input type="radio" name="answer" value="'+i+'" '+(String(answered)===String(i)?'checked':'')+' data-answer="'+q.id+'"><span>'+fa(i+1)+'. '+esc(op)+'</span></label>').join('');
  }
- const essayTools=mode==='essay'?'<div class="panel essay-grade-panel" style="margin-top:13px"><div class="panel-title">تصحیح پاسخ‌های تشریحی با هوش مصنوعی</div><p class="panel-desc">پس از پاسخ به همهٔ سؤال‌ها، دستور تصحیح را در ChatGPT اجرا کن و گزارش JSON آن را اینجا برگردان.</p><div class="field" style="margin-top:10px"><label>گزارش تصحیح ChatGPT</label><textarea id="essayGradeImport" rows="4" placeholder="گزارش JSON تصحیح را اینجا جای‌گذاری کن..."></textarea></div><div class="toolbar" style="margin-top:9px"><button class="btn primary" data-action="request-essay-grade">درخواست تصحیح هوش مصنوعی</button><button class="btn soft" data-action="import-essay-grade">ثبت نمره و بازخورد</button><button class="btn outline" data-action="copy-essay-grade-prompt" id="copyEssayGradePrompt" disabled>کپی دستور تصحیح</button></div><div class="prompt-box hidden" id="essayGradePromptPreview" style="margin-top:10px;max-height:240px"></div></div>':'';
+ const essayTools=mode==='essay'?'<div class="panel essay-grade-panel" style="margin-top:13px"><div class="panel-title">تصحیح خودکار پاسخ‌ها</div><p class="panel-desc">وقتی آزمون را تمام کردی، درس‌یار پاسخ‌ها را برای هوش مصنوعی امن می‌فرستد و نمره و بازخورد را همین‌جا ذخیره می‌کند.</p><div class="toolbar" style="margin-top:10px"><button class="btn primary" data-action="request-essay-grade">تصحیح پاسخ‌ها در درس‌یار</button></div></div>':'';
  return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(q.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+(run.sentForGrading?'در انتظار تصحیح':run.expired?'پایان زمان':fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه')+'</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
+}
+
+
+const STUDYFLOW_AI_CONFIG=window.STUDYFLOW_AI_CONFIG||{};
+const STUDYFLOW_AI_AUTH_KEY='studyflow-ai-auth-v1';
+let studyFlowAiSession=null;
+let studyFlowAiPendingEmail='';
+function studyFlowAiConfigured(){return /^https:\/\//i.test(STUDYFLOW_AI_CONFIG.supabaseUrl||'')&&String(STUDYFLOW_AI_CONFIG.supabasePublishableKey||'').length>10}
+function readStudyFlowAiSession(){try{const x=JSON.parse(localStorage.getItem(STUDYFLOW_AI_AUTH_KEY)||'null');return x&&x.access_token&&x.refresh_token?x:null}catch{return null}}
+function saveStudyFlowAiSession(s){studyFlowAiSession=s;try{localStorage.setItem(STUDYFLOW_AI_AUTH_KEY,JSON.stringify(s))}catch{}updateStudyFlowAIAuthUI()}
+function clearStudyFlowAiSession(){studyFlowAiSession=null;try{localStorage.removeItem(STUDYFLOW_AI_AUTH_KEY)}catch{}updateStudyFlowAIAuthUI()}
+function updateStudyFlowAIAuthUI(){
+ const ready=studyFlowAiConfigured(),signed=!!studyFlowAiSession;
+ const signedOut=$('#aiAuthSignedOut'),signedIn=$('#aiAuthSignedIn'),stateLabel=$('#aiAuthState'),help=$('#aiAuthHelp');
+ if(signedOut)signedOut.classList.toggle('hidden',signed);
+ if(signedIn)signedIn.classList.toggle('hidden',!signed);
+ if(stateLabel){stateLabel.textContent=signed?'متصل':ready?'ورود لازم است':'در انتظار راه‌اندازی';stateLabel.className='pill '+(signed?'teal':ready?'amber':'blue')}
+ const emailLabel=$('#aiAuthEmailLabel');if(emailLabel)emailLabel.textContent=studyFlowAiSession?.email||'';
+ const send=$('#aiSendCode'),verify=$('#aiVerifyCode'),generate=$('#generateQuizButton');
+ if(send)send.disabled=!ready;
+ if(verify)verify.disabled=!ready||!$('#aiAuthOtp')?.value?.trim();
+ if(generate)generate.disabled=!ready||!signed;
+ if(help){
+  if(!ready)help.textContent='بخش سرور هنوز راه‌اندازی نشده است؛ بعد از اتصال امن سرور، این قسمت فعال می‌شود.';
+  else if(signed)help.textContent='اتصال فعال است. می‌توانی سؤال بسازی و پاسخ‌های تشریحی را بدون خروج از درس‌یار تصحیح کنی.';
+  else help.textContent='ایمیلت را وارد کن تا کد یک‌بارمصرف برای ورود ارسال شود. کلید هوش مصنوعی در مرورگر قرار نمی‌گیرد.';
+ }
+ const status=$('#quizAiStatus');if(status)status.textContent=signed?'اتصال هوش مصنوعی فعال است؛ ساخت آزمون و تصحیح پاسخ‌ها مستقیم داخل درس‌یار انجام می‌شود.':ready?'برای استفاده از ساخت سؤال و تصحیح خودکار، ابتدا با ایمیل وارد شو.':'سرور هوش مصنوعی هنوز به پروژه وصل نشده است.';
+}
+function ensureAIReady(){
+ if(!studyFlowAiConfigured()){updateStudyFlowAIAuthUI();return false}
+ if(!studyFlowAiSession){updateStudyFlowAIAuthUI();return false}
+ return true;
+}
+async function requestStudyFlowAIEmailCode(){
+ if(!studyFlowAiConfigured()){notify('اتصال سرور هنوز تنظیم نشده است.');return}
+ const email=String($('#aiAuthEmail')?.value||'').trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){notify('یک ایمیل معتبر وارد کن.');return}
+ const button=$('#aiSendCode');if(button)button.disabled=true;
+ try{
+  const base=String(STUDYFLOW_AI_CONFIG.supabaseUrl).replace(/\/+$/,'');
+  const response=await fetch(base+'/auth/v1/otp',{method:'POST',headers:{apikey:STUDYFLOW_AI_CONFIG.supabasePublishableKey,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.msg||data.message||data.error_description||'ارسال کد ورود ناموفق بود.');
+  studyFlowAiPendingEmail=email;
+  $('#aiAuthOtpWrap')?.classList.remove('hidden');
+  const otp=$('#aiAuthOtp');if(otp)otp.focus();
+  notify('کد ورود به ایمیلت ارسال شد.');
+  const help=$('#aiAuthHelp');if(help)help.textContent='کد ۶ رقمی ارسال‌شده به ایمیل را وارد کن. ممکن است چند لحظه طول بکشد.';
+ }catch(e){notify('ارسال کد ناموفق بود: '+e.message)}
+ finally{if(button)button.disabled=false;updateStudyFlowAIAuthUI()}
+}
+async function verifyStudyFlowAIEmailCode(){
+ if(!studyFlowAiConfigured())return;
+ const email=studyFlowAiPendingEmail||String($('#aiAuthEmail')?.value||'').trim().toLowerCase();
+ const token=String($('#aiAuthOtp')?.value||'').replace(/\D/g,'');
+ if(!email||token.length!==6){notify('کد ۶ رقمی ایمیل را کامل وارد کن.');return}
+ const button=$('#aiVerifyCode');if(button)button.disabled=true;
+ try{
+  const base=String(STUDYFLOW_AI_CONFIG.supabaseUrl).replace(/\/+$/,'');
+  const response=await fetch(base+'/auth/v1/verify',{method:'POST',headers:{apikey:STUDYFLOW_AI_CONFIG.supabasePublishableKey,'Content-Type':'application/json'},body:JSON.stringify({email,token,type:'email'})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.access_token||!data.refresh_token)throw new Error(data.msg||data.message||data.error_description||'کد ورود معتبر نیست یا منقضی شده است.');
+  const session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(Number(data.expires_in)||3600),email:data.user?.email||email};
+  saveStudyFlowAiSession(session);studyFlowAiPendingEmail='';if($('#aiAuthOtp'))$('#aiAuthOtp').value='';
+  notify('ورود با موفقیت انجام شد.');
+ }catch(e){notify('ورود ناموفق بود: '+e.message)}
+ finally{if(button)button.disabled=false;updateStudyFlowAIAuthUI()}
+}
+async function refreshStudyFlowAiSession(){
+ if(!studyFlowAiSession)return null;
+ if(Number(studyFlowAiSession.expires_at||0)>Math.floor(Date.now()/1000)+90)return studyFlowAiSession;
+ try{
+  const base=String(STUDYFLOW_AI_CONFIG.supabaseUrl).replace(/\/+$/,'');
+  const response=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:STUDYFLOW_AI_CONFIG.supabasePublishableKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:studyFlowAiSession.refresh_token})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.access_token||!data.refresh_token)throw new Error('نشست ورود منقضی شده است.');
+  const next={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Math.floor(Date.now()/1000)+(Number(data.expires_in)||3600),email:data.user?.email||studyFlowAiSession.email};
+  saveStudyFlowAiSession(next);return next;
+ }catch{clearStudyFlowAiSession();throw new Error('نشست ورود تمام شده؛ دوباره با ایمیل وارد شو.')}
+}
+async function signOutStudyFlowAI(){
+ const session=studyFlowAiSession;clearStudyFlowAiSession();
+ try{if(session&&studyFlowAiConfigured()){const base=String(STUDYFLOW_AI_CONFIG.supabaseUrl).replace(/\/+$/,'');await fetch(base+'/auth/v1/logout',{method:'POST',headers:{apikey:STUDYFLOW_AI_CONFIG.supabasePublishableKey,Authorization:'Bearer '+session.access_token}})}}catch{}
+ notify('از حساب هوش مصنوعی خارج شدی.');
+}
+async function callStudyFlowAI(payload){
+ const session=await refreshStudyFlowAiSession();
+ if(!session)throw new Error('ابتدا با ایمیل وارد شو.');
+ const base=String(STUDYFLOW_AI_CONFIG.supabaseUrl).replace(/\/+$/,'');
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),100000);
+ try{
+  const response=await fetch(base+'/functions/v1/studyflow-ai',{method:'POST',signal:controller.signal,headers:{apikey:STUDYFLOW_AI_CONFIG.supabasePublishableKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){clearStudyFlowAiSession();throw new Error('نشست ورود معتبر نیست؛ دوباره وارد شو.')}
+  if(!response.ok)throw new Error(data.error||data.message||'ارتباط با هوش مصنوعی ناموفق بود.');
+  return data;
+ }catch(e){if(e.name==='AbortError')throw new Error('پاسخ هوش مصنوعی بیش از حد طول کشید؛ دوباره تلاش کن.');throw e}
+ finally{clearTimeout(timeout)}
+}
+function initializeStudyFlowAI(){
+ studyFlowAiSession=readStudyFlowAiSession();
+ updateStudyFlowAIAuthUI();
 }
 
 let lastQuizPrompt='';
@@ -589,13 +709,33 @@ function handoffToChatGPT(prompt,previewId){
  window.open('https://chatgpt.com/','_blank');
  notify(copied?'دستور کپی شد؛ به برگه ChatGPT برو و آن را جای‌گذاری و ارسال کن.':'دستور آماده شد؛ از کادر آن را کپی کن و در ChatGPT جای‌گذاری کن.');
 }
-function generateQuizWithAI(){
+async function generateQuizWithAI(){
  if($('#quizCourseFilter').value==='all'){notify('برای ساخت سؤال، ابتدا یک درس مشخص انتخاب کن.');return}
- handoffToChatGPT(buildQuizAIPrompt());
-}
-function importAIQuestions(){
+ if(!ensureAIReady()){notify('ابتدا اتصال امن هوش مصنوعی را کامل کن.');return}
+ const button=$('#generateQuizButton');if(button)button.disabled=true;
  try{
-  const payload=parseAIJson($('#aiQuestionImport').value),items=Array.isArray(payload)?payload:payload.questions;
+  notify('در حال ساخت سؤال‌ها با هوش مصنوعی...');
+  const result=await callStudyFlowAI({
+   action:'generate_questions',
+   grade:String(state.profile.grade||'8'),
+   course:selectedQuizCourseName(),
+   topic:$('#quizTopic').value.trim()||'مباحث اصلی درس',
+   level:$('#quizLevel').value,
+   mode:$('#quizModeFilter').value,
+   count:Math.max(1,Math.min(30,+$('#quizQuestionCount').value||10))
+  });
+  const added=importAIQuestions(result,true);
+  notify(fa(added)+' سؤال ساخته و به بانک سؤال اضافه شد.');
+  const status=$('#quizAiStatus');if(status)status.textContent=fa(added)+' سؤال با موفقیت ساخته و ذخیره شد. حالا می‌توانی آزمون را شروع کنی.';
+ }catch(e){
+  notify('ساخت سؤال ناموفق بود: '+e.message);
+  const status=$('#quizAiStatus');if(status)status.textContent='ساخت سؤال انجام نشد: '+e.message;
+ }finally{if(button)button.disabled=false}
+}
+function importAIQuestions(payload,silent=false){
+ try{
+  const source=payload===undefined?parseAIJson($('#aiQuestionImport').value):payload;
+  const items=Array.isArray(source)?source:source.questions;
   if(!Array.isArray(items)||!items.length)throw new Error('فهرست questions در پاسخ پیدا نشد.');
   if(items.length>30)throw new Error('در هر نوبت حداکثر ۳۰ سؤال وارد کن.');
   const mode=$('#quizModeFilter').value,courseId=$('#quizCourseFilter').value;
@@ -617,41 +757,51 @@ function importAIQuestions(){
     added.push({id:uid(),type:'essay',courseId,text,maxPoints,rubric:String(item.rubric||''),sampleAnswer:String(item.sampleAnswer||item.modelAnswer||'')});
    }
   }
-  if(!added.length)throw new Error('هیچ سؤال معتبری پیدا نشد. نوع سؤال و قالب JSON را بررسی کن.');
-  if(mode==='essay'){const totalPoints=added.reduce((sum,q)=>sum+q.maxPoints,0);if(Math.abs(totalPoints-20)>0.05)throw new Error('مجموع بارم سؤال‌های تشریحی باید ۲۰ باشد؛ از ChatGPT بخواه بارم‌ها را اصلاح کند.');}
-  state.questions.push(...added);save();$('#aiQuestionImport').value='';notify(fa(added.length)+' سؤال به بانک اضافه شد.');
- }catch(e){notify('ورود سؤال‌ها ناموفق بود: '+e.message)}
+  if(!added.length)throw new Error('هیچ سؤال معتبری پیدا نشد. نوع سؤال و قالب پاسخ را بررسی کن.');
+  if(mode==='essay'){const totalPoints=added.reduce((sum,q)=>sum+q.maxPoints,0);if(Math.abs(totalPoints-20)>0.05)throw new Error('مجموع بارم سؤال‌های تشریحی باید ۲۰ باشد.');}
+  state.questions.push(...added);save();$('#aiQuestionImport').value='';return added.length;
+ }catch(e){if(silent)throw e;notify('ورود سؤال‌ها ناموفق بود: '+e.message);return 0}
 }
-function requestEssayGrade(){
+
+async function requestEssayGrade(){
  const run=state.quizRun;if(!run||run.mode!=='essay')return;
+ if(!ensureAIReady()){notify('ابتدا اتصال امن هوش مصنوعی را کامل کن.');return}
  const unanswered=run.ids.filter(id=>!String(run.answers[id]||'').trim()).length;
  if(unanswered&&!confirm(fa(unanswered)+' سؤال بدون پاسخ مانده است. با همین وضعیت برای تصحیح بفرستم؟'))return;
  const entries=run.ids.map((id,i)=>{
   const q=state.questions.find(x=>x.id===id);
   return {id,index:i+1,question:q?.text||'',student_answer:run.answers[id]||'',max_points:q?.maxPoints||5,rubric:q?.rubric||'بر اساس درستی علمی، کامل‌بودن و روش استدلال نمره بده.',sample_answer:q?.sampleAnswer||''};
  });
- const total=entries.reduce((a,x)=>a+x.max_points,0);
- clearInterval(window.quizClock);run.sentForGrading=true;run.endsAt=null;save(false);const countdown=$('#quizCountdown');if(countdown)countdown.textContent='در انتظار تصحیح';
- const prompt='نقش دبیر دقیق و منصف را برای تصحیح آزمون تشریحی دانش‌آموز پایه '+(gradeNames[state.profile.grade]||'هشتم')+' داشته باش. پاسخ‌ها را بر اساس معیارها و بارم هر سؤال ارزیابی کن. برای پاسخ‌های درست اما ناقص نمره جزئی بده؛ اشتباه علمی را مشخص کن؛ برای هر سؤال بازخورد آموزشی کوتاه و محترمانه بنویس. پاسخ نمونه راهنمای تصحیح است، نه تنها عبارت قابل قبول؛ پاسخ هم‌معنی و استدلال درست را بپذیر. نمره هر سؤال نباید از بارم آن بیشتر شود.\n\nاطلاعات آزمون:\n'+JSON.stringify(entries)+'\n\nفقط JSON معتبر و بدون Markdown برگردان، با این ساختار: {"earnedPoints":0,"totalPoints":'+total+',"overallFeedback":"بازخورد کلی","questions":[{"id":"شناسه دقیق سؤال","earnedPoints":0,"maxPoints":5,"feedback":"توضیح و نکته آموزشی","strengths":["نکته درست"],"improvements":["نکته قابل بهبود"]}]}. برای تمام شناسه‌ها دقیقاً یک نتیجه بده و برای هر سؤال، maxPoints را دقیقاً برابر max_points همان سؤال در ورودی قرار بده.';
- handoffToChatGPT(prompt,'essayGradePromptPreview');
-}
-function importEssayGrade(){
- const run=state.quizRun;if(!run||run.mode!=='essay')return;
+ clearInterval(window.quizClock);run.sentForGrading=true;save(false);renderQuiz();
  try{
-  const result=parseAIJson($('#essayGradeImport').value),grades=Array.isArray(result.questions)?result.questions:[];
+  notify('در حال تصحیح پاسخ‌ها...');
+  const result=await callStudyFlowAI({action:'grade_essay',grade:String(state.profile.grade||'8'),entries});
+  importEssayGrade(result,true);
+ }catch(e){
+  run.sentForGrading=false;save(false);renderQuiz();if(!run.expired&&run.endsAt&&run.endsAt>Date.now())startQuizClock();
+  notify('تصحیح انجام نشد: '+e.message);
+ }
+}
+function importEssayGrade(payload,silent=false){
+ const run=state.quizRun;if(!run||run.mode!=='essay')return false;
+ try{
+  const result=payload===undefined?parseAIJson($('#essayGradeImport')?.value||''):payload,grades=Array.isArray(result.questions)?result.questions:[];
   if(grades.length!==run.ids.length)throw new Error('تعداد نتیجه‌های تصحیح با تعداد سؤال‌های آزمون یکسان نیست.');
   let total=0,earned=0;const questionGrades=[];
   for(const id of run.ids){
-   const g=grades.find(x=>String(x.id)===String(id));if(!g)throw new Error('نتیجهٔ یکی از سؤال‌ها پیدا نشد.');
-   const q=state.questions.find(x=>x.id===id),max=Math.max(0.1,Number(q?.maxPoints)||Number(g.maxPoints)||5);
+   const matches=grades.filter(x=>String(x.id)===String(id));if(matches.length!==1)throw new Error('برای یکی از سؤال‌ها نتیجهٔ یکتا پیدا نشد.');
+   const g=matches[0],q=state.questions.find(x=>x.id===id),max=Math.max(0.1,Number(q?.maxPoints)||Number(g.maxPoints)||5);
    const score=Number(g.earnedPoints);
-   if(!Number.isFinite(score)||score<0||score>max)throw new Error('نمرهٔ یکی از سؤال‌ها معتبر نیست.');
+   if(!Number.isFinite(score)||score<0||score>max+0.001)throw new Error('نمرهٔ یکی از سؤال‌ها معتبر نیست.');
+   if(Math.abs(Number(g.maxPoints)-max)>0.05)throw new Error('بارم یکی از سؤال‌ها با آزمون اصلی مطابقت ندارد.');
    total+=max;earned+=score;
    questionGrades.push({id,earnedPoints:score,maxPoints:max,feedback:String(g.feedback||''),strengths:Array.isArray(g.strengths)?g.strengths:[],improvements:Array.isArray(g.improvements)?g.improvements:[]});
   }
+  if(Math.abs(Number(result.totalPoints)-total)>0.05||Math.abs(Number(result.earnedPoints)-earned)>0.15)throw new Error('جمع نمره‌ها با نتایج تک‌تک سؤال‌ها هم‌خوانی ندارد.');
   const record={id:uid(),type:'essay',title:run.title,date:today(),earnedPoints:earned,totalPoints:total,percent:Math.round(earned/Math.max(1,total)*100),overallFeedback:String(result.overallFeedback||''),questions:questionGrades};
-  state.quizResults.push(record);state.quizRun=null;clearInterval(window.quizClock);save();renderQuiz();notify('تصحیح آزمون ثبت شد: '+fa(earned)+' از '+fa(total));
- }catch(e){notify('ثبت تصحیح ناموفق بود: '+e.message)}
+  state.quizResults.push(record);state.quizRun=null;clearInterval(window.quizClock);save();renderQuiz();
+  notify('تصحیح آزمون ثبت شد: '+fa(earned)+' از '+fa(total));return true;
+ }catch(e){if(silent)throw e;notify('ثبت تصحیح ناموفق بود: '+e.message);return false}
 }
 function refreshAICourses(){const grade=$('#aiGrade').value||state.profile.grade;const track=+grade<10?'general':($('#aiTrack').value||state.profile.track||'general');$('#aiTrackWrap').classList.toggle('hidden',+grade<10);const names=[...subjectsFor(grade,track),...state.courses.filter(c=>c.grade===grade&&['custom','school'].includes(c.source)&&c.active!==false).map(c=>c.name)];const unique=[...new Set(names)];const old=$('#aiCourse').value;$('#aiCourse').innerHTML=unique.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')||'<option value="">درسی برای این پایه وجود ندارد</option>';if(unique.includes(old))$('#aiCourse').value=old;}
 function renderAI(){$('#aiGrade').value=state.profile.grade;$('#aiTrack').value=state.profile.track||'general';refreshAICourses();$('#aiToolSelect').innerHTML=state.aiTools.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('#aiToolsList').innerHTML=state.aiTools.map(t=>`<div class="ai-tool"><div class="ai-logo">${esc(t.mark||t.name.slice(0,1))}</div><div class="ai-tool-info"><strong>${esc(t.name)}</strong><small>${esc(t.desc||t.url)}</small></div><button class="btn small soft" data-action="open-ai" data-id="${t.id}">بازکردن</button>${t.builtin?'':`<button class="mini-btn" data-action="delete-ai" data-id="${t.id}">×</button>`}</div>`).join('');if(!promptText)makePrompt()}
@@ -735,7 +885,7 @@ document.addEventListener('click',e=>{
  const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;closeModal();go(p);return}
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
  switch(a){
- case 'close-modal':closeModal();break;case 'more':showMore();break;
+ case 'close-modal':closeModal();break;case 'more':showMore();break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
  case 'new-task':newTask();break;case 'edit-task':newTask(id);break;case 'delete-task':if(confirm('این تکلیف حذف شود؟')){state.tasks=state.tasks.filter(x=>x.id!==id);save();notify('تکلیف حذف شد.')}break;
  case 'toggle-task':{const t=state.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();notify(t.done?'آفرین! انجام شد ثبت شد.':'وضعیت تکلیف تغییر کرد.')}break}
  case 'new-course':newCourse();break;case 'edit-course':editCourse(id);break;case 'course-menu':editCourse(id);break;case 'toggle-course-archive':{const c=state.courses.find(x=>x.id===id);if(c){c.active=c.active===false;save();closeModal();notify(c.active?'درس به فهرست فعال برگشت.':'درس بایگانی شد؛ سوابق آن حفظ شدند.')}break}
@@ -750,6 +900,7 @@ document.addEventListener('click',e=>{
  case 'refresh-progress':renderProgress();notify('گزارش به‌روزرسانی شد.');break;
  }
 });
+$('#aiAuthOtp')?.addEventListener('input',()=>{updateStudyFlowAIAuthUI()});
 $('#focusCourse').addEventListener('change',()=>{state.timer.courseId=$('#focusCourse').value;save(false)});$('#timeDate').addEventListener('change',()=>{selectedTimeDate=$('#timeDate').value||today();renderTimeManager()});$('#timerStart').addEventListener('click',()=>state.timer.endsAt?pauseTimer():startTimer());$('#timerFinish').addEventListener('click',finishTimer);$('#timerReset').addEventListener('click',resetTimer);$$('[data-focus]').forEach(b=>b.addEventListener('click',()=>setFocusLength(+b.dataset.focus)));
 $('#profileGrade').addEventListener('change',()=>$('#trackWrap').classList.toggle('hidden',+$('#profileGrade').value<10));$('#courseFilter').addEventListener('change',renderCourses);$('#taskFilter').addEventListener('change',renderTasks);$('#taskCourseFilter').addEventListener('change',renderTasks);$('#quizCourseFilter').addEventListener('change',renderQuiz);
 $('#profileGrade').addEventListener('change',()=>{});
@@ -761,7 +912,7 @@ $('#quizModeFilter').addEventListener('change',renderQuiz);
 if(state.timer.endsAt){if(state.timer.endsAt>Date.now()){clockInterval=setInterval(tickTimer,400)}else tickTimer()}
 if(state.settings.reminders){reminderInterval=setInterval(checkTimeReminders,20000)}else{reminderInterval=setInterval(checkTimeReminders,30000)}
 if(state.quizRun){startQuizClock()}
-fillStatic();renderAll();if(!state.profile.setupDone)editProfileForm();
+fillStatic();renderAll();initializeStudyFlowAI();if(!state.profile.setupDone)editProfileForm();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
 </script>
