@@ -690,7 +690,7 @@ function initializeStudyFlowAI(){
 let lastQuizPrompt='';
 function parseAIJson(raw){
  let source=String(raw||'').trim();
- source=source.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'').trim();
+ source=source.replace(/\\+([\[\]])/g,'$1');
  const first=source.indexOf('{'),last=source.lastIndexOf('}');
  if(first<0||last<=first)throw new Error('ساختار JSON پیدا نشد.');
  source=source.slice(first,last+1);
