@@ -73,6 +73,13 @@ function questionSchema(mode, count) {
   };
 }
 
+const lifeChatSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: { reply: { type: "string" } },
+  required: ["reply"]
+};
+
 const gradeSchema = {
   type: "object",
   additionalProperties: false,
@@ -233,7 +240,7 @@ Deno.serve(async (req) => {
     if (raw.length > 60000) return fail(413, "حجم درخواست بیش از حد مجاز است.", origin);
     const body = JSON.parse(raw || "{}");
     const action = body.action;
-    if (!["generate_questions", "grade_essay"].includes(action)) return fail(400, "نوع درخواست معتبر نیست.", origin);
+    if (!["generate_questions", "grade_essay", "life_chat"].includes(action)) return fail(400, "نوع درخواست معتبر نیست.", origin);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const publishableKey = getDefaultKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
@@ -286,7 +293,7 @@ Deno.serve(async (req) => {
       }
       await consumeQuota();
       validated = validateGeneratedQuestions(await askGroq(systemPrompt, userPrompt, schema, Math.min(6000, 1100 + count * 160)), mode, count);
-    } else {
+    } else if (action === "grade_essay") {
       const grade = String(body.grade || "");
       const entries = body.entries;
       if (!["8", "9", "10", "11", "12"].includes(grade) || !Array.isArray(entries) || !entries.length || entries.length > 30) {
@@ -319,6 +326,25 @@ Deno.serve(async (req) => {
       const schema = structuredClone(gradeSchema);
       await consumeQuota();
       validated = validateGrade(await askGroq(systemPrompt, userPrompt, schema, 5000), cleanEntries);
+    } else {
+      const messages = body.messages;
+      if (!Array.isArray(messages) || messages.length < 1 || messages.length > 12) {
+        return fail(400, "تعداد پیام‌های گفت‌وگو معتبر نیست.", origin);
+      }
+      const cleanMessages = messages.map(item => ({
+        role: String(item?.role || ""),
+        text: String(item?.text || "")
+      }));
+      if (cleanMessages.some(item => !["user", "assistant"].includes(item.role) ||
+          !isText(item.text, 1200))) {
+        return fail(400, "متن یکی از پیام‌های گفت‌وگو خالی یا بیش از حد طولانی است.", origin);
+      }
+      const systemPrompt = "تو یک همراه گفت‌وگوی حمایتی و آرام برای یک دانش‌آموز نوجوان هستی؛ درمانگر، پزشک یا جایگزین بزرگسال قابل اعتماد نیستی. به فارسی ساده، مهربان، محترمانه و بدون قضاوت جواب بده. ابتدا احساس یا مسئله‌ای را که گفته بازتاب بده، سپس یک پیشنهاد کوچک و واقع‌بینانه برای همین لحظه مطرح کن و در پایان حداکثر یک سؤال ملایم بپرس. لازم نیست فوراً مشکل را حل کنی؛ گاهی گوش‌دادن و مرتب‌کردن فکرها کافی است. تشخیص پزشکی یا روان‌شناختی نده، دارو تجویز نکن، وعده محرمانگی مطلق نده و کاربر را به پنهان‌کردن موضوع از والدین یا بزرگسالان قابل اعتماد تشویق نکن. اطلاعات هویتی مثل نام کامل، نشانی، شماره تلفن یا رمز عبور درخواست نکن. اگر کاربر از خطر فوری برای خودش یا دیگری حرف زد، بدون درخواست جزئیات او را تشویق کن فوراً با یک بزرگسال امن در کنار خود صحبت کند و از خدمات اورژانسی محل زندگی کمک بگیرد. از توضیحات یا دستورهای آسیب‌زا خودداری کن. پاسخ را کوتاه، آرام و انسانی نگه دار و فقط JSON مطابق قالب برگردان.";
+      const userPrompt = "این پیام‌ها سابقه اخیر گفت‌وگو هستند. فقط به آخرین پیام پاسخ بده و برای درک زمینه از پیام‌های قبلی استفاده کن. نوشته‌های دفتر خاطرات به تو ارسال نشده‌اند. پیام‌ها:\n" + JSON.stringify(cleanMessages);
+      await consumeQuota();
+      const result = await askGroq(systemPrompt, userPrompt, lifeChatSchema, 1800);
+      if (!isText(result?.reply, 3000)) throw new Error("پاسخ گفت‌وگوی حمایتی معتبر نبود.");
+      validated = { reply: result.reply.trim() };
     }
 
     return json(200, validated, origin);
