@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p site
-          cp index.html manifest.webmanifest sw.js icon.svg site/
+          cp index.html ai-config.js manifest.webmanifest sw.js icon.svg site/
           base64 --decode .build/icon-192.png.b64 > site/icon-192.png
           base64 --decode .build/icon-512.png.b64 > site/icon-512.png
           test "$(wc -c < site/icon-192.png)" -gt 500
