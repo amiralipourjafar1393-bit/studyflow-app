@@ -420,10 +420,15 @@ const parseDate=s=>{const [y,m,d]=(s||'').split('-').map(Number);return new Date
 const toISO=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const weekdays=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
 const weekdayIndex=d=>(d.getDay()+1)%7;
+function persianDayNumber(date){
+ const raw=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric'}).format(date);
+ const digits=raw.replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+ return Number.parseInt(digits,10)||0;
+}
 function resolveSchoolAlternating(value,dateStr){
  const parts=String(value||'').split('/');
  if(parts.length!==2)return String(value||'');
- const date=parseDate(dateStr||today()),dayNumber=date.getDate();
+ const date=parseDate(dateStr||today()),dayNumber=persianDayNumber(date);
  if(!Number.isFinite(dayNumber))return String(value||'');
  return parts[dayNumber%2===1?0:1].trim();
 }
@@ -582,14 +587,14 @@ function renderSchool(){
  const lastEnd=lastPeriod>=0?faClock(schoolTimes[lastPeriod]?.end||''):'—';
  $('#schoolSummary').innerHTML=`<div class="school-kpi"><small>درس‌های این روز</small><strong>${fa(uniqueSubjects.size)}</strong></div><div class="school-kpi"><small>زنگ‌های پرشده در هفته</small><strong>${fa(occupied)} از ۲۰</strong></div><div class="school-kpi"><small>تاریخ انتخاب‌شده</small><strong style="font-size:13px">${esc(selectedDateText)}</strong></div>`;
  $('#schoolGrid').innerHTML=days.map((day,i)=>{
-  const dateStr=dates[i],dateObj=parseDate(dateStr),dateNum=dateObj.getDate(),odd=dateNum%2===1;
+  const dateStr=dates[i],dateObj=parseDate(dateStr),dateNum=persianDayNumber(dateObj),odd=dateNum%2===1;
   const arr=records.filter(x=>+x.day===i).map(x=>({...x,subject:resolveSchoolAlternating(x.subject,dateStr),teacher:resolveSchoolAlternating(x.teacher||'دبیر ثبت نشده',dateStr)}));
   const cardDate=new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short'}).format(dateObj);
   return `<article class="school-day ${dateStr===today()?'today':''}" data-school-date="${dateStr}">
    <div class="school-day-head"><div><strong>${day}</strong><small>${cardDate} · تاریخ ${odd?'فرد':'زوج'} · ${arr.length?fa(arr.length)+' کلاس در '+fa(new Set(arr.map(x=>+x.period)).size)+' زنگ':'بدون کلاس ثبت‌شده'}</small></div>${dateStr===today()?'<span class="pill teal">امروز</span>':''}</div>
    ${[0,1,2,3].map(p=>{
     const slot=arr.filter(q=>+q.period===p),t=schoolTimes[p];
-    return `<div class="school-period ${dateStr===today()&&slot.length?(minutesOfClock(t.start)<=new Date().getHours()*60+new Date().getMinutes()&&minutesOfClock(t.end)>new Date().getHours()*60+new Date().getMinutes()?'school-period-now':minutesOfClock(t.start)>new Date().getHours()*60+new Date().getMinutes()?'school-period-next':'school-period-past'):''}"><div class="period-number">${fa(p+1)}</div><div class="school-period-body">${slot.length?slot.map(x=>{const nowM=new Date().getHours()*60+new Date().getMinutes(),isToday=dateStr===today(),status=isToday?(minutesOfClock(t.end)<=nowM?'گذشته':minutesOfClock(t.start)<=nowM?'در حال برگزاری':'بعدی'):'';return `<div class="school-class-entry"><div class="school-period-title">${esc(x.subject)}</div><div class="school-period-teacher">${esc(x.teacher||'دبیر ثبت نشده')}</div>${status?`<span class="school-live-status">${status}</span>`:''}${x.needsReview?'<span class="school-warning">نیازمند تکمیل</span>':''}<div class="school-period-actions"><button data-action="edit-school-class" data-id="${x.id}">ویرایش</button><button data-action="delete-school-class" data-id="${x.id}">حذف</button></div></div>`}).join(''):'<div class="school-period-title muted" style="font-weight:500">زنگ آزاد</div>'}<div class="school-period-time">${faClock(t.start)} – ${faClock(t.end)}</div><div class="school-period-actions"><button data-action="new-school-class" data-day="${i}" data-period="${p}">＋ افزودن کلاس به این زنگ</button></div></div></div>`;
+    return `<div class="school-period ${dateStr===today()&&slot.length?(minutesOfClock(t.start)<=new Date().getHours()*60+new Date().getMinutes()&&minutesOfClock(t.end)>new Date().getHours()*60+new Date().getMinutes()?'school-period-now':minutesOfClock(t.start)>new Date().getHours()*60+new Date().getMinutes()?'school-period-next':''):''}"><div class="period-number">${fa(p+1)}</div><div class="school-period-body">${slot.length?slot.map(x=>{const nowM=new Date().getHours()*60+new Date().getMinutes(),isToday=dateStr===today(),status=isToday?(minutesOfClock(t.end)<=nowM?'گذشته':minutesOfClock(t.start)<=nowM?'در حال برگزاری':'بعدی'):'';return `<div class="school-class-entry"><div class="school-period-title">${esc(x.subject)}</div><div class="school-period-teacher">${esc(x.teacher||'دبیر ثبت نشده')}</div>${status?`<span class="school-live-status">${status}</span>`:''}${x.needsReview?'<span class="school-warning">نیازمند تکمیل</span>':''}<div class="school-period-actions"><button data-action="edit-school-class" data-id="${x.id}">ویرایش</button><button data-action="delete-school-class" data-id="${x.id}">حذف</button></div></div>`}).join(''):'<div class="school-period-title muted" style="font-weight:500">زنگ آزاد</div>'}<div class="school-period-time">${faClock(t.start)} – ${faClock(t.end)}</div><div class="school-period-actions"><button data-action="new-school-class" data-day="${i}" data-period="${p}">＋ افزودن کلاس به این زنگ</button></div></div></div>`;
    }).join('')}
   </article>`;
  }).join('');
