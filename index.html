@@ -500,8 +500,11 @@ function applySchoolDefaults(value){
   for(const course of schoolDefaults.courses)if(!hasCourse(course))result.courses.push({...course});
  }
  const intentionallyCleared=result.schoolScheduleCleared===true;
- if(isSchoolProfile&&!result.schoolSchedule.length&&!intentionallyCleared){
+ const hasTimedClass=result.schoolSchedule.some(x=>!x.unscheduled&&Number.isInteger(+x.day)&&+x.day>=0&&+x.day<5&&Number.isInteger(+x.period)&&+x.period>=0&&+x.period<4);
+ if(isSchoolProfile&&!hasTimedClass&&!intentionallyCleared){
+  const existing=result.schoolSchedule.slice();
   result.schoolSchedule=schoolDefaults.schoolSchedule.map(x=>({...x}));
+  for(const item of existing)if(!result.schoolSchedule.some(x=>x.id===item.id))result.schoolSchedule.push(item);
   result.schoolTimes=schoolDefaults.schoolTimes.map(x=>({...x}));
  }
  if((+result.schoolDefaultsVersion||0)<1){
@@ -554,7 +557,7 @@ function minsToday(){return state.sessions.filter(s=>s.date===today()).reduce((a
 function activeCourses(){return state.courses.filter(c=>c.active!==false)}
 function courseOptions(selected='',includeArchived=false){return state.courses.filter(c=>includeArchived||c.active!==false).map(c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name)}${c.active===false?' (آرشیو)':''}</option>`).join('')}
 const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],life:['زندگیم تا اینجا','دفتر تجربه‌ها، موفقیت‌ها و گفت‌وگوی حمایتی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['درس‌ها و مباحث من','درس‌ها و روند یادگیری‌ات را مدیریت کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.']};
-function go(p){if(!pageMeta[p])return;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}window.scrollTo({top:0,behavior:'smooth'})}
+function go(p){if(!pageMeta[p])return;$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='school')renderSchool();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderSidebar();fillFilters();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
 function yearTitle(v){const parts=String(v||defaultYear).split('-').map(Number);return parts.length===2?`${yearDigits(parts[0])}–${yearDigits(parts[1])}`:String(v)}
