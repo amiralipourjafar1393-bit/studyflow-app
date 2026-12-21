@@ -680,7 +680,8 @@ async function enableTimeReminders(){if(!('Notification'in window)){notify('ای
 function checkTimeReminders(){
  if(!state.settings.reminders||!('Notification'in window)||Notification.permission!=='granted')return;
  const now=new Date(),date=today(),current=now.getHours()*60+now.getMinutes(),day=weekdayIndex(now);let changed=false;
- const previousKeys=Array.isArray(state.settings.schoolReminderKeys)?state.settings.schoolReminderKeys:[];
+ if(!Array.isArray(state.settings.schoolReminderKeys)){state.settings.schoolReminderKeys=[];changed=true}
+ const previousKeys=state.settings.schoolReminderKeys;
  const todayKeys=previousKeys.filter(key=>String(key).startsWith(date+'-'));
  if(todayKeys.length!==previousKeys.length){state.settings.schoolReminderKeys=todayKeys;changed=true}
  for(let period=0;period<schoolTimes.length;period++){
