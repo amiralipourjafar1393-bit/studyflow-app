@@ -323,9 +323,9 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
 <section class="page" id="page-exams">
   <div class="section-head"><div><h1>مرکز امتحان‌ها</h1><p>تاریخ، محدوده، آمادگی و مسیر مرور هر امتحان را مدیریت کن.</p></div><div class="toolbar"><button class="btn primary" data-action="new-exam">＋ افزودن امتحان</button></div></div>
   <div class="panel" style="margin-bottom:13px">
-    <div class="panel-head"><div><div class="panel-title">یادآوری امتحان‌ها</div><div class="panel-desc">به‌صورت پیش‌فرض ۴ روز پیش از هر امتحان یادآوری می‌فرستد؛ برای هر امتحان می‌توانی ۳ یا ۴ روز انتخاب کنی.</div></div><span class="pill" id="examReminderStatus">خاموش</span></div>
-    <button class="btn outline block" data-action="enable-exam-reminders" id="examReminderButton">فعال‌کردن یادآوری امتحان‌ها</button>
-    <div class="note" style="margin-top:9px">برای ارسال اعلان باید یک‌بار اجازهٔ اعلان مرورگر را بدهی. یادآوری‌ها هنگام بازبودن برنامه یا بازکردن دوبارهٔ آن بررسی می‌شوند؛ ارسال در زمان بسته‌بودن کامل برنامه به سرویس اعلان سروری نیاز دارد.</div>
+    <div class="panel-head"><div><div class="panel-title">اعلان امتحان حتی وقتی برنامه بسته است</div><div class="panel-desc">برای هر امتحان ۳ یا ۴ روز قبل از تاریخ، از سرور اعلان دریافت می‌کنی.</div></div><span class="pill" id="examReminderStatus">راه‌اندازی لازم است</span></div>
+    <button class="btn outline block" data-action="enable-exam-push" id="examReminderButton">فعال‌سازی اعلان سروری</button>
+    <div class="note" style="margin-top:9px" id="examReminderHelp">برای فعال‌شدن، اتصال امن Supabase و ورود ایمیلی لازم است. کلید خصوصی اعلان فقط روی سرور نگه‌داری می‌شود.</div>
   </div>
   <div class="note" style="margin-bottom:13px">بعد از ثبت امتحان می‌توانی با «ساخت برنامه مرور» تکالیف مرور مرحله‌ای بسازی. درصد آمادگی را هم هر بار به‌روزرسانی کن.</div><div class="list-stack" id="examList"></div>
 </section>
@@ -657,10 +657,7 @@ function renderCourses(){const filter=$('#courseFilter')?.value||'active';let li
 function renderTasks(){const f=$('#taskFilter')?.value||'open',cf=$('#taskCourseFilter')?.value||'all';let arr=state.tasks.filter(t=>(f==='all'||(f==='open'?!t.done:t.done))&&(cf==='all'||t.courseId===cf)).sort((a,b)=>(a.done-b.done)||(a.due||'9999').localeCompare(b.due||'9999'));$('#taskList').innerHTML=arr.length?arr.map(t=>{const late=t.due&&t.due<today()&&!t.done;return `<div class="data-row"><button class="check ${t.done?'done':''}" data-action="toggle-task" data-id="${t.id}" title="تغییر وضعیت">✓</button><div class="grow"><strong style="${t.done?'text-decoration:line-through;opacity:.55':''}">${esc(t.title)}</strong><small>${esc(courseName(t.courseId))} · ${t.due?'مهلت: '+dateLabel(t.due):'بدون مهلت'}${t.note?' · '+esc(t.note):''}${t.estimate?' · حدود '+fa(t.estimate)+' دقیقه':''}</small></div><span class="pill ${late?'rose':t.priority==='زیاد'?'amber':''}">${late?'عقب‌افتاده':esc(t.priority||'معمولی')}</span><button class="mini-btn" data-action="edit-task" data-id="${t.id}" title="ویرایش">✎</button><button class="mini-btn" data-action="delete-task" data-id="${t.id}" title="حذف">×</button></div>`}).join(''):'<div class="empty"><span class="empty-ico">🗒️</span>در این فهرست کاری نیست. یک تکلیف ثبت کن.</div>'}
 function renderExams(){
  const arr=[...state.exams].sort((a,b)=>a.date.localeCompare(b.date));
- const remindersAllowed=!!state.settings.reminders&&('Notification'in window)&&Notification.permission==='granted';
- const reminderStatus=$('#examReminderStatus'),reminderButton=$('#examReminderButton');
- if(reminderStatus){reminderStatus.textContent=remindersAllowed?'فعال':'خاموش';reminderStatus.className='pill '+(remindersAllowed?'teal':'')}
- if(reminderButton){reminderButton.textContent=remindersAllowed?'یادآوری امتحان‌ها فعال است':'فعال‌کردن یادآوری امتحان‌ها';reminderButton.disabled=remindersAllowed}
+ updateStudyFlowPushUI();
  $('#examList').innerHTML=arr.length?arr.map(e=>{
   const n=daysUntil(e.date),days=Math.max(0,n),subject=e.displayName||courseName(e.courseId),lead=[3,4].includes(+e.remindDaysBefore)?+e.remindDaysBefore:4;
   return `<div class='data-row'><div class='stat-ico' style='background:var(--blue2);color:#5c73d2'>📝</div><div class='grow'><strong>${esc(subject)} · ${esc(e.topic||'امتحان')}</strong><small>${dateLabel(e.date)} · ${n>=0?fa(days)+' روز باقی‌مانده':'تاریخ گذشته'} · یادآوری ${fa(lead)} روز قبل</small><div class='progress'><span style='width:${Math.max(0,Math.min(100,+e.ready||0))}%;background:var(--blue)'></span></div></div><div style='text-align:center;min-width:42px'><b style='font-size:12px;color:#586fd0'>${fa(+e.ready||0)}٪</b><small style='display:block;color:#98a1b1;font-size:8px'>آمادگی</small></div><button class='mini-btn' data-action='exam-plan' data-id='${e.id}' title='ساخت برنامه مرور'>▦</button><button class='mini-btn' data-action='edit-exam' data-id='${e.id}' title='ویرایش'>✎</button><button class='mini-btn' data-action='delete-exam' data-id='${e.id}' title='حذف'>×</button></div>`;
@@ -839,6 +836,7 @@ function updateStudyFlowAIAuthUI(){
  }
  const status=$('#quizAiStatus');
  if(status)status.textContent=signed?'اتصال مستقیم فعال است؛ سؤال‌ها و تصحیح‌ها در خود درس‌یار انجام می‌شوند.':ready?'اتصال مستقیم آماده است؛ برای استفاده از آن وارد شو، یا از مسیر ChatGPT کمک بگیر.':'برای ساخت سؤال، درس و مبحث را انتخاب کن؛ درس‌یار ChatGPT را با دستور آماده باز می‌کند و بعد می‌توانی پاسخ را اینجا وارد کنی.';
+ updateStudyFlowPushUI();
 }
 function ensureAIReady(){
  if(!studyFlowAiConfigured()){updateStudyFlowAIAuthUI();return false}
@@ -893,6 +891,7 @@ async function refreshStudyFlowAiSession(){
  }catch{clearStudyFlowAiSession();throw new Error('نشست ورود تمام شده؛ دوباره با ایمیل وارد شو.')}
 }
 async function signOutStudyFlowAI(){
+ if(localStorage.getItem(STUDYFLOW_PUSH_ENABLED_KEY)==='1')await disableStudyFlowExamPush();
  const session=studyFlowAiSession;clearStudyFlowAiSession();
  try{if(session&&studyFlowAiConfigured()){const base=String(STUDYFLOW_AI_CONFIG.supabaseUrl).replace(/\/+$/,'');await fetch(base+'/auth/v1/logout',{method:'POST',headers:{apikey:STUDYFLOW_AI_CONFIG.supabasePublishableKey,Authorization:'Bearer '+session.access_token}})}}catch{}
  notify('از حساب هوش مصنوعی خارج شدی.');
@@ -914,6 +913,121 @@ async function callStudyFlowAI(payload){
 function initializeStudyFlowAI(){
  studyFlowAiSession=readStudyFlowAiSession();
  updateStudyFlowAIAuthUI();
+ if(localStorage.getItem(STUDYFLOW_PUSH_ENABLED_KEY)==='1')syncStudyFlowExamPushQuietly();
+}
+
+
+const STUDYFLOW_PUSH_ENABLED_KEY='studyflow-push-enabled-v1';
+function studyFlowPushConfigured(){
+ return studyFlowAiConfigured()&&String(STUDYFLOW_AI_CONFIG.pushVapidPublicKey||'').trim().length>30;
+}
+function updateStudyFlowPushUI(){
+ const status=$('#examReminderStatus'),button=$('#examReminderButton'),help=$('#examReminderHelp');
+ if(!status||!button)return;
+ const enabled=localStorage.getItem(STUDYFLOW_PUSH_ENABLED_KEY)==='1';
+ const permission=('Notification'in window)?Notification.permission:'unsupported';
+ if(!studyFlowAiConfigured()||!String(STUDYFLOW_AI_CONFIG.pushVapidPublicKey||'').trim()){
+  status.textContent='اتصال سرور لازم است';status.className='pill amber';
+  button.textContent='فعال‌سازی اعلان سروری';button.disabled=false;
+  if(help)help.textContent='آدرس و کلید عمومی Supabase و کلید عمومی Web Push هنوز در تنظیمات امن پروژه ثبت نشده‌اند.';
+ }else if(!studyFlowAiSession){
+  status.textContent='ورود ایمیلی لازم است';status.className='pill amber';
+  button.textContent='ورود و فعال‌سازی اعلان';button.disabled=false;
+  if(help)help.textContent='با همان ایمیل بخش اتصال هوش مصنوعی وارد شو؛ اعلان‌ها هم با همان نشست امن کار می‌کنند.';
+ }else if(permission==='denied'){
+  status.textContent='اجازه اعلان مسدود است';status.className='pill rose';
+  button.textContent='بررسی تنظیمات اعلان گوشی';button.disabled=false;
+  if(help)help.textContent='اجازه اعلان برای درس‌یار در تنظیمات مرورگر یا گوشی مسدود شده است.';
+ }else if(enabled&&permission==='granted'){
+  status.textContent='فعال';status.className='pill teal';
+  button.textContent='اعلان سروری فعال است';button.disabled=true;
+  if(help)help.textContent='امتحان‌ها با سرور همگام می‌شوند و یادآوری‌ها حتی با بسته‌بودن برنامه ارسال می‌شوند.';
+ }else{
+  status.textContent='آماده فعال‌سازی';status.className='pill blue';
+  button.textContent='فعال‌سازی اعلان سروری';button.disabled=false;
+  if(help)help.textContent='با فشردن دکمه، اجازه اعلان گرفته می‌شود، این دستگاه ثبت می‌شود و فهرست امتحان‌ها به سرور می‌رود.';
+ }
+}
+function pushApplicationServerKey(value){
+ const normalized=String(value||'').replace(/-/g,'+').replace(/_/g,'/');
+ const padded=normalized+'='.repeat((4-normalized.length%4)%4);
+ return Uint8Array.from(atob(padded),c=>c.charCodeAt(0));
+}
+async function callStudyFlowPush(payload){
+ const session=await refreshStudyFlowAiSession();
+ if(!session)throw new Error('ابتدا با ایمیل وارد شو.');
+ const base=String(STUDYFLOW_AI_CONFIG.supabaseUrl).replace(/\/+$/,'');
+ const response=await fetch(base+'/functions/v1/studyflow-push',{
+  method:'POST',
+  headers:{apikey:STUDYFLOW_AI_CONFIG.supabasePublishableKey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+  body:JSON.stringify(payload)
+ });
+ const data=await response.json().catch(()=>({}));
+ if(response.status===401){clearStudyFlowAiSession();throw new Error('نشست ورود تمام شده است؛ دوباره وارد شو.')}
+ if(!response.ok)throw new Error(data.error||data.message||'ارتباط با سرویس اعلان ناموفق بود.');
+ return data;
+}
+function studyFlowExamPushPayload(){
+ return state.exams.map(e=>({
+  id:String(e.id),
+  date:String(e.date||''),
+  subject:String(e.displayName||courseName(e.courseId)||'امتحان'),
+  topic:String(e.topic||'امتحان'),
+  remindDaysBefore:[3,4].includes(+e.remindDaysBefore)?+e.remindDaysBefore:4
+ })).filter(e=>e.id&&e.date);
+}
+async function syncStudyFlowExamPushQuietly(){
+ if(localStorage.getItem(STUDYFLOW_PUSH_ENABLED_KEY)!=='1'||!studyFlowPushConfigured()||!studyFlowAiSession)return;
+ try{await callStudyFlowPush({action:'sync_exams',exams:studyFlowExamPushPayload()})}
+ catch(error){console.warn('StudyFlow exam reminder sync failed:',error.message)}
+}
+async function enableStudyFlowExamPush(){
+ if(!studyFlowPushConfigured()){
+  notify('سرور اعلان هنوز راه‌اندازی نشده؛ مدیر پروژه باید اتصال Supabase و کلیدهای امن Web Push را تنظیم کند.');
+  updateStudyFlowPushUI();return;
+ }
+ if(!studyFlowAiSession){
+  notify('برای ثبت امن دستگاه، اول با ایمیل وارد حساب درس‌یار شو.');
+  go('quiz');return;
+ }
+ if(!('Notification'in window)||!('PushManager'in window)||!('serviceWorker'in navigator)){
+  notify('این مرورگر از اعلان سروری پشتیبانی نمی‌کند.');return;
+ }
+ try{
+  let permission=Notification.permission;
+  if(permission!=='granted')permission=await Notification.requestPermission();
+  if(permission!=='granted'){notify('اجازه اعلان داده نشد.');updateStudyFlowPushUI();return}
+  const registration=await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:pushApplicationServerKey(STUDYFLOW_AI_CONFIG.pushVapidPublicKey)
+   });
+  }
+  await callStudyFlowPush({action:'subscribe',subscription:subscription.toJSON()});
+  await callStudyFlowPush({action:'sync_exams',exams:studyFlowExamPushPayload()});
+  const test=await callStudyFlowPush({action:'test'});
+  if(!test.delivered)throw new Error('اعلان آزمایشی به دستگاه نرسید.');
+  localStorage.setItem(STUDYFLOW_PUSH_ENABLED_KEY,'1');
+  notify('اعلان سروری فعال شد؛ یک اعلان آزمایشی فرستادیم.');
+ }catch(error){
+  notify('فعال‌سازی اعلان ناموفق بود: '+error.message);
+ }
+ updateStudyFlowPushUI();
+}
+async function disableStudyFlowExamPush(){
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(subscription){
+   if(studyFlowAiSession)await callStudyFlowPush({action:'unsubscribe',endpoint:subscription.endpoint});
+   await subscription.unsubscribe();
+  }
+ }catch(error){console.warn('StudyFlow push unsubscribe failed:',error.message)}
+ localStorage.removeItem(STUDYFLOW_PUSH_ENABLED_KEY);
+ updateStudyFlowPushUI();
+ notify('اعلان سروری این دستگاه خاموش شد.');
 }
 
 let lastQuizPrompt='';
@@ -1189,7 +1303,7 @@ function newExam(id=null){
   const x={courseId:d.get('courseId'),date,topic:d.get('topic').trim(),ready:Math.max(0,Math.min(100,+d.get('ready')||0)),remindDaysBefore,reminderSent:changedReminder?false:!!e.reminderSent};
   if(e){Object.assign(e,x);if(changedReminder)delete e.reminderSentAt}
   else state.exams.push({id:uid(),...x,created:Date.now()});
-  save();notify(e?'امتحان ویرایش شد.':'امتحان ثبت شد.');
+  save();syncStudyFlowExamPushQuietly();notify(e?'امتحان ویرایش شد.':'امتحان ثبت شد.');
  });
 }
 function examPlan(id){const e=state.exams.find(x=>x.id===id);if(!e)return;const days=daysUntil(e.date);if(days<0){notify('تاریخ این امتحان گذشته است.');return}const count=Math.min(7,Math.max(1,days+1));if(!confirm(`برای ${courseName(e.courseId)}، ${fa(count)} مرحله مرور تا روز امتحان بسازم؟`))return;for(let i=0;i<count;i++){const offset=count===1?0:Math.round(i*days/(count-1));const d=new Date();d.setDate(d.getDate()+offset);state.tasks.push({id:uid(),title:`مرور ${e.topic} · بخش ${fa(i+1)}`,courseId:e.courseId,priority:i===count-1?'زیاد':'متوسط',due:toISO(d),note:'برنامه مرور خودکار برای امتحان',done:false,created:Date.now()})}save();notify('برنامه مرور مرحله‌ای ساخته شد.');go('tasks')}
@@ -1274,8 +1388,8 @@ document.addEventListener('click',e=>{
  case 'new-task':newTask();break;case 'edit-task':newTask(id);break;case 'delete-task':if(confirm('این تکلیف حذف شود؟')){state.tasks=state.tasks.filter(x=>x.id!==id);save();notify('تکلیف حذف شد.')}break;
  case 'toggle-task':{const t=state.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();notify(t.done?'آفرین! انجام شد ثبت شد.':'وضعیت تکلیف تغییر کرد.')}break}
  case 'new-course':newCourse();break;case 'edit-course':editCourse(id);break;case 'course-menu':editCourse(id);break;case 'toggle-course-archive':{const c=state.courses.find(x=>x.id===id);if(c){c.active=c.active===false;save();closeModal();notify(c.active?'درس به فهرست فعال برگشت.':'درس بایگانی شد؛ سوابق آن حفظ شدند.')}break}
- case 'new-schedule':newSchedule();break;case 'edit-schedule':newSchedule(id);break;case 'new-school-class':newSchoolClass(null,b.dataset.day??null,b.dataset.period??null);break;case 'edit-school-class':newSchoolClass(id);break;case 'delete-school-class':if(confirm('این زنگ از برنامه مدرسه حذف شود؟')){state.schoolSchedule=state.schoolSchedule.filter(x=>x.id!==id);if(!state.schoolSchedule.length)state.schoolScheduleCleared=true;save();notify('زنگ حذف شد.')}break;case 'restore-school':restoreSchoolSchedule();break;case 'edit-school-times':editSchoolTimes();break;case 'new-time-block':newTimeBlock();break;case 'edit-time-block':newTimeBlock(id);break;case 'delete-time-block':if(confirm('این بازه از برنامه روز حذف شود؟')){state.timeBlocks=state.timeBlocks.filter(x=>x.id!==id);save();notify('بازه حذف شد.')}break;case 'toggle-time-block':{const x=state.timeBlocks.find(x=>x.id===id);if(x){x.done=!x.done;save();notify(x.done?'این بازه انجام‌شده ثبت شد.':'وضعیت بازه تغییر کرد.')}break}case 'time-prev-day':changeTimeDay(-1);break;case 'time-next-day':changeTimeDay(1);break;case 'time-today':selectedTimeDate=today();renderTimeManager();break;case 'enable-time-reminders':enableTimeReminders();break;case 'enable-exam-reminders':enableTimeReminders();break;case 'delete-schedule':if(confirm('این بازه از برنامه حذف شود؟')){state.schedule=state.schedule.filter(x=>x.id!==id);save();notify('بازه حذف شد.')}break;
- case 'new-exam':newExam();break;case 'edit-exam':newExam(id);break;case 'delete-exam':if(confirm('این امتحان حذف شود؟')){state.exams=state.exams.filter(x=>x.id!==id);save();notify('امتحان حذف شد.')}break;case 'exam-plan':examPlan(id);break;
+ case 'new-schedule':newSchedule();break;case 'edit-schedule':newSchedule(id);break;case 'new-school-class':newSchoolClass(null,b.dataset.day??null,b.dataset.period??null);break;case 'edit-school-class':newSchoolClass(id);break;case 'delete-school-class':if(confirm('این زنگ از برنامه مدرسه حذف شود؟')){state.schoolSchedule=state.schoolSchedule.filter(x=>x.id!==id);if(!state.schoolSchedule.length)state.schoolScheduleCleared=true;save();notify('زنگ حذف شد.')}break;case 'restore-school':restoreSchoolSchedule();break;case 'edit-school-times':editSchoolTimes();break;case 'new-time-block':newTimeBlock();break;case 'edit-time-block':newTimeBlock(id);break;case 'delete-time-block':if(confirm('این بازه از برنامه روز حذف شود؟')){state.timeBlocks=state.timeBlocks.filter(x=>x.id!==id);save();notify('بازه حذف شد.')}break;case 'toggle-time-block':{const x=state.timeBlocks.find(x=>x.id===id);if(x){x.done=!x.done;save();notify(x.done?'این بازه انجام‌شده ثبت شد.':'وضعیت بازه تغییر کرد.')}break}case 'time-prev-day':changeTimeDay(-1);break;case 'time-next-day':changeTimeDay(1);break;case 'time-today':selectedTimeDate=today();renderTimeManager();break;case 'enable-time-reminders':enableTimeReminders();break;case 'enable-exam-push':enableStudyFlowExamPush();break;case 'disable-exam-push':disableStudyFlowExamPush();break;case 'delete-schedule':if(confirm('این بازه از برنامه حذف شود؟')){state.schedule=state.schedule.filter(x=>x.id!==id);save();notify('بازه حذف شد.')}break;
+ case 'new-exam':newExam();break;case 'edit-exam':newExam(id);break;case 'delete-exam':if(confirm('این امتحان حذف شود؟')){state.exams=state.exams.filter(x=>x.id!==id);save();syncStudyFlowExamPushQuietly();notify('امتحان حذف شد.')}break;case 'exam-plan':examPlan(id);break;
  case 'new-ai-tool':newAiTool();break;case 'open-ai':{const t=state.aiTools.find(x=>x.id===id);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}case 'delete-ai':if(confirm('این ابزار از فهرست حذف شود؟')){state.aiTools=state.aiTools.filter(x=>x.id!==id);save();notify('لینک حذف شد.')}break;case 'open-ai-selected':{const t=state.aiTools.find(x=>x.id===$('#aiToolSelect').value);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}
  case 'build-prompt':makePrompt();notify('پرامپت آماده شد.');break;case 'copy-prompt':{const p=makePrompt();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(p).then(()=>notify('پرامپت کپی شد.')).catch(()=>notify('متن را از کادر انتخاب و کپی کن.'))}else notify('متن را از کادر انتخاب و کپی کن.');break}
  case 'new-question':newQuestion();break;case 'preview-quiz-package':previewQuizPackage(id);break;case 'back-quiz-packages':$('#quizPackagePreview').classList.add('hidden');renderQuiz();break;case 'start-quiz-package':startQuiz(id);break;case 'generate-quiz-ai':generateQuizWithAI();break;case 'paste-chatgpt-response':pasteChatGPTResponse();break;case 'copy-quiz-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'copy-essay-grade-prompt':if(lastEssayGradePrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastEssayGradePrompt).then(()=>notify('پرامپت تصحیح کپی شد.')).catch(()=>notify('پرامپت را از کادر انتخاب و کپی کن.'));break;case 'paste-essay-grade-response':pasteEssayGradeResponse();break;case 'import-ai-questions':importAIQuestions();break;case 'request-essay-grade':requestEssayGrade();break;case 'import-essay-grade':importEssayGrade();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);save();notify('سؤال حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(state.quizRun?.mode==='essay')requestEssayGrade();else if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
