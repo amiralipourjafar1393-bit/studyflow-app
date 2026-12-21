@@ -462,12 +462,12 @@ function resolveSchoolAlternating(value,dateStr){
  if(parts.length!==2)return String(value||'');
  const date=parseDate(dateStr||schoolToday()),dayNumber=persianDayNumber(date);
  if(!Number.isFinite(dayNumber))return String(value||'');
- return parts[dayNumber%2===1?0:1].trim();
+ return parts[dayNumber%2===0?0:1].trim();
 }
 function renderSchoolAlternating(value){
  const parts=String(value||'').split('/');
  if(parts.length!==2)return esc(value||'');
- return '<span class="school-alternation"><span><b>تاریخ فرد:</b> '+esc(parts[0].trim())+'</span><span><b>تاریخ زوج:</b> '+esc(parts[1].trim())+'</span></span>';
+ return '<span class="school-alternation"><span><b>تاریخ فرد:</b> '+esc(parts[1].trim())+'</span><span><b>تاریخ زوج:</b> '+esc(parts[0].trim())+'</span></span>';
 }
 const gradeNames={'8':'هشتم','9':'نهم','10':'دهم','11':'یازدهم','12':'دوازدهم'};
 const colors=[['#24bba8','#e0f8f3'],['#7185ef','#edf0ff'],['#e6a84b','#fff5e3'],['#de718b','#fff0f3'],['#7799b7','#eaf1f7'],['#967fd7','#f1edff'],['#64a987','#e8f6ef']];
