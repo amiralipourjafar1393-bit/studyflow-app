@@ -651,7 +651,7 @@ function applySchoolDefaults(value){
  return normalize(result);
 }
 function applySchoolCourseCatalog(data){
- const normalizeName=value=>String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase('fa');
+ const normalizeName=value=>String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('fa');
  const catalog=[
   {name:'فارسی',aliases:[]},
   {name:'ریاضی',aliases:[]},
@@ -728,7 +728,7 @@ function applySchoolCourseCatalog(data){
  return data;
 }
 
-function loadState()
+function loadState(){
  let raw=null;
  try{raw=localStorage.getItem('studyflow-pro-v2')}catch{}
  if(raw){try{return applySchoolDefaults(JSON.parse(raw))}catch{}}
@@ -1480,13 +1480,14 @@ function submitModal(e){e.preventDefault();if(!modalHandler)return;const d=new F
 $('#modalForm').addEventListener('submit',submitModal);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function editProfileForm(){const years=makeYears();openModal('شروع مسیر مطالعه',`<p class="muted" style="font-size:10px;margin:0 0 12px">برای تنظیم اولیه درس‌یار، پایه و سال تحصیلی فعلی‌ات را انتخاب کن.</p><div class="form-grid"><div class="field"><label>نام نمایشی (اختیاری)</label><input name="name" maxlength="30" value="${esc(state.profile.name)}" placeholder="نام کوچک"></div><div class="field"><label>پایه تحصیلی</label><select name="grade">${Object.entries(gradeNames).map(([v,n])=>`<option value="${v}" ${v===state.profile.grade?'selected':''}>${n}</option>`).join('')}</select></div><div class="field"><label>سال تحصیلی</label><select name="year">${years}</select></div><div class="field"><label>رشته (دهم تا دوازدهم)</label><select name="track"><option value="general">هنوز مشخص نیست</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input type="number" name="goal" min="15" max="600" value="${+state.profile.goal||120}"></div></div>`,d=>{applyProfile({name:d.get('name'),grade:d.get('grade'),year:d.get('year'),track:d.get('track'),goal:d.get('goal')});state.profile.setupDone=true;save();notify('پروفایل تحصیلی‌ات ذخیره شد.');});$('#modalBody [name="year"]').value=state.profile.year||defaultYear;$('#modalBody [name="track"]').value=state.profile.track||'general';}
 function applyProfile(p){
+ const oldKey=String(state.profile.grade)+'|'+String(state.profile.track);
  const newGrade=String(p.grade),newTrack=Number(p.grade)<10?'general':(p.track||'general');
  state.profile={...state.profile,name:String(p.name||'').trim(),grade:newGrade,track:newTrack,year:p.year||state.profile.year||defaultYear,goal:Math.max(15,Math.min(600,Number(p.goal)||120)),setupDone:true};
  if(newGrade==='8'&&newTrack==='general'){
   applySchoolCourseCatalog(state);
   return;
  }
- const oldKey=String(state.profile.grade)+'|'+String(state.profile.track),newKey=newGrade+'|'+newTrack;
+ const newKey=newGrade+'|'+newTrack;
  if(oldKey!==newKey||!state.courses.some(course=>course.active!==false&&course.source==='curriculum'&&String(course.grade)===newGrade&&String(course.track)===newTrack)){
   state.courses.forEach(course=>{if(['curriculum','school'].includes(course.source)&&course.active!==false)course.active=false});
   for(const name of subjectsFor(newGrade,newTrack)){
@@ -1787,7 +1788,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=47',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
