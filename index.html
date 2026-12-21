@@ -35,6 +35,29 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
 .school-day-active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent2),0 6px 18px #20b9a612}.school-period-past{opacity:1}.school-period-now{background:var(--accent2);border-radius:12px;padding:10px 8px;margin:4px -8px;border:1px solid var(--accent)}.school-period-next .period-number{background:var(--blue2);color:var(--blue)}.school-live-status{display:inline-flex;font-size:8px;font-weight:800;border-radius:20px;padding:3px 7px;margin-top:5px;background:#eef1f6;color:#78849a}.school-period-now .school-live-status{background:var(--accent);color:white}.school-period-next .school-live-status{background:var(--blue2);color:var(--blue)}
 
 .grade-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.grade-summary-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:7px}.grade-summary-card span{font-size:11px;color:var(--muted)}.grade-summary-card strong{font-size:22px;color:var(--ink)}.grade-course-card{min-width:0}.grade-latest{display:flex;align-items:center;justify-content:space-between;margin:12px 0 7px}.grade-latest small{display:block;color:var(--muted);font-size:10px}.grade-latest strong{font-size:19px}.grade-latest>b{font-size:18px;color:var(--course)}.grade-bar{height:8px;border-radius:20px;background:var(--line);overflow:hidden}.grade-bar span{display:block;height:100%;border-radius:20px}.grade-change{font-size:11px;margin:9px 0 5px}.grade-up{color:#15966f}.grade-down{color:#d45c69}.grade-same{color:var(--muted)}.grade-empty{padding:18px 8px;color:var(--muted);font-size:11px}.grade-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.grade-history-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.grade-history-item>div{flex:1;display:flex;flex-direction:column;gap:4px}.grade-history-item small{color:var(--muted);font-size:10px}.grade-history-item>span{font-size:10px;color:var(--muted)}@media(max-width:520px){.grade-overview{gap:7px}.grade-summary-card{padding:10px}.grade-summary-card span{font-size:9px}.grade-summary-card strong{font-size:18px}}
+
+body.settings-fullscreen main{
+ position:fixed;inset:0;z-index:50;width:100%;height:100dvh;max-width:none;margin:0;
+ padding:26px clamp(16px,4vw,64px) 48px;overflow-y:auto;overscroll-behavior:contain;
+ background:var(--bg);
+}
+body.settings-fullscreen .sidebar,
+body.settings-fullscreen .mobile-nav{display:none!important}
+body.settings-fullscreen #page-settings{display:block;width:min(100%,1200px);min-height:100%;margin:0 auto}
+body.settings-fullscreen #page-settings .section-head{align-items:center;flex-direction:row;margin:0 0 22px}
+body.settings-fullscreen #page-settings .section-head h1{font-size:25px}
+body.settings-fullscreen #page-settings .section-head p{font-size:11px}
+body.settings-fullscreen #page-settings .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+body.settings-fullscreen #page-settings .settings-card{padding:21px;border-radius:20px;box-shadow:var(--shadow)}
+@media(max-width:760px){
+ body.settings-fullscreen main{padding:calc(14px + env(safe-area-inset-top)) 13px calc(22px + env(safe-area-inset-bottom));}
+ body.settings-fullscreen #page-settings .section-head{align-items:stretch;flex-direction:column;gap:12px;margin-bottom:15px}
+ body.settings-fullscreen #page-settings .section-head h1{font-size:21px}
+ body.settings-fullscreen #page-settings .section-head .btn{align-self:flex-start}
+ body.settings-fullscreen #page-settings .settings-grid{grid-template-columns:1fr;gap:11px}
+ body.settings-fullscreen #page-settings .settings-card{padding:16px}
+}
+
 </style>
 <style id="mobile-ux-v4">
 @media(max-width:760px){
@@ -448,7 +471,7 @@ button,[data-page],[data-action]{touch-action:manipulation}
   </div>
 </section>
 <section class="page" id="page-settings">
-  <div class="section-head"><div><h1>شخصی‌سازی درس‌یار</h1><p>پایه، سال تحصیلی، رشته، هدف مطالعه و ظاهر برنامه را تنظیم کن.</p></div></div>
+  <div class="section-head"><div><h1>شخصی‌سازی درس‌یار</h1><p>پایه، سال تحصیلی، رشته، هدف مطالعه و ظاهر برنامه را تنظیم کن.</p></div><button type="button" class="btn outline" data-action="settings-back">← بازگشت به برنامه</button></div>
   <div class="settings-grid">
     <div class="settings-card"><h3>مشخصات تحصیلی</h3><div class="form-grid"><div class="field wide"><label>نام نمایشی (اختیاری)</label><input id="profileName" maxlength="30" placeholder="مثلاً نام دلخواه"></div><div class="field"><label>پایه تحصیلی فعلی</label><select id="profileGrade"><option value="8">هشتم</option><option value="9">نهم</option><option value="10">دهم</option><option value="11">یازدهم</option><option value="12">دوازدهم</option></select></div><div class="field"><label>سال تحصیلی</label><select id="profileYear"></select></div><div class="field wide" id="trackWrap"><label>رشته (برای پایه دهم تا دوازدهم)</label><select id="profileTrack"><option value="general">هنوز مشخص نیست / عمومی</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای / مهارتی</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input id="profileGoal" type="number" min="15" max="600" step="5"></div></div><button class="btn primary" style="margin-top:13px" data-action="save-profile">ذخیره مشخصات و درس‌ها</button><p class="note" style="margin-top:11px">با تغییر پایه یا رشته، درس‌های برنامه درسی جدید اضافه می‌شوند و درس‌های قبلی برای حفظ سابقه آرشیو می‌شوند؛ تکالیف و سوابق قبلی پاک نمی‌شوند.</p></div>
     <div class="settings-card"><h3>ظاهر برنامه</h3><div class="field"><label>رنگ اصلی</label><div class="theme-options" id="themeOptions"><button type="button" class="theme-dot" style="background:#24bba8" data-theme="mint" aria-label="سبزآبی"></button><button type="button" class="theme-dot" style="background:#7185ef" data-theme="blue" aria-label="آبی"></button><button type="button" class="theme-dot" style="background:#a17cdd" data-theme="purple" aria-label="بنفش"></button><button type="button" class="theme-dot" style="background:#e49b58" data-theme="orange" aria-label="نارنجی"></button></div></div><div class="switch-row"><span>حالت تیره</span><label><input id="darkMode" type="checkbox"> فعال</label></div><div class="switch-row"><span>نمایش یادآوری هدف روزانه</span><label><input id="showGoal" type="checkbox" checked> فعال</label></div></div>
@@ -806,8 +829,9 @@ function daysUntil(s){const n=new Date();return Math.round((dateKeyUTC(s)-Date.U
 function minsToday(){return state.sessions.filter(s=>s.date===today()).reduce((a,s)=>a+(+s.minutes||0),0)}
 function activeCourses(){return state.courses.filter(c=>c.active!==false)}
 function courseOptions(selected='',includeArchived=false){return state.courses.filter(c=>includeArchived||c.active!==false).map(c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name)}${c.active===false?' (آرشیو)':''}</option>`).join('')}
+let settingsReturnPage='home';
 const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],life:['زندگیم تا اینجا','دفتر تجربه‌ها، موفقیت‌ها و گفت‌وگوی حمایتی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['کارنامه و پیشرفت مباحث','نمره‌ها و روند پیشرفت هر درس را بررسی کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.']};
-function go(p){if(!pageMeta[p])return;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='school')renderSchool();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}window.scrollTo({top:0,behavior:'smooth'})}
+function go(p){if(!pageMeta[p])return;document.body.classList.toggle('settings-fullscreen',p==='settings');$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='school')renderSchool();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderSidebar();fillFilters();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
 function yearTitle(v){const parts=String(v||defaultYear).split('-').map(Number);return parts.length===2?`${yearDigits(parts[0])}–${yearDigits(parts[1])}`:String(v)}
@@ -1750,10 +1774,10 @@ function setFocusLength(n){if(state.timer.endsAt){notify('اول تایمر را
 // Centralized click handling: every dynamic and static action uses the same event path.
 document.addEventListener('click',e=>{
  const pageBtn=e.target.closest('[data-page]');if(pageBtn){go(pageBtn.dataset.page);return}
- const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;closeModal();go(p);return}
+ const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;if(p==='settings'){const active=$('.page').find(x=>x.classList.contains('active'));const current=active?.id?.replace('page-','');if(current&&current!=='settings')settingsReturnPage=current}closeModal();go(p);return}
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
  switch(a){
- case 'close-modal':closeModal();break;case 'more':showMore();break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
+ case 'close-modal':closeModal();break;case 'settings-back':go(settingsReturnPage||'home');break;case 'more':showMore();break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
  case 'new-task':newTask();break;case 'edit-task':newTask(id);break;case 'delete-task':if(confirm('این تکلیف حذف شود؟')){state.tasks=state.tasks.filter(x=>x.id!==id);save();notify('تکلیف حذف شد.')}break;
  case 'toggle-task':{const t=state.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();notify(t.done?'آفرین! انجام شد ثبت شد.':'وضعیت تکلیف تغییر کرد.')}break}
  case 'new-course':newCourse();break;case 'record-grade':gradeForm(null,id||'');break;case 'edit-grade':gradeForm(id);break;case 'delete-grade':if(confirm('این نمره حذف شود؟')){state.grades=state.grades.filter(x=>x.id!==id);save();notify('نمره حذف شد.')}break;case 'show-grade-history':showGradeHistory(id);break;case 'edit-course':editCourse(id);break;case 'course-menu':editCourse(id);break;case 'toggle-course-archive':{const c=state.courses.find(x=>x.id===id);if(c){c.active=c.active===false;save();closeModal();notify(c.active?'درس به فهرست فعال برگشت.':'درس بایگانی شد؛ سوابق آن حفظ شدند.')}break}
