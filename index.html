@@ -1377,8 +1377,13 @@ function previewQuizPackage(id){
 }
 function startQuiz(packageId=null){
  let ids,courseId,mode,title,packageRef=null;
- if(packageId){const p=state.quizPackages.find(x=>x.id===packageId);if(!p){notify('این آزمون پیدا نشد.');return}ids=p.questionIds.filter(id=>state.questions.some(q=>q.id===id));courseId=p.courseId;mode=p.mode;title=p.title;packageRef=p.id}
- else{const course=$('#quizCourseFilter').value;mode=$('#quizModeFilter').value;const arr=state.questions.filter(q=>(q.type||'mcq')===mode&&(course==='all'||q.courseId===course));if(!arr.length){notify(mode==='essay'?'برای این درس هنوز سؤال تشریحی ثبت نشده است.':'برای این درس هنوز سؤال چهارگزینه‌ای ثبت نشده است.');return}ids=arr.slice().sort(()=>Math.random()-.5).slice(0,Math.min(Math.max(1,+$('#quizQuestionCount').value||10),arr.length)).map(q=>q.id);courseId=course==='all'?(state.questions.find(q=>q.id===ids[0])?.courseId||''):course;title='آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' · '+(course==='all'?'ترکیبی':courseName(courseId));}
+ if(packageId){const p=state.quizPackages.find(x=>x.id===packageId);if(!p){notify('این آزمون پیدا نشد.');return}ids=(p.questionIds||[]).filter(id=>state.questions.some(q=>q.id===id));courseId=p.courseId;mode=p.mode;title=p.title;packageRef=p.id}
+ else{
+  const course=$('#quizCourseFilter').value;mode=$('#quizModeFilter').value;const topic=String($('#quizTopic')?.value||'').trim().toLocaleLowerCase('fa');
+  const packageMatch=course==='all'?null:state.quizPackages.filter(p=>p.mode===mode&&String(p.courseId)===String(course)&&(!topic||String(p.topic||'').trim().toLocaleLowerCase('fa')===topic)&&Array.isArray(p.questionIds)&&p.questionIds.some(id=>state.questions.some(q=>q.id===id))).sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];
+  if(packageMatch){ids=packageMatch.questionIds.filter(id=>state.questions.some(q=>q.id===id));courseId=packageMatch.courseId;mode=packageMatch.mode;title=packageMatch.title;packageRef=packageMatch.id}
+  else{const arr=state.questions.filter(q=>(q.type||'mcq')===mode&&(course==='all'||q.courseId===course));if(!arr.length){notify(mode==='essay'?'برای این درس هنوز سؤال تشریحی ثبت نشده است.':'برای این درس هنوز سؤال چهارگزینه‌ای ثبت نشده است.');return}ids=arr.slice().sort(()=>Math.random()-.5).slice(0,Math.min(Math.max(1,+$('#quizQuestionCount').value||10),arr.length)).map(q=>q.id);courseId=course==='all'?(state.questions.find(q=>q.id===ids[0])?.courseId||''):course;title='آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' · '+(course==='all'?'ترکیبی':courseName(courseId));}
+ }
  if(!ids.length){notify('سؤال‌های این آزمون دیگر در بانک موجود نیستند.');return}
  const minutesPerQuestion=mode==='essay'?4:1.5;
  state.quizRun={ids,answers:{},index:0,courseId,mode,packageId:packageRef,startedAt:Date.now(),endsAt:Date.now()+Math.max(5,ids.length*minutesPerQuestion)*60*1000,title};
