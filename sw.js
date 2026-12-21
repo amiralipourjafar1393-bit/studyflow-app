@@ -1,4 +1,4 @@
-const CACHE_NAME = "studyflow-public-v27";
+const CACHE_NAME = "studyflow-public-v28";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(request,{cache:"no-store"}).then(response => {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
       return response;
