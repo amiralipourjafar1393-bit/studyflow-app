@@ -568,7 +568,7 @@ function applySchoolDefaults(value){
    {day:'1405/10/14',date:'2027-01-04',subject:'فیزیک',course:'فیزیک',id:'exam-course-physics'},
    {day:'1405/10/15',date:'2027-01-05',subject:'از من تا خدا',course:'از من تا خدا',id:'exam-course-az-man-ta-khoda'},
    {day:'1405/10/19',date:'2027-01-09',subject:'شیمی',course:'شیمی',id:'exam-course-chemistry'},
-   {day:'1405/10/20',date:'2027-01-10',subject:'زبان انگلیسی',course:'زبان انگلیسی',aliases:['زبان'],id:'exam-course-english'},
+   {day:'1405/10/20',date:'2027-01-10',subject:'زبان انگلیسی',course:'زبان',aliases:['زبان انگلیسی'],id:'exam-course-english'},
    {day:'1405/10/21',date:'2027-01-11',subject:'املا و انشا',course:'املا',aliases:['املا و انشا'],id:'exam-course-dictation-essay'},
    {day:'1405/10/22',date:'2027-01-12',subject:'فارسی',course:'فارسی',id:'exam-course-persian'},
    {day:'1405/10/23',date:'2027-01-13',subject:'عربی',course:'عربی',id:'exam-course-arabic'},
@@ -606,6 +606,15 @@ function applySchoolDefaults(value){
    }
   }
   result.examCalendarVersion=2;
+ }
+ if(isSchoolProfile&&(+result.examCalendarVersion||0)<3){
+  const language=result.courses.find(c=>cleanName(c.name)===cleanName('زبان')&&c.active!==false);
+  if(language){
+   for(const exam of result.exams){
+    if(exam.source==='school-exam-calendar-1405-10'&&cleanName(exam.displayName)===cleanName('زبان انگلیسی'))exam.courseId=language.id;
+   }
+  }
+  result.examCalendarVersion=3;
  }
  result.schoolTimes=result.schoolTimes.map(x=>({...x}));
  try{localStorage.setItem('studyflow-pro-v2',JSON.stringify(result))}catch{}
