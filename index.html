@@ -863,34 +863,45 @@ function renderQuiz(){
  const run=state.quizRun;
  if(run){$('#quizBuilder').classList.add('hidden');$('#quizManager').classList.add('hidden');$('#quizPackageManager').classList.add('hidden');$('#quizPackagePreview').classList.add('hidden');$('#quizRunner').innerHTML=renderRunner(run);return}
  $('#quizBuilder').classList.remove('hidden');$('#quizManager').classList.remove('hidden');$('#quizPackageManager').classList.remove('hidden');$('#quizRunner').innerHTML='';
- const f=$('#quizCourseFilter')?.value||'all',mode=$('#quizModeFilter')?.value||'mcq';
- const qs=state.questions.filter(q=>quizQuestionMode(q)===mode&&(f==='all'||q.courseId===f));
- $('#quizPackageCount').textContent=fa(state.quizPackages.length)+' آزمون';
- $('#quizPackageList').innerHTML=state.quizPackages.length?state.quizPackages.slice().sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0)).map(p=>{
-  const packQuestions=(p.questionIds||[]).map(id=>state.questions.find(q=>String(q.id)===String(id))).filter(Boolean);
-  const packMode=p.mode||quizQuestionMode(packQuestions[0]||{});
-  const done=state.quizResults.filter(x=>String(x.packageId||'')===String(p.id)).length;
-  const totalPoints=packMode==='essay'?packQuestions.reduce((sum,q)=>sum+(Number(q.maxPoints)||0),0):0;
-  const typeLabel=packMode==='essay'?'تشریحی':'چهارگزینه‌ای';
-  return '<div class="data-row"><div class="grow"><strong>'+esc(p.title)+'</strong><small>'+esc(courseName(p.courseId))+' · '+esc(p.topic||'بدون مبحث')+' · '+fa(packQuestions.length)+' سؤال · <span class="pill '+(packMode==='essay'?'purple':'blue')+'">'+typeLabel+'</span>'+(packMode==='essay'?' · مجموع بارم '+fa(Number(totalPoints.toFixed(2)))+' نمره':'')+' · '+fa(done)+' بار شرکت</small></div><button class="btn softblue small" data-action="preview-quiz-package" data-id="'+p.id+'">مشاهده آزمون</button></div>';
- }).join(''):'<div class="empty">هنوز آزمون بسته‌بندی‌شده‌ای نساخته‌ای. پس از واردکردن یا ساخت سؤال، بستهٔ مربوط به‌صورت خودکار اینجا قرار می‌گیرد.</div>';
- $('#questionCount').textContent=fa(qs.length)+' سؤال';
- $('#questionBankCaption').textContent=mode==='essay'?'سؤال‌های تشریحی به تفکیک مبحث؛ هر سؤال جداگانه در بانک ذخیره می‌شود.':'سؤال‌های چهارگزینه‌ای به تفکیک مبحث؛ هر سؤال جداگانه در بانک ذخیره می‌شود.';
- const topicGroups=new Map();
- for(const q of qs){
-  const topic=String(q.topic||'').trim()||'بدون مبحث';
-  if(!topicGroups.has(topic))topicGroups.set(topic,[]);
-  topicGroups.get(topic).push(q);
- }
- $('#questionList').innerHTML=qs.length?[...topicGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'fa')).map(([topic,items])=>{
-  const rows=items.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(q=>{
-   const essay=quizQuestionMode(q)==='essay';
-   const detail=essay?'تشریحی · بارم: '+fa(q.maxPoints||5):'چهارگزینه‌ای · پاسخ صحیح: '+fa(+q.correct+1);
-   const extra=essay?(q.rubric||'معیار تصحیح ثبت نشده'):(q.explanation||'بدون توضیح');
-   return '<div class="data-row"><div class="grow"><strong>'+esc(q.text)+'</strong><small>'+esc(courseName(q.courseId))+' · '+detail+' · '+esc(extra)+'</small></div><button class="mini-btn" data-action="delete-question" data-id="'+q.id+'" aria-label="حذف سؤال">×</button></div>';
+ const f=$('#quizCourseFilter')?.value||'all';
+ const bankQuestions=state.questions.filter(q=>f==='all'||String(q.courseId)===String(f));
+ const allPackages=state.quizPackages.map(p=>{
+  const questions=(p.questionIds||[]).map(id=>state.questions.find(q=>String(q.id)===String(id))).filter(Boolean);
+  const mode=p.mode==='essay'||p.mode==='mcq'?p.mode:quizQuestionMode(questions[0]||{});
+  return {...p,mode,questions};
+ }).filter(p=>p.questions.length).sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
+ const mcqPackages=allPackages.filter(p=>p.mode==='mcq');
+ const essayPackages=allPackages.filter(p=>p.mode==='essay');
+ $('#quizPackageCount').textContent=fa(allPackages.length)+' آزمون · '+fa(essayPackages.length)+' تشریحی';
+ const renderPackageGroup=(items,mode,label)=>{
+  const total=items.length;
+  const rows=items.map(p=>{
+   const done=state.quizResults.filter(x=>String(x.packageId||'')===String(p.id)).length;
+   const points=mode==='essay'?p.questions.reduce((sum,q)=>sum+(Number(q.maxPoints)||0),0):0;
+   return '<div class="data-row"><div class="grow"><strong>'+esc(p.title)+'</strong><small>'+esc(courseName(p.courseId))+' · '+esc(p.topic||'مبحث مشخص نشده')+' · '+fa(p.questions.length)+' سؤال'+(mode==='essay'?' · مجموع بارم '+fa(Number(points.toFixed(2)))+' نمره':'')+' · '+fa(done)+' بار شرکت</small></div><span class="pill '+(mode==='essay'?'purple':'blue')+'">'+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+'</span><button class="btn softblue small" data-action="preview-quiz-package" data-id="'+p.id+'">مشاهده آزمون</button></div>';
   }).join('');
-  return '<div class="panel" style="padding:10px;margin:0 0 10px"><div class="panel-head"><strong>مبحث: '+esc(topic)+'</strong><span class="pill blue">'+fa(items.length)+' سؤال</span></div><div class="list-stack">'+rows+'</div></div>';
- }).join(''):'<div class="empty"><span class="empty-ico">✎</span>هنوز سؤالی در این بخش وجود ندارد. از دکمه ساخت با هوش مصنوعی یا افزودن دستی استفاده کن.</div>';
+  return '<div class="panel" style="padding:12px;margin-bottom:10px"><div class="panel-head"><div><div class="panel-title">'+label+'</div><div class="panel-desc">'+fa(total)+' بسته</div></div><span class="pill '+(mode==='essay'?'purple':'blue')+'">'+fa(total)+'</span></div>'+ (rows?'<div class="list-stack">'+rows+'</div>':'<div class="empty">هنوز بستهٔ '+label+' وجود ندارد.</div>')+'</div>';
+ };
+ $('#quizPackageList').innerHTML=renderPackageGroup(mcqPackages,'mcq','آزمون‌های چهارگزینه‌ای')+renderPackageGroup(essayPackages,'essay','آزمون‌های تشریحی');
+ $('#questionCount').textContent=fa(bankQuestions.length)+' سؤال · '+fa(bankQuestions.filter(q=>quizQuestionMode(q)==='essay').length)+' تشریحی';
+ $('#questionBankCaption').textContent='تمام سؤال‌های چهارگزینه‌ای و تشریحی، جداشده بر اساس درس و مبحث؛ فیلتر نوع آزمون روی بانک اثر ندارد.';
+ const grouped=new Map();
+ for(const q of bankQuestions){
+  const topic=String(q.topic||'مبحث مشخص نشده').trim()||'مبحث مشخص نشده';
+  const key=JSON.stringify([String(q.courseId||''),topic]);
+  if(!grouped.has(key))grouped.set(key,{courseId:q.courseId||'',topic,items:[]});
+  grouped.get(key).items.push(q);
+ }
+ const sections=[...grouped.values()].sort((a,b)=>(courseName(a.courseId)+' '+a.topic).localeCompare(courseName(b.courseId)+' '+b.topic,'fa'));
+ $('#questionList').innerHTML=sections.length?sections.map(group=>{
+  const rows=group.items.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(q=>{
+   const essay=quizQuestionMode(q)==='essay';
+   const detail=essay?'تشریحی · بارم '+fa(q.maxPoints||5)+' نمره':'چهارگزینه‌ای · پاسخ صحیح گزینه '+fa((Number(q.correct)||0)+1);
+   const extra=essay?(q.rubric||'معیار تصحیح ثبت نشده'):(q.explanation||'بدون توضیح');
+   return '<div class="data-row"><div class="grow"><strong>'+esc(q.text)+'</strong><small><span class="pill '+(essay?'purple':'blue')+'">'+(essay?'تشریحی':'چهارگزینه‌ای')+'</span> · '+detail+' · '+esc(extra)+'</small></div><button class="mini-btn" data-action="delete-question" data-id="'+q.id+'" aria-label="حذف سؤال">×</button></div>';
+  }).join('');
+  return '<div class="panel" style="padding:11px;margin:0 0 10px"><div class="panel-head"><div><strong>'+esc(courseName(group.courseId))+'</strong><div class="panel-desc">مبحث: '+esc(group.topic)+'</div></div><span class="pill blue">'+fa(group.items.length)+' سؤال</span></div><div class="list-stack">'+rows+'</div></div>';
+ }).join(''):'<div class="empty"><span class="empty-ico">✎</span>هنوز سؤالی در بانک وجود ندارد. با واردکردن آزمون، هر سؤال جداگانه اینجا ذخیره می‌شود.</div>';
  $('#quizResults').innerHTML=state.quizResults.length?state.quizResults.slice().reverse().map(r=>{
   const essay=r.type==='essay'||r.earnedPoints!==undefined||r.totalPoints!==undefined;
   const pct=essay?Math.round((Number(r.earnedPoints)||0)/Math.max(1,Number(r.totalPoints)||0)*100):Math.max(0,Math.min(100,Number(r.percent)||0));
@@ -1131,12 +1142,12 @@ function importAIQuestions(payload,silent=false){
     const options=Array.isArray(item.options)?item.options.map(x=>typeof x==='string'?x:String(x.label||x.text||'')).map(x=>x.trim()):[];
     const correct=Number(item.correctIndex??item.correct??item.correctAnswerIndex);
     if((type!=='mcq'&&type!=='multiple_choice'&&type!=='multiple-choice')||options.length!==4||options.some(x=>!x)||new Set(options.map(x=>x.toLocaleLowerCase())).size!==4||!Number.isInteger(correct)||correct<0||correct>3)continue;
-    added.push({id:uid(),type:'mcq',courseId,topic:String(item.topic||item.topicName||item.section||item.chapter||baseTopic).trim(),text,options,correct,explanation:String(item.explanation||''),createdAt:Date.now()});
+    added.push({id:uid(),type:'mcq',courseId,topic:String(item.topic||item.topicName||item.section||item.chapter||baseTopic||'مبحث مشخص نشده').trim(),text,options,correct,explanation:String(item.explanation||''),createdAt:Date.now()});
    }else{
     if(type!=='essay'&&type!=='descriptive'&&type!=='short_answer')continue;
     const rawPoints=Number(item.maxPoints??item.points)||5;
     const maxPoints=Math.max(0.1,Math.min(20,Math.round(rawPoints*100)/100));
-    added.push({id:uid(),type:'essay',courseId,topic:String(item.topic||item.topicName||item.section||item.chapter||baseTopic).trim(),text,maxPoints,rubric:String(item.rubric||''),sampleAnswer:String(item.sampleAnswer||item.modelAnswer||''),createdAt:Date.now()});
+    added.push({id:uid(),type:'essay',courseId,topic:String(item.topic||item.topicName||item.section||item.chapter||baseTopic||'مبحث مشخص نشده').trim(),text,maxPoints,rubric:String(item.rubric||''),sampleAnswer:String(item.sampleAnswer||item.modelAnswer||''),createdAt:Date.now()});
    }
   }
   if(!added.length)throw new Error('هیچ سؤال معتبری پیدا نشد. نوع سؤال و قالب پاسخ را بررسی کن.');
@@ -1357,7 +1368,8 @@ function ensureAutomaticQuestionPackages(){
   const questions=ids.map(id=>byId.get(id)).filter(Boolean).filter(q=>!assigned.has(String(q.id)));
   if(!questions.length){if(ids.length||pack.questionIds?.length)changed=true;continue}
   for(const q of questions){
-   if(!q.topic&&pack.topic)assign(q,'topic',String(pack.topic).trim());
+   if(!q.topic&&pack.topic&&!['چند مبحث','بدون مبحث'].includes(String(pack.topic).trim()))assign(q,'topic',String(pack.topic).trim());
+   if(!q.topic)assign(q,'topic','مبحث مشخص نشده');
    if(!q.courseId&&pack.courseId)assign(q,'courseId',String(pack.courseId));
    const normalized=quizQuestionMode(q);
    assign(q,'type',normalized);
@@ -1430,21 +1442,21 @@ function ensureAutomaticQuestionPackages(){
 function newQuestion(kind){
  kind=kind||($('#quizModeFilter')?$('#quizModeFilter').value:'mcq');
  if(kind==='essay'){
-  const html='<div class="form-grid"><div class="field wide"><label>درس</label>'+courseField('')+'</div><div class="field wide"><label>صورت سؤال تشریحی</label><textarea name="text" required maxlength="1600" placeholder="سؤال را کامل و روشن بنویس..."></textarea></div><div class="field"><label>بارم سؤال</label><input name="maxPoints" type="number" min="1" max="10" value="5" required></div><div class="field wide"><label>معیارهای تصحیح (اختیاری)</label><textarea name="rubric" maxlength="1600" placeholder="مثلاً: تعریف درست ۲ نمره، توضیح مراحل ۲ نمره، نتیجه‌گیری ۱ نمره"></textarea></div><div class="field wide"><label>پاسخ نمونه برای راهنمای تصحیح (اختیاری؛ به دانش‌آموز نشان داده نمی‌شود)</label><textarea name="sampleAnswer" maxlength="2000" placeholder="پاسخ کامل و مورد انتظار"></textarea></div></div>';
+  const html='<div class="form-grid"><div class="field wide"><label>درس</label>'+courseField('')+'</div><div class="field wide"><label>مبحث</label><input name="topic" required maxlength="160" value="'+esc($('#quizTopic')?.value||'')+'" placeholder="مثلاً فصل پنجم: بردارها"></div><div class="field wide"><label>صورت سؤال تشریحی</label><textarea name="text" required maxlength="1600" placeholder="سؤال را کامل و روشن بنویس..."></textarea></div><div class="field"><label>بارم سؤال</label><input name="maxPoints" type="number" min="1" max="10" value="5" required></div><div class="field wide"><label>معیارهای تصحیح (اختیاری)</label><textarea name="rubric" maxlength="1600" placeholder="مثلاً: تعریف درست ۲ نمره، توضیح مراحل ۲ نمره، نتیجه‌گیری ۱ نمره"></textarea></div><div class="field wide"><label>پاسخ نمونه برای راهنمای تصحیح (اختیاری؛ به دانش‌آموز نشان داده نمی‌شود)</label><textarea name="sampleAnswer" maxlength="2000" placeholder="پاسخ کامل و مورد انتظار"></textarea></div></div>';
   openModal('افزودن سؤال تشریحی',html,d=>{
-   const courseId=String(d.get('courseId')||'').trim(),text=String(d.get('text')||'').trim(),maxPoints=Number(d.get('maxPoints'));
-   if(!courseId||!text||!Number.isFinite(maxPoints)||maxPoints<1||maxPoints>10){notify('درس، متن سؤال و بارم معتبر را کامل کن.');return false}
-   const question={id:uid(),type:'essay',courseId,topic:$('#quizTopic')?.value.trim()||'',text,maxPoints,rubric:String(d.get('rubric')||'').trim(),sampleAnswer:String(d.get('sampleAnswer')||'').trim(),createdAt:Date.now()};
+   const courseId=String(d.get('courseId')||'').trim(),topic=String(d.get('topic')||'').trim(),text=String(d.get('text')||'').trim(),maxPoints=Number(d.get('maxPoints'));
+   if(!courseId||!topic||!text||!Number.isFinite(maxPoints)||maxPoints<1||maxPoints>10){notify('درس، مبحث، متن سؤال و بارم معتبر را کامل کن.');return false}
+   const question={id:uid(),type:'essay',courseId,topic,text,maxPoints,rubric:String(d.get('rubric')||'').trim(),sampleAnswer:String(d.get('sampleAnswer')||'').trim(),createdAt:Date.now()};
    state.questions.push(question);ensureAutomaticQuestionPackages();$('#quizCourseFilter').value=courseId;save();notify('سؤال تشریحی ذخیره شد و خودکار به بسته آزمون همان درس و مبحث اضافه شد.');
   });
   return;
  }
- const html='<div class="form-grid"><div class="field wide"><label>درس</label>'+courseField('')+'</div><div class="field wide"><label>صورت سؤال</label><textarea name="text" required maxlength="1200" placeholder="متن سؤال را دقیق بنویس..."></textarea></div><div class="field wide"><label>گزینه ۱</label><input name="o0" required maxlength="400"></div><div class="field wide"><label>گزینه ۲</label><input name="o1" required maxlength="400"></div><div class="field wide"><label>گزینه ۳</label><input name="o2" required maxlength="400"></div><div class="field wide"><label>گزینه ۴</label><input name="o3" required maxlength="400"></div><div class="field"><label>گزینه صحیح</label><select name="correct"><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select></div><div class="field"><label>توضیح پاسخ (اختیاری)</label><input name="explanation" maxlength="500" placeholder="دلیل پاسخ درست"></div></div>';
+ const html='<div class="form-grid"><div class="field wide"><label>درس</label>'+courseField('')+'</div><div class="field wide"><label>مبحث</label><input name="topic" required maxlength="160" value="'+esc($('#quizTopic')?.value||'')+'" placeholder="مثلاً فصل پنجم: بردارها"></div><div class="field wide"><label>صورت سؤال</label><textarea name="text" required maxlength="1200" placeholder="متن سؤال را دقیق بنویس..."></textarea></div><div class="field wide"><label>گزینه ۱</label><input name="o0" required maxlength="400"></div><div class="field wide"><label>گزینه ۲</label><input name="o1" required maxlength="400"></div><div class="field wide"><label>گزینه ۳</label><input name="o2" required maxlength="400"></div><div class="field wide"><label>گزینه ۴</label><input name="o3" required maxlength="400"></div><div class="field"><label>گزینه صحیح</label><select name="correct"><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select></div><div class="field"><label>توضیح پاسخ (اختیاری)</label><input name="explanation" maxlength="500" placeholder="دلیل پاسخ درست"></div></div>';
  openModal('افزودن سؤال چهارگزینه‌ای',html,d=>{
-  const options=[d.get('o0'),d.get('o1'),d.get('o2'),d.get('o3')].map(x=>String(x||'').trim()),courseId=String(d.get('courseId')||'').trim(),text=String(d.get('text')||'').trim(),correct=Number(d.get('correct'));
-  if(!courseId||!text||options.some(x=>!x)||!Number.isInteger(correct)||correct<0||correct>3){notify('درس، متن سؤال، چهار گزینه و پاسخ صحیح را کامل کن.');return false}
+  const options=[d.get('o0'),d.get('o1'),d.get('o2'),d.get('o3')].map(x=>String(x||'').trim()),courseId=String(d.get('courseId')||'').trim(),topic=String(d.get('topic')||'').trim(),text=String(d.get('text')||'').trim(),correct=Number(d.get('correct'));
+  if(!courseId||!topic||!text||options.some(x=>!x)||!Number.isInteger(correct)||correct<0||correct>3){notify('درس، مبحث، متن سؤال، چهار گزینه و پاسخ صحیح را کامل کن.');return false}
   if(new Set(options.map(x=>x.toLocaleLowerCase())).size!==4){notify('هر چهار گزینه باید متن متفاوتی داشته باشند.');return false}
-  const question={id:uid(),type:'mcq',courseId,topic:$('#quizTopic')?.value.trim()||'',text,options,correct,explanation:String(d.get('explanation')||'').trim(),createdAt:Date.now()};
+  const question={id:uid(),type:'mcq',courseId,topic,text,options,correct,explanation:String(d.get('explanation')||'').trim(),createdAt:Date.now()};
   state.questions.push(question);ensureAutomaticQuestionPackages();$('#quizCourseFilter').value=courseId;save();notify('سؤال چهارگزینه‌ای ذخیره شد و خودکار به بسته آزمون همان درس و مبحث اضافه شد.');
  });
 }
@@ -1555,7 +1567,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=42',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
