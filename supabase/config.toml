@@ -3,5 +3,3 @@ project_id = "studyflow-app"
 [functions.studyflow-ai]
 verify_jwt = true
 
-[functions.studyflow-push]
-verify_jwt = false

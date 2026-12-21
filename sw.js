@@ -1,4 +1,4 @@
-const CACHE_NAME = "studyflow-public-v30";
+const CACHE_NAME = "studyflow-public-v31";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -34,48 +34,4 @@ self.addEventListener("fetch", event => {
     }
     return response;
   })));
-});
-
-self.addEventListener("push", event => {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch {
-    try { data = { body: event.data ? event.data.text() : "" }; } catch {}
-  }
-  const title = typeof data.title === "string" && data.title ? data.title : "یادآوری درس‌یار";
-  const body = typeof data.body === "string" && data.body ? data.body : "برای برنامه درسی‌ات آماده شو.";
-  const target = typeof data.url === "string" ? data.url : "./index.html";
-  const tag = typeof data.tag === "string" ? data.tag : "studyflow-notification";
-  event.waitUntil(self.registration.showNotification(title, {
-    body,
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
-    tag,
-    renotify: false,
-    data: { url: target }
-  }));
-});
-
-self.addEventListener("notificationclick", event => {
-  event.notification.close();
-  const rawTarget = event.notification.data && event.notification.data.url
-    ? event.notification.data.url : "./index.html";
-  let target;
-  try {
-    target = new URL(rawTarget, self.location.origin);
-    if (target.origin !== self.location.origin) target = new URL("./index.html", self.location.origin);
-  } catch {
-    target = new URL("./index.html", self.location.origin);
-  }
-  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-    const existing = list.find(client => {
-      try { return new URL(client.url).origin === self.location.origin; } catch { return false; }
-    });
-    if (existing) {
-      return existing.focus().then(() => {
-        if (typeof existing.navigate === "function") return existing.navigate(target.href);
-        return existing;
-      });
-    }
-    return self.clients.openWindow(target.href);
-  }));
 });
