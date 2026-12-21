@@ -573,8 +573,8 @@ function applySchoolDefaults(value){
    {day:'1405/10/22',date:'2027-01-12',subject:'فارسی',course:'فارسی',id:'exam-course-persian'},
    {day:'1405/10/23',date:'2027-01-13',subject:'عربی',course:'عربی',id:'exam-course-arabic'},
    {day:'1405/10/26',date:'2027-01-16',subject:'زیست‌شناسی',course:'زیست',aliases:['زیست‌شناسی','زیست شناسی'],id:'exam-course-biology'},
-   {day:'1405/10/27',date:'2027-01-17',subject:'تفکر و سبک زندگی',course:'تفکر و سبک زندگی',id:'exam-course-thinking'},
-   {day:'1405/10/28',date:'2027-01-18',subject:'مطالعات اجتماعی',course:'مطالعات اجتماعی',id:'exam-course-social-studies'}
+   {day:'1405/10/27',date:'2027-01-17',subject:'تفکر و سبک زندگی',course:'تفکر',aliases:['تفکر و سبک زندگی'],id:'exam-course-thinking'},
+   {day:'1405/10/28',date:'2027-01-18',subject:'مطالعات اجتماعی',course:'مطالعات',aliases:['مطالعات اجتماعی'],id:'exam-course-social-studies'}
   ];
   for(const item of calendar){
    const names=[item.course,...(item.aliases||[])];
@@ -586,6 +586,26 @@ function applySchoolDefaults(value){
    else result.exams.push({id:examId,courseId:course.id,date:item.date,topic:'نوبت اول',displayName:item.subject,source:'school-exam-calendar-1405-10',jalaliDate:item.day,ready:0,created:Date.now()});
   }
   result.examCalendarVersion=1;
+ }
+ if(isSchoolProfile&&(+result.examCalendarVersion||0)<2){
+  const legacyCourses=[
+   {id:'exam-course-thinking',name:'تفکر'},
+   {id:'exam-course-social-studies',name:'مطالعات'}
+  ];
+  for(const item of legacyCourses){
+   const legacy=result.courses.find(c=>c.id===item.id);
+   const canonical=result.courses.find(c=>cleanName(c.name)===cleanName(item.name)&&c.id!==item.id);
+   if(legacy&&canonical){
+    for(const key of ['tasks','exams','sessions','grades','schedule','timeBlocks','questions','quizPackages']){
+     for(const row of result[key]||[])if(row.courseId===legacy.id)row.courseId=canonical.id;
+    }
+    if(result.quizRun?.courseId===legacy.id)result.quizRun.courseId=canonical.id;
+    legacy.active=false;
+   }else if(legacy&&!canonical){
+    legacy.name=item.name;
+   }
+  }
+  result.examCalendarVersion=2;
  }
  result.schoolTimes=result.schoolTimes.map(x=>({...x}));
  try{localStorage.setItem('studyflow-pro-v2',JSON.stringify(result))}catch{}
