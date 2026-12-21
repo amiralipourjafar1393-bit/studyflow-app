@@ -302,7 +302,7 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
       <div class="panel">
         <div class="panel-head"><div><div class="panel-title">یادآور شروع برنامه‌ها</div><div class="panel-desc">اعلان شروع بازه‌ها وقتی درس‌یار باز باشد.</div></div><span class="pill" id="reminderStatus">خاموش</span></div>
         <button class="btn outline block" data-action="enable-time-reminders" id="reminderButton">فعال‌کردن اعلان‌ها</button>
-        <div class="note" style="margin-top:9px">برای اعلان، اجازه مرورگر لازم است. یادآوری‌های این نسخه هنگام بازبودن برنامه بررسی می‌شوند؛ این یادآوری‌ها فقط هنگام بازبودن درس‌یار بررسی می‌شوند.</div>
+        <div class="note" style="margin-top:9px">برای اعلان، اجازهٔ مرورگر لازم است. یادآوری بازه‌های روزانه فقط هنگام بازبودن درس‌یار بررسی می‌شوند.</div>
       </div>
     </div>
   </div>
@@ -1177,7 +1177,7 @@ function examPlan(id){
  const days=daysUntil(e.date);
  if(days<0){notify('تاریخ این امتحان گذشته است.');return}
  const maxCount=days+1;
- const defaultCount=Math.min(7,maxCount);
+ const defaultCount=Math.min(4,maxCount);
  openModal('تنظیم برنامه مرور امتحان',`<p class="muted" style="font-size:11px;margin:0 0 12px">برای «${esc(e.displayName||courseName(e.courseId))}» از امروز تا روز امتحان کارهای مرور ساخته می‌شود.</p><div class="field"><label>تعداد کارهای مرور</label><input name="count" type="number" min="1" max="${maxCount}" step="1" value="${defaultCount}" required><small class="muted">از ۱ تا ${fa(maxCount)} کار می‌توانی انتخاب کنی.</small></div><div class="note" style="margin-top:10px">کارها به‌صورت متوازن بین امروز و روز امتحان پخش می‌شوند.</div>`,d=>{
   const count=Number(d.get('count'));
   if(!Number.isInteger(count)||count<1||count>maxCount){notify('تعداد کارها باید عددی صحیح بین ۱ و '+fa(maxCount)+' باشد.');return false}
