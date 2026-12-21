@@ -343,7 +343,7 @@ button,[data-page],[data-action]{touch-action:manipulation}
 <section class="page" id="page-subjects">
   <div class="section-head"><div><h1>کارنامه و پیشرفت مباحث</h1><p>نمره هر امتحان را ثبت کن تا روندت با امتحان قبلی همان درس مقایسه شود.</p></div><div class="toolbar"><button class="btn primary" data-action="record-grade">＋ ثبت نمره امتحان</button></div></div>
   <div class="grade-overview" id="gradeOverview"></div>
-  <div class="toolbar" style="margin:14px 0"><select class="filter" id="courseFilter"><option value="active">درس‌های فعال</option><option value="all">همه درس‌ها</option></select><span class="pill teal" id="courseCount">۰ درس</span></div>
+  <div class="toolbar" style="margin:14px 0"><select class="filter" id="courseFilter"><option value="active">فقط درس‌های فعال</option><option value="all">درس‌های فعال و بایگانی‌شده</option></select><span class="pill teal" id="courseCount">۰ درس</span></div><p class="muted" style="font-size:10px;margin:-5px 0 12px">فهرست پایه هشتم بر اساس درس‌های ثبت‌شدهٔ مدرسه تنظیم می‌شود؛ درس‌های خارج از این فهرست بایگانی می‌شوند و سوابقشان باقی می‌ماند.</p>
   <div class="course-grid" id="courseGrid"></div>
   <div class="panel" style="margin-top:16px"><div class="panel-head"><div><div class="panel-title">تاریخچه نمره‌ها</div><div class="panel-desc">همه نمره‌های ثبت‌شده به ترتیب تاریخ</div></div><button class="btn soft small" data-action="record-grade">＋ ثبت نمره</button></div><div class="list-stack" id="gradeHistory"></div></div>
 </section>
@@ -642,11 +642,93 @@ function applySchoolDefaults(value){
   }
   result.examCalendarVersion=3;
  }
+ if(isSchoolProfile){
+  applySchoolCourseCatalog(result);
+  result.schoolDefaultsVersion=5;
+ }
  result.schoolTimes=result.schoolTimes.map(x=>({...x}));
  try{localStorage.setItem('studyflow-pro-v2',JSON.stringify(result))}catch{}
  return normalize(result);
 }
-function loadState(){
+function applySchoolCourseCatalog(data){
+ const normalizeName=value=>String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase('fa');
+ const catalog=[
+  {name:'فارسی',aliases:[]},
+  {name:'ریاضی',aliases:[]},
+  {name:'مطالعات',aliases:['مطالعات اجتماعی']},
+  {name:'عربی',aliases:[]},
+  {name:'قرآن',aliases:[]},
+  {name:'پیام آسمانی',aliases:['پیام‌های آسمان','پیام آسمانی','پیام آسمان']},
+  {name:'کار و فناوری',aliases:[]},
+  {name:'تفکر',aliases:['تفکر و سبک زندگی','تفکر / فارسی']},
+  {name:'ژنتیک',aliases:['ژنتیک / پویش']},
+  {name:'پویش',aliases:[]},
+  {name:'بازی‌سازی',aliases:['بازی سازی']},
+  {name:'شیمی',aliases:[]},
+  {name:'ورزش',aliases:[]},
+  {name:'رایانش',aliases:[]},
+  {name:'پژوهش ادبی',aliases:['پژوهش ادبی / زبان']},
+  {name:'زبان',aliases:['زبان انگلیسی']},
+  {name:'ادبیات',aliases:[]},
+  {name:'زیست',aliases:['زیست‌شناسی','زیست شناسی']},
+  {name:'هنر',aliases:['هنر / آزمایشگاه']},
+  {name:'آزمایشگاه',aliases:[]},
+  {name:'فیزیک',aliases:[]},
+  {name:'املا',aliases:['املا و انشا']},
+  {name:'از من تا خدا',aliases:[]}
+ ];
+ const collections=['tasks','exams','schedule','sessions','grades','timeBlocks','questions','quizPackages','quizResults'];
+ const isSchoolCourse=course=>String(course.grade||'8')==='8'&&String(course.track||'general')==='general';
+ const referenceCount=id=>collections.reduce((sum,key)=>sum+(data[key]||[]).filter(item=>String(item.courseId||'')===String(id)).length,0)
+  +(String(data.timer?.courseId||'')===String(id)?1:0)
+  +(String(data.quizRun?.courseId||'')===String(id)?1:0);
+ const moved={};
+ const used=new Set();
+ for(const item of catalog){
+  const aliases=new Set([item.name,...item.aliases].map(normalizeName));
+  const matches=data.courses.filter(course=>isSchoolCourse(course)&&aliases.has(normalizeName(course.name)));
+  let chosen;
+  if(matches.length){
+   matches.sort((a,b)=>{
+    const exactA=normalizeName(a.name)===normalizeName(item.name)?1:0;
+    const exactB=normalizeName(b.name)===normalizeName(item.name)?1:0;
+    return exactB-exactA||referenceCount(b.id)-referenceCount(a.id)||Number(b.active!==false)-Number(a.active!==false);
+   });
+   chosen=matches[0];
+  }else{
+   chosen={id:'school-catalog-'+uid(),name:item.name,grade:'8',track:'general',active:true,source:'school',progress:0,created:Date.now()};
+   data.courses.push(chosen);
+  }
+  const canonicalId=String(chosen.id);
+  chosen.name=item.name;
+  chosen.grade='8';
+  chosen.track='general';
+  chosen.active=true;
+  chosen.source='school';
+  if(!Number.isFinite(Number(chosen.progress)))chosen.progress=0;
+  used.add(canonicalId);
+  for(const duplicate of matches){
+   if(duplicate===chosen)continue;
+   moved[String(duplicate.id)]=canonicalId;
+   duplicate.active=false;
+   duplicate.mergedInto=canonicalId;
+  }
+ }
+ for(const course of data.courses){
+  if(isSchoolCourse(course)&&['school','curriculum'].includes(course.source)&&!used.has(String(course.id)))course.active=false;
+ }
+ for(const key of collections){
+  for(const row of data[key]||[]){
+   const replacement=moved[String(row.courseId||'')];
+   if(replacement)row.courseId=replacement;
+  }
+ }
+ if(data.timer?.courseId&&moved[String(data.timer.courseId)])data.timer.courseId=moved[String(data.timer.courseId)];
+ if(data.quizRun?.courseId&&moved[String(data.quizRun.courseId)])data.quizRun.courseId=moved[String(data.quizRun.courseId)];
+ return data;
+}
+
+function loadState()
  let raw=null;
  try{raw=localStorage.getItem('studyflow-pro-v2')}catch{}
  if(raw){try{return applySchoolDefaults(JSON.parse(raw))}catch{}}
@@ -1338,7 +1420,19 @@ function importEssayGrade(payload,silent=false){
   notify('تصحیح آزمون ثبت شد: '+fa(earned)+' از '+fa(total));return true;
  }catch(e){if(silent)throw e;notify('ثبت تصحیح ناموفق بود: '+e.message);return false}
 }
-function refreshAICourses(){const grade=$('#aiGrade').value||state.profile.grade;const track=+grade<10?'general':($('#aiTrack').value||state.profile.track||'general');$('#aiTrackWrap').classList.toggle('hidden',+grade<10);const names=[...subjectsFor(grade,track),...state.courses.filter(c=>c.grade===grade&&['custom','school'].includes(c.source)&&c.active!==false).map(c=>c.name)];const unique=[...new Set(names)];const old=$('#aiCourse').value;$('#aiCourse').innerHTML=unique.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')||'<option value="">درسی برای این پایه وجود ندارد</option>';if(unique.includes(old))$('#aiCourse').value=old;}
+function refreshAICourses(){
+ const grade=$('#aiGrade').value||state.profile.grade;
+ const track=Number(grade)<10?'general':($('#aiTrack').value||state.profile.track||'general');
+ $('#aiTrackWrap').classList.toggle('hidden',Number(grade)<10);
+ const isCurrentSchoolCatalog=grade==='8'&&String(state.profile.grade)==='8'&&String(state.profile.track||'general')==='general';
+ const names=isCurrentSchoolCatalog
+  ?state.courses.filter(course=>course.active!==false&&String(course.grade||'8')==='8'&&String(course.track||'general')==='general').map(course=>course.name)
+  :[...subjectsFor(grade,track),...state.courses.filter(course=>String(course.grade)===String(grade)&&['custom','school'].includes(course.source)&&course.active!==false).map(course=>course.name)];
+ const unique=[...new Set(names)];
+ const old=$('#aiCourse').value;
+ $('#aiCourse').innerHTML=unique.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('')||'<option value="">درسی برای این پایه وجود ندارد</option>';
+ if(unique.includes(old))$('#aiCourse').value=old;
+}
 function renderAI(){$('#aiGrade').value=state.profile.grade;$('#aiTrack').value=state.profile.track||'general';refreshAICourses();$('#aiToolSelect').innerHTML=state.aiTools.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('#aiToolsList').innerHTML=state.aiTools.map(t=>`<div class="ai-tool"><div class="ai-logo">${esc(t.mark||t.name.slice(0,1))}</div><div class="ai-tool-info"><strong>${esc(t.name)}</strong><small>${esc(t.desc||t.url)}</small></div><button class="btn small soft" data-action="open-ai" data-id="${t.id}">بازکردن</button>${t.builtin?'':`<button class="mini-btn" data-action="delete-ai" data-id="${t.id}">×</button>`}</div>`).join('');if(!promptText)makePrompt()}
 function renderProgress(){
  const sessions=state.sessions||[],total=sessions.reduce((sum,item)=>sum+(Number(item.minutes)||0),0);
@@ -1385,8 +1479,22 @@ function closeModal(){$('#modalBackdrop').classList.remove('show');$('#modalBack
 function submitModal(e){e.preventDefault();if(!modalHandler)return;const d=new FormData(e.target);const fn=modalHandler;const ok=fn(d);if(ok!==false){closeModal();}}
 $('#modalForm').addEventListener('submit',submitModal);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function editProfileForm(){const years=makeYears();openModal('شروع مسیر مطالعه',`<p class="muted" style="font-size:10px;margin:0 0 12px">برای تنظیم اولیه درس‌یار، پایه و سال تحصیلی فعلی‌ات را انتخاب کن.</p><div class="form-grid"><div class="field"><label>نام نمایشی (اختیاری)</label><input name="name" maxlength="30" value="${esc(state.profile.name)}" placeholder="نام کوچک"></div><div class="field"><label>پایه تحصیلی</label><select name="grade">${Object.entries(gradeNames).map(([v,n])=>`<option value="${v}" ${v===state.profile.grade?'selected':''}>${n}</option>`).join('')}</select></div><div class="field"><label>سال تحصیلی</label><select name="year">${years}</select></div><div class="field"><label>رشته (دهم تا دوازدهم)</label><select name="track"><option value="general">هنوز مشخص نیست</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input type="number" name="goal" min="15" max="600" value="${+state.profile.goal||120}"></div></div>`,d=>{applyProfile({name:d.get('name'),grade:d.get('grade'),year:d.get('year'),track:d.get('track'),goal:d.get('goal')});state.profile.setupDone=true;save();notify('پروفایل تحصیلی‌ات ذخیره شد.');});$('#modalBody [name="year"]').value=state.profile.year||defaultYear;$('#modalBody [name="track"]').value=state.profile.track||'general';}
-function applyProfile(p){const oldKey=state.profile.grade+'|'+state.profile.track,newGrade=String(p.grade),newTrack=(+p.grade<10?'general':(p.track||'general'));state.profile={...state.profile,name:String(p.name||'').trim(),grade:newGrade,track:newTrack,year:p.year||state.profile.year||defaultYear,goal:Math.max(15,Math.min(600,+p.goal||120)),setupDone:true};const newKey=newGrade+'|'+newTrack;if(oldKey!==newKey||!state.courses.some(c=>c.active!==false&&c.source==='curriculum'&&c.grade===newGrade&&c.track===newTrack)){state.courses.forEach(c=>{if(['curriculum','school'].includes(c.source)&&c.active!==false)c.active=false});const names=subjectsFor(newGrade,newTrack);for(const n of names){const exists=state.courses.some(c=>c.active!==false&&c.grade===newGrade&&c.track===newTrack&&c.name===n);if(!exists)state.courses.push({id:uid(),name:n,grade:newGrade,track:newTrack,active:true,source:'curriculum',progress:0,created:Date.now()})}}}
-function courseField(selected=''){return `<select name="courseId" required>${courseOptions(selected)||'<option value="">اول یک درس اضافه کن</option>'}</select>`}
+function applyProfile(p){
+ const newGrade=String(p.grade),newTrack=Number(p.grade)<10?'general':(p.track||'general');
+ state.profile={...state.profile,name:String(p.name||'').trim(),grade:newGrade,track:newTrack,year:p.year||state.profile.year||defaultYear,goal:Math.max(15,Math.min(600,Number(p.goal)||120)),setupDone:true};
+ if(newGrade==='8'&&newTrack==='general'){
+  applySchoolCourseCatalog(state);
+  return;
+ }
+ const oldKey=String(state.profile.grade)+'|'+String(state.profile.track),newKey=newGrade+'|'+newTrack;
+ if(oldKey!==newKey||!state.courses.some(course=>course.active!==false&&course.source==='curriculum'&&String(course.grade)===newGrade&&String(course.track)===newTrack)){
+  state.courses.forEach(course=>{if(['curriculum','school'].includes(course.source)&&course.active!==false)course.active=false});
+  for(const name of subjectsFor(newGrade,newTrack)){
+   const exists=state.courses.some(course=>course.active!==false&&String(course.grade)===newGrade&&String(course.track)===newTrack&&course.name===name);
+   if(!exists)state.courses.push({id:uid(),name,grade:newGrade,track:newTrack,active:true,source:'curriculum',progress:0,created:Date.now()});
+  }
+ }
+}
 function newCourse(){openModal('افزودن درس شخصی',`<div class="field"><label>نام درس</label><input name="name" required maxlength="45" placeholder="مثلاً رباتیک یا زیست‌شناسی"></div><div class="field" style="margin-top:10px"><label>پیشرفت فعلی (%)</label><input name="progress" type="number" min="0" max="100" value="0"></div>`,d=>{const name=d.get('name').trim();if(!name)return false;if(state.courses.some(c=>c.active!==false&&c.name.toLowerCase()===name.toLowerCase())){notify('این درس از قبل وجود دارد.');return false}state.courses.push({id:uid(),name,grade:state.profile.grade,track:state.profile.track,active:true,source:'custom',progress:+d.get('progress')||0,created:Date.now()});save();notify('درس اضافه شد.');})}
 function editCourse(id){const c=state.courses.find(x=>x.id===id);if(!c)return;openModal('ویرایش درس و پیشرفت',`<div class="field"><label>نام درس</label><input name="name" required maxlength="45" value="${esc(c.name)}"></div><div class="field" style="margin-top:10px"><label>درصد پیشرفت مبحث‌ها</label><input name="progress" type="number" min="0" max="100" value="${+c.progress||0}"></div><button type="button" class="btn danger small" style="margin-top:13px" data-action="toggle-course-archive" data-id="${c.id}">${c.active===false?'بازگرداندن درس به فهرست فعال':'بایگانی این درس'}</button>`,d=>{c.name=d.get('name').trim();c.progress=Math.max(0,Math.min(100,+d.get('progress')||0));save();notify('تغییرات درس ذخیره شد.');})}
 function newTask(id=null){const t=id?state.tasks.find(x=>x.id===id):null;openModal(t?'ویرایش تکلیف':'ثبت تکلیف جدید',`<div class="form-grid"><div class="field wide"><label>عنوان کار یا تکلیف</label><input name="title" required maxlength="100" value="${esc(t?.title||'')}" placeholder="مثلاً حل تمرین‌های صفحه ۴۲"></div><div class="field"><label>درس</label>${courseField(t?.courseId||'')}</div><div class="field"><label>اولویت</label><select name="priority"><option ${t?.priority==='عادی'||!t?'selected':''}>عادی</option><option ${t?.priority==='متوسط'?'selected':''}>متوسط</option><option ${t?.priority==='زیاد'?'selected':''}>زیاد</option></select></div><div class="field"><label>مهلت انجام</label><input type="date" name="due" ${t?'':`min="${today()}"`} value="${esc(t?.due||'')}"></div><div class="field"><label>یادداشت</label><input name="note" maxlength="100" value="${esc(t?.note||'')}" placeholder="صفحه، سؤال یا نکته"></div><div class="field"><label>زمان تقریبی انجام (دقیقه)</label><input name="estimate" type="number" min="5" max="600" step="5" value="${+t?.estimate||30}"></div></div>`,d=>{const x={title:d.get('title').trim(),courseId:d.get('courseId'),priority:d.get('priority'),due:d.get('due'),note:d.get('note').trim(),estimate:Math.max(5,Math.min(600,+d.get('estimate')||30))};if(t)Object.assign(t,x);else state.tasks.push({id:uid(),...x,done:false,created:Date.now()});save();notify(t?'تکلیف ویرایش شد.':'تکلیف ثبت شد.');})}
@@ -1679,7 +1787,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=45',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
