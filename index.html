@@ -238,7 +238,7 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
     <button class="nav-btn" data-page="school"><span class="nav-ico">🏫</span>برنامه مدرسه</button>
     <button class="nav-btn" data-page="time"><span class="nav-ico">◷</span>کنترل زمان</button>
     <button class="nav-btn" data-page="planner"><span class="nav-ico">▦</span>برنامه مطالعه</button>
-    <button class="nav-btn" data-page="subjects"><span class="nav-ico">▤</span>درس‌ها و مباحث</button>
+    <button class="nav-btn" data-page="subjects"><span class="nav-ico">▤</span>کارنامه و پیشرفت مباحث</button>
     <button class="nav-btn" data-page="tasks"><span class="nav-ico">☑</span>تکالیف و کارها</button>
     <button class="nav-btn" data-page="exams"><span class="nav-ico">▣</span>امتحان‌ها</button>
     <button class="nav-btn" data-page="focus"><span class="nav-ico">◷</span>اتاق تمرکز</button>
@@ -315,7 +315,7 @@ body.dark .essay-feedback-good,body.dark .essay-feedback-next{color:#a7b3ca}
   <div class="note" style="margin-top:13px">پیشنهاد: هر نوبت را به یک کار روشن مثل «حل ۶ مسئله از مبحث توان» تبدیل کن. بعد از هر ۴۵ تا ۶۰ دقیقه، استراحت کوتاه بگذار.</div>
 </section>
 <section class="page" id="page-subjects">
-  <div class="section-head"><div><h1>کارنامه و پیشرفت درس‌ها</h1><p>نمره هر امتحان را ثبت کن تا روندت با امتحان قبلی همان درس مقایسه شود.</p></div><div class="toolbar"><button class="btn primary" data-action="record-grade">＋ ثبت نمره امتحان</button></div></div>
+  <div class="section-head"><div><h1>کارنامه و پیشرفت مباحث</h1><p>نمره هر امتحان را ثبت کن تا روندت با امتحان قبلی همان درس مقایسه شود.</p></div><div class="toolbar"><button class="btn primary" data-action="record-grade">＋ ثبت نمره امتحان</button></div></div>
   <div class="grade-overview" id="gradeOverview"></div>
   <div class="toolbar" style="margin:14px 0"><select class="filter" id="courseFilter"><option value="active">درس‌های فعال</option><option value="all">همه درس‌ها</option></select><span class="pill teal" id="courseCount">۰ درس</span></div>
   <div class="course-grid" id="courseGrid"></div>
@@ -546,6 +546,21 @@ function applySchoolDefaults(value){
   if(msg){msg.name='پیام آسمانی';if(msg2){for(const key of ['exams','tasks','sessions','grades','schedule'])for(const row of result[key]||[])if(row.courseId===msg2.id)row.courseId=msg.id;msg2.active=false;}}
   result.schoolDefaultsVersion=3;
  }
+
+ if(isSchoolProfile&&(+result.schoolDefaultsVersion||0)<4){
+  const rename=(oldName,newName)=>{const c=result.courses.find(x=>cleanName(x.name)===cleanName(oldName));if(c)c.name=newName;};
+  rename('مطالعات اجتماعی','مطالعات');
+  rename('املا و انشا','املا');
+  const wanted=['فارسی','ریاضی','مطالعات','عربی','قرآن','پیام آسمانی','کار و فناوری','تفکر','ژنتیک','پویش','بازی‌سازی','شیمی','ورزش','رایانش','پژوهش ادبی','زبان','ادبیات','زیست','هنر','آزمایشگاه','فیزیک','املا','از من تا خدا'];
+  const ensure=(name,id)=>{if(!result.courses.some(c=>cleanName(c.name)===cleanName(name)))result.courses.push({id,name,grade:'8',track:'general',active:true,source:'school',progress:0,created:Date.now()});};
+  ensure('املا','school-emla');
+  for(const c of result.courses){
+   if(['school','curriculum'].includes(c.source)&&!wanted.some(n=>cleanName(n)===cleanName(c.name)))c.active=false;
+  }
+  for(const name of wanted){const c=result.courses.find(x=>cleanName(x.name)===cleanName(name));if(c)c.active=true;}
+  result.schoolDefaultsVersion=4;
+ }
+
  if(isSchoolProfile&&(+result.examCalendarVersion||0)<1){
   const calendar=[
    {day:'1405/10/09',date:'2026-12-30',subject:'قرآن',course:'قرآن',id:'exam-course-quran'},
@@ -613,7 +628,7 @@ function daysUntil(s){const n=new Date();return Math.round((dateKeyUTC(s)-Date.U
 function minsToday(){return state.sessions.filter(s=>s.date===today()).reduce((a,s)=>a+(+s.minutes||0),0)}
 function activeCourses(){return state.courses.filter(c=>c.active!==false)}
 function courseOptions(selected='',includeArchived=false){return state.courses.filter(c=>includeArchived||c.active!==false).map(c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name)}${c.active===false?' (آرشیو)':''}</option>`).join('')}
-const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],life:['زندگیم تا اینجا','دفتر تجربه‌ها، موفقیت‌ها و گفت‌وگوی حمایتی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['کارنامه و پیشرفت درس‌ها','نمره‌ها و روند پیشرفت هر درس را بررسی کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.']};
+const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],life:['زندگیم تا اینجا','دفتر تجربه‌ها، موفقیت‌ها و گفت‌وگوی حمایتی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['کارنامه و پیشرفت مباحث','نمره‌ها و روند پیشرفت هر درس را بررسی کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.']};
 function go(p){if(!pageMeta[p])return;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='school')renderSchool();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderSidebar();fillFilters();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
