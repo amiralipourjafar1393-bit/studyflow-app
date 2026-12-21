@@ -46,6 +46,63 @@ jobs:
           Path("/tmp/studyflow-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/studyflow-inline.js
+          node --check site/ai-config.js
+          python3 - <<'PY'
+          import json, re
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          html = Path("site/index.html").read_text(encoding="utf-8")
+          sw = Path("site/sw.js").read_text(encoding="utf-8")
+          manifest = json.loads(Path("site/manifest.webmanifest").read_text(encoding="utf-8"))
+
+          class PageParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.pages = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id"):
+                      self.ids.append(attrs["id"])
+                  if tag == "section" and "page" in attrs.get("class", "").split():
+                      self.pages.append(attrs.get("id", ""))
+
+          parser = PageParser()
+          parser.feed(html)
+          duplicates = sorted({value for value in parser.ids if parser.ids.count(value) > 1})
+          if duplicates:
+              raise SystemExit("Duplicate static HTML ids: " + ", ".join(duplicates))
+          if not parser.pages or any(not value.startswith("page-") for value in parser.pages):
+              raise SystemExit("Page sections are missing valid ids")
+
+          quiz = html[html.index('id="page-quiz"'):html.index('id="page-ai"')]
+          if quiz.index('id="quizResults"') > quiz.index('id="questionList"'):
+              raise SystemExit("Question bank must remain after previous results")
+          if "const visibleResults=state.quizResults.filter(r=>r.type==='essay'||r.earnedPoints!==undefined||r.totalPoints!==undefined)" not in html:
+              raise SystemExit("Previous quiz results must display essay results only")
+          if "chatgpt.com/?q=" in html:
+              raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
+
+          css = "\n".join(re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", html, re.I))
+          declarations = set(re.findall(r"--([\w-]+)\s*:", css))
+          references = set(re.findall(r"var\(--([\w-]+)", css))
+          if "panel" in references and "panel" not in declarations:
+              raise SystemExit("Missing --panel theme token")
+
+          cache = re.search(r'const CACHE_NAME = "studyflow-public-(\d+)"', sw)
+          registration = re.search(r"serviceWorker.register\(['\"]\./sw\.js\?v=(\d+)", html)
+          if not cache or not registration or cache.group(1) != registration.group(1):
+              raise SystemExit("Service-worker cache and registration versions do not match")
+
+          if manifest.get("lang") != "fa" or manifest.get("dir") != "rtl":
+              raise SystemExit("PWA manifest language/direction must remain Persian RTL")
+          for icon in manifest.get("icons", []):
+              if not Path("site", icon["src"].removeprefix("./")).is_file():
+                  raise SystemExit("Missing PWA icon: " + icon["src"])
+
+          print("StudyFlow integrity checks passed.")
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
