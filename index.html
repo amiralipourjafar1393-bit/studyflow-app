@@ -640,6 +640,7 @@ function checkTimeReminders(){
    try{new Notification('وقت شروع برنامه درس‌یار',{body:`${b.title} · ${fa(+b.duration||30)} دقیقه`,icon:'./icon-192.png'});b.reminded=true;changed=true}catch{}
   }
  }
+ if(localStorage.getItem(STUDYFLOW_PUSH_ENABLED_KEY)!=='1'){
  for(const e of state.exams){
   if(e.reminderSent||!e.date)continue;
   const daysLeft=daysUntil(e.date),lead=[3,4].includes(+e.remindDaysBefore)?+e.remindDaysBefore:4;
@@ -650,6 +651,7 @@ function checkTimeReminders(){
    new Notification('وقت آماده‌شدن برای امتحان است',{body:`امتحان ${subject} ${when} برگزار می‌شود. از همین امروز برای امتحان پیش‌رو آماده شو.`,icon:'./icon-192.png',tag:'studyflow-exam-'+e.id});
    e.reminderSent=true;e.reminderSentAt=Date.now();changed=true;
   }catch{}
+ }
  }
  if(changed)save(false);
 }
