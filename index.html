@@ -984,10 +984,11 @@ function renderQuiz(){
   }else if(!essay&&Array.isArray(r.questions)&&r.questions.length){
    details='<details class="essay-result-details"><summary>مشاهده پاسخ‌های این آزمون</summary>'+r.questions.map((g,i)=>{
     const options=Array.isArray(g.options)?g.options:[];
-    const selected=Number(g.selected),correct=Number(g.correct);
-    const selectedText=Number.isInteger(selected)&&selected>=0&&selected<options.length?options[selected]:'بدون پاسخ';
+    const hasSelected=g.selected!==null&&g.selected!==undefined&&String(g.selected).trim()!=='';
+    const selected=hasSelected?Number(g.selected):NaN,correct=Number(g.correct);
+    const selectedText=hasSelected&&Number.isInteger(selected)&&selected>=0&&selected<options.length?options[selected]:'بدون پاسخ';
     const correctText=Number.isInteger(correct)&&correct>=0&&correct<options.length?options[correct]:'ثبت نشده';
-    const ok=Number.isInteger(selected)&&selected===correct;
+    const ok=hasSelected&&Number.isInteger(selected)&&selected===correct;
     return '<div class="essay-feedback-item"><strong>'+fa(i+1)+'. '+esc(g.text||'سؤال')+'</strong><p>پاسخ تو: '+esc(selectedText)+'</p><p>پاسخ درست: '+esc(correctText)+'</p><div class="pill '+(ok?'teal':'amber')+'">'+(ok?'درست':'نادرست یا بدون پاسخ')+'</div>'+(g.explanation?'<p>'+esc(g.explanation)+'</p>':'')+'</div>';
    }).join('')+'</details>';
   }
@@ -1461,7 +1462,7 @@ function ensureAutomaticQuestionPackages(){
   }
   const groups=new Map();
   for(const q of questions){
-   const key=JSON.stringify([String(q.courseId||pack.courseId||''),quizQuestionMode(q)]);
+   const key=JSON.stringify([String(q.courseId||pack.courseId||''),quizQuestionMode(q),String(q.topic||'').trim().toLocaleLowerCase('fa')]);
    if(!groups.has(key))groups.set(key,[]);
    groups.get(key).push(q);
   }
@@ -1472,8 +1473,7 @@ function ensureAutomaticQuestionPackages(){
    const courseId=String(group[0].courseId||pack.courseId||'');
    const modes=[...new Set(group.map(quizQuestionMode))];
    const mode=modes[0]||quizQuestionMode(group[0]);
-   const topics=[...new Set(group.map(q=>String(q.topic||'').trim()).filter(Boolean))];
-   const topic=topics.length===1?topics[0]:topics.length>1?'چند مبحث':String(pack.topic||'').trim();
+   const topic=String(group[0].topic||pack.topic||'مبحث مشخص نشده').trim()||'مبحث مشخص نشده';
    const nextIds=group.map(q=>String(q.id));
    if(!arrayEqual(target.questionIds,nextIds))changed=true;
    target.courseId=courseId;
@@ -1519,7 +1519,10 @@ function ensureAutomaticQuestionPackages(){
   }
  }
  for(const result of state.quizResults||[]){
-  if(result.packageId&&oldToNew.has(String(result.packageId))){result.packageId=oldToNew.get(String(result.packageId));changed=true}
+  const firstQuestionId=Array.isArray(result.questionIds)?result.questionIds.map(String).find(id=>byId.has(id)):'';
+  const linkedPackage=firstQuestionId?byId.get(firstQuestionId)?.packageId:null;
+  if(linkedPackage&&String(result.packageId||'')!==String(linkedPackage)){result.packageId=linkedPackage;changed=true}
+  else if(result.packageId&&oldToNew.has(String(result.packageId))){result.packageId=oldToNew.get(String(result.packageId));changed=true}
  }
  return changed;
 }
@@ -1560,7 +1563,19 @@ function startQuiz(packageId=null){
   const course=$('#quizCourseFilter').value;mode=$('#quizModeFilter').value;const topic=String($('#quizTopic')?.value||'').trim().toLocaleLowerCase('fa');
   const packageMatch=course==='all'?null:state.quizPackages.filter(p=>p.mode===mode&&String(p.courseId)===String(course)&&(!topic||String(p.topic||'').trim().toLocaleLowerCase('fa')===topic)&&Array.isArray(p.questionIds)&&p.questionIds.some(id=>state.questions.some(q=>q.id===id))).sort((a,b)=>(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0))[0];
   if(packageMatch){ids=packageMatch.questionIds.filter(id=>state.questions.some(q=>q.id===id));courseId=packageMatch.courseId;mode=packageMatch.mode;title=packageMatch.title;packageRef=packageMatch.id}
-  else{const arr=state.questions.filter(q=>(q.type||'mcq')===mode&&(course==='all'||q.courseId===course));if(!arr.length){notify(mode==='essay'?'برای این درس هنوز سؤال تشریحی ثبت نشده است.':'برای این درس هنوز سؤال چهارگزینه‌ای ثبت نشده است.');return}ids=arr.slice().sort(()=>Math.random()-.5).slice(0,Math.min(Math.max(1,+$('#quizQuestionCount').value||10),arr.length)).map(q=>q.id);courseId=course==='all'?(state.questions.find(q=>q.id===ids[0])?.courseId||''):course;title='آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' · '+(course==='all'?'ترکیبی':courseName(courseId));}
+  else{
+   const arr=state.questions.filter(q=>quizQuestionMode(q)===mode&&(course==='all'||String(q.courseId)===String(course))&&(!topic||String(q.topic||'').trim().toLocaleLowerCase('fa')===topic));
+   if(!arr.length){
+    const topicNote=topic?' در مبحث انتخاب‌شده':'';
+    notify((mode==='essay'?'برای این درس هنوز سؤال تشریحی':'برای این درس هنوز سؤال چهارگزینه‌ای')+topicNote+' ثبت نشده است.');
+    return;
+   }
+   const shuffled=arr.slice();
+   for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+   ids=shuffled.slice(0,Math.min(Math.max(1,+$('#quizQuestionCount').value||10),shuffled.length)).map(q=>q.id);
+   courseId=course==='all'?(state.questions.find(q=>q.id===ids[0])?.courseId||''):course;
+   title='آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' · '+(course==='all'?'ترکیبی':courseName(courseId))+(topic?' · '+String($('#quizTopic').value||'').trim():'');
+  }
  }
  if(!ids.length){notify('سؤال‌های این آزمون دیگر در بانک موجود نیستند.');return}
  const minutesPerQuestion=mode==='essay'?4:1.5;
@@ -1664,7 +1679,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=44',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=45',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>

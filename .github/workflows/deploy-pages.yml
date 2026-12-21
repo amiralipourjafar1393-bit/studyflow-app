@@ -83,6 +83,12 @@ jobs:
               raise SystemExit("Previous quiz results must display essay results only")
           if "chatgpt.com/?q=" in html:
               raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
+          if "quizQuestionMode(q)===mode" not in html or "toLocaleLowerCase('fa')===topic" not in html:
+              raise SystemExit("Randomized tests must respect the selected subject and topic")
+          if "const hasSelected=g.selected!==null" not in html:
+              raise SystemExit("Unanswered multiple-choice questions must remain unanswered in result details")
+          if "quizQuestionMode(q),String(q.topic||'').trim().toLocaleLowerCase('fa')" not in html:
+              raise SystemExit("Automatic packages must be separated by topic")
 
           css = "\n".join(re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", html, re.I))
           declarations = set(re.findall(r"--([\w-]+)\s*:", css))
@@ -90,7 +96,7 @@ jobs:
           if "panel" in references and "panel" not in declarations:
               raise SystemExit("Missing --panel theme token")
 
-          cache = re.search(r'const CACHE_NAME = "studyflow-public-(\d+)"', sw)
+          cache = re.search(r'const CACHE_NAME = "studyflow-public-v(\d+)"', sw)
           registration = re.search(r"serviceWorker.register\(['\"]\./sw\.js\?v=(\d+)", html)
           if not cache or not registration or cache.group(1) != registration.group(1):
               raise SystemExit("Service-worker cache and registration versions do not match")

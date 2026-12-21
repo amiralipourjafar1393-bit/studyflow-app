@@ -1,4 +1,4 @@
-const CACHE_NAME = "studyflow-public-v44";
+const CACHE_NAME = "studyflow-public-v45";
 const CORE_ASSETS = [
   "./",
   "./index.html",
