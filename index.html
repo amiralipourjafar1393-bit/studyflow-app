@@ -450,13 +450,22 @@ button,[data-page],[data-action]{touch-action:manipulation}
   </div>
 </section>
 <section class="page" id="page-beyond">
-  <div class="section-head"><div><h1>فراتر از خودم</h1><p>ایده‌ها و کارهایی را ثبت کن که فقط برای پیشرفت شخصی نیستند و می‌توانند برای دیگران، مدرسه یا جامعه هم مفید باشند.</p></div><div class="toolbar"><button class="btn primary" data-action="new-beyond-entry">＋ ثبت ایده یا اقدام</button></div></div>
+  <div class="section-head"><div><h1>فراتر از خودم</h1><p>مسیر مطالعهٔ درس‌های پایه‌های بالاتر از پایهٔ فعلی‌ات را ثبت کن و نشان بده چه چیزهایی، با چه هدفی و به چه میزان خوانده‌ای.</p></div><div class="toolbar"><button class="btn primary" data-action="new-beyond-entry">＋ ثبت جلسه مطالعه</button></div></div>
+  <div class="school-summary" id="beyondSummary">
+    <div class="school-kpi"><small>مجموع زمان مطالعه</small><strong id="beyondTotalTime">۰ دقیقه</strong></div>
+    <div class="school-kpi"><small>جلسه‌های ثبت‌شده</small><strong id="beyondSessionCount">۰</strong></div>
+    <div class="school-kpi"><small>درس‌های پایه بالاتر</small><strong id="beyondSubjectCount">۰</strong></div>
+  </div>
   <div class="panel">
-    <div class="panel-head"><div><div class="panel-title">اثر مثبت من</div><div class="panel-desc">قدم‌های کوچک هم می‌توانند تغییری ارزشمند ایجاد کنند.</div></div><span class="pill teal" id="beyondEntryCount">۰ مورد</span></div>
-    <div class="note">می‌توانی ایده‌ها، کارهای داوطلبانه، کمک‌هایی که انجام داده‌ای یا پروژه‌هایی را که برای دیگران مفیدند اینجا نگه داری. نوشته‌ها فقط در همین مرورگر ذخیره می‌شوند.</div>
+    <div class="panel-head"><div><div class="panel-title">میزان مطالعه به تفکیک پایه</div><div class="panel-desc">زمانی که برای هر پایهٔ بالاتر صرف کرده‌ای.</div></div></div>
+    <div id="beyondGradeSummary" class="list-stack"></div>
   </div>
   <div class="panel" style="margin-top:14px">
-    <div class="panel-head"><div><div class="panel-title">ایده‌ها و اقدام‌های من</div><div class="panel-desc">موارد ثبت‌شده به ترتیب تازه‌ترین تاریخ</div></div></div>
+    <div class="panel-head"><div><div class="panel-title">درس‌هایی که جلوتر خوانده‌ام</div><div class="panel-desc">مجموع زمان و تعداد جلسه‌ها برای هر درس.</div></div></div>
+    <div class="list-stack" id="beyondCourseSummary"></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="panel-head"><div><div class="panel-title">سوابق مطالعه</div><div class="panel-desc">هر جلسه با مبحث، دلیل مطالعه، زمان و میزان تسلط ثبت می‌شود.</div></div><span class="pill teal" id="beyondEntryCount">۰ جلسه</span></div>
     <div class="list-stack" id="beyondEntriesList"></div>
   </div>
 </section>
@@ -526,7 +535,7 @@ const initialSchoolSchedule=[];
 const defaultYear='1405-1406';
 const schoolCourseNames=[];
 function initialCourses(){return subjectsFor('8','general').map((n,i)=>({id:'c'+i,name:n,grade:'8',track:'general',active:true,source:'curriculum',progress:0,created:Date.now()}))}
-const blank=()=>({version:6,profile:{name:'',grade:'8',track:'general',year:defaultYear,goal:120,setupDone:false},courses:initialCourses(),tasks:[],exams:[],schedule:[],schoolSchedule:[],schoolTimes:defaultSchoolTimes.map(x=>({...x})),timeBlocks:[],sessions:[],questions:[],quizPackages:[],quizResults:[],lifeEntries:[],lifeChat:[],beyondEntries:[],grades:[],aiTools:defaultTools,settings:{focus:25,break:5,theme:'mint',dark:false,showGoal:true,reminders:false,schoolReminderKeys:[]},timer:{mode:'focus',remaining:1500,targetSeconds:1500,elapsedSeconds:0,endsAt:null,courseId:''},quizRun:null});
+const blank=()=>({version:6,profile:{name:'',grade:'8',track:'general',year:defaultYear,goal:120,setupDone:false},courses:initialCourses(),tasks:[],exams:[],schedule:[],schoolSchedule:[],schoolTimes:defaultSchoolTimes.map(x=>({...x})),timeBlocks:[],sessions:[],questions:[],quizPackages:[],quizResults:[],lifeEntries:[],lifeChat:[],beyondEntries:[],advancedStudyLogs:[],grades:[],aiTools:defaultTools,settings:{focus:25,break:5,theme:'mint',dark:false,showGoal:true,reminders:false,schoolReminderKeys:[]},timer:{mode:'focus',remaining:1500,targetSeconds:1500,elapsedSeconds:0,endsAt:null,courseId:''},quizRun:null});
 const schoolDefaults={"profile":{"name":"","grade":"8","track":"general","year":"1405-1406","goal":120,"setupDone":true},"courses":[{"id":"c0","name":"فارسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c1","name":"نگارش","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c2","name":"ریاضی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c3","name":"علوم تجربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c4","name":"مطالعات اجتماعی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c5","name":"عربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c6","name":"زبان انگلیسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c7","name":"قرآن","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c8","name":"پیام‌های آسمان","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c9","name":"کار و فناوری","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c10","name":"تفکر و سبک زندگی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c11","name":"هنر","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"school3","name":"بازی‌سازی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school4","name":"شیمی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school5","name":"ورزش","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school7","name":"تفکر / فارسی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school8","name":"پژوهش ادبی / زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school9","name":"زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school11","name":"مطالعات","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school12","name":"زیست","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school13","name":"هنر / آزمایشگاه","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school14","name":"پیام آسمانی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school15","name":"فیزیک","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000}],"schoolSchedule":[{"id":"private-school-1","day":0,"period":0,"subject":"عربی","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-3","day":0,"period":2,"subject":"قرآن","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-5","day":0,"period":3,"subject":"بازی‌سازی","teacher":"استاد غلامی","needsReview":false,"unscheduled":false},{"id":"private-school-6","day":1,"period":0,"subject":"شیمی","teacher":"استاد منافعی","needsReview":false,"unscheduled":false},{"id":"private-school-7","day":1,"period":1,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-8","day":1,"period":2,"subject":"ورزش","teacher":"استاد بهنام‌پور","needsReview":false,"unscheduled":false},{"id":"private-school-10","day":2,"period":0,"subject":"تفکر / فارسی","teacher":"استاد شاددل / استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-11","day":2,"period":1,"subject":"زبان","teacher":"استاد جهان / استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-12","day":2,"period":2,"subject":"زبان","teacher":"استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-13","day":2,"period":3,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-14","day":3,"period":0,"subject":"مطالعات","teacher":"استاد شاددل","needsReview":false,"unscheduled":false},{"id":"private-school-15","day":3,"period":1,"subject":"زیست","teacher":"استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-16","day":3,"period":2,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-17","day":3,"period":3,"subject":"هنر / آزمایشگاه","teacher":"استاد درشکار / استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-18","day":4,"period":0,"subject":"پیام آسمانی","teacher":"استاد بنی‌زاده","needsReview":false,"unscheduled":false},{"id":"private-school-19","day":4,"period":1,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-20","day":4,"period":2,"subject":"کار و فناوری","teacher":"استاد شاه‌نظری","needsReview":false,"unscheduled":false},{"id":"private-school-21","day":4,"period":3,"subject":"فیزیک","teacher":"نام دبیر در برنامه مشخص نشده","needsReview":true,"unscheduled":false}],"schoolTimes":[{"start":"07:45","end":"09:05"},{"start":"09:25","end":"10:45"},{"start":"11:05","end":"12:25"},{"start":"13:00","end":"14:20"}],"aiTools":[{"id":"chatgpt","name":"ChatGPT","url":"https://chatgpt.com/","desc":"توضیح درس، گفت‌وگو و آزمون تعاملی","mark":"AI","builtin":true},{"id":"diffit","name":"Diffit for Teachers","url":"https://web.diffit.me/","desc":"ساخت و آماده‌سازی منابع آموزشی","mark":"D","builtin":true}]};
 function applySchoolDefaults(value){
  const source=value&&typeof value==='object'?value:{};
@@ -770,7 +779,7 @@ function normalize(value){
  const source=isRecord(value)?value:{},s={...source};
  s.profile={...d.profile,...(isRecord(source.profile)?source.profile:{})};
  s.settings={...d.settings,...(isRecord(source.settings)?source.settings:{})};
- for(const key of ['courses','tasks','exams','schedule','schoolSchedule','timeBlocks','sessions','questions','quizPackages','quizResults','lifeEntries','lifeChat','beyondEntries','grades','aiTools']){
+ for(const key of ['courses','tasks','exams','schedule','schoolSchedule','timeBlocks','sessions','questions','quizPackages','quizResults','lifeEntries','lifeChat','beyondEntries','advancedStudyLogs','grades','aiTools']){
   s[key]=Array.isArray(source[key])?source[key].filter(isRecord):d[key];
  }
  if(!s.aiTools.length)s.aiTools=defaultTools.map(x=>({...x}));
@@ -982,25 +991,83 @@ function renderLifeJournal(){
  });
  $('#lifeEntriesList').innerHTML=html||'<div class="life-entry-empty">هنوز نوشته‌ای ثبت نکرده‌ای. می‌توانی از یک اتفاق کوچک امروز شروع کنی.</div>';
 }
+function beyondTimeLabel(minutes){
+ const value=Math.max(0,Math.round(Number(minutes)||0)),hours=Math.floor(value/60),rest=value%60;
+ if(hours&&rest)return fa(hours)+' ساعت و '+fa(rest)+' دقیقه';
+ if(hours)return fa(hours)+' ساعت';
+ return fa(rest)+' دقیقه';
+}
 function renderBeyond(){
- const list=$('#beyondEntriesList'),count=$('#beyondEntryCount');
- if(!list||!count)return;
- const entries=(state.beyondEntries||[]).slice().sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
- count.textContent=fa(entries.length)+' مورد';
- list.innerHTML=entries.map(x=>{
+ const logs=(state.advancedStudyLogs||[]).slice().sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
+ const total=logs.reduce((sum,x)=>sum+(+x.minutes||0),0);
+ const subjects=new Set(logs.map(x=>[x.grade,x.track,x.subject].join('|')));
+ $('#beyondTotalTime').textContent=beyondTimeLabel(total);
+ $('#beyondSessionCount').textContent=fa(logs.length);
+ $('#beyondSubjectCount').textContent=fa(subjects.size);
+ $('#beyondEntryCount').textContent=fa(logs.length)+' جلسه';
+ const gradeTotals={};
+ const courseTotals={};
+ logs.forEach(x=>{
+  const grade=String(x.grade||'');
+  gradeTotals[grade]=(gradeTotals[grade]||0)+(+x.minutes||0);
+  const key=[grade,String(x.track||'general'),String(x.subject||'')].join('|');
+  if(!courseTotals[key])courseTotals[key]={grade,track:x.track||'general',subject:x.subject||'درس ثبت‌شده',minutes:0,count:0,topics:new Set()};
+  courseTotals[key].minutes+=(+x.minutes||0);
+  courseTotals[key].count++;
+  if(x.topic)courseTotals[key].topics.add(String(x.topic).trim());
+ });
+ const gradeList=Object.entries(gradeTotals).sort((a,b)=>Number(a[0])-Number(b[0]));
+ $('#beyondGradeSummary').innerHTML=gradeList.map(([grade,minutes])=>'<div class="data-row"><div class="grow"><strong>پایه '+esc(gradeNames[grade]||grade)+'</strong><small>'+fa(logs.filter(x=>String(x.grade)===grade).length)+' جلسه مطالعه</small></div><span class="pill teal">'+beyondTimeLabel(minutes)+'</span></div>').join('')||'<div class="empty">هنوز جلسه‌ای ثبت نشده است.</div>';
+ $('#beyondCourseSummary').innerHTML=Object.values(courseTotals).sort((a,b)=>b.minutes-a.minutes).map(x=>'<div class="data-row"><div class="grow"><strong>'+esc(x.subject)+' · پایه '+esc(gradeNames[x.grade]||x.grade)+'</strong><small>'+fa(x.count)+' جلسه · '+fa(x.topics.size)+' مبحث</small></div><span class="pill blue">'+beyondTimeLabel(x.minutes)+'</span></div>').join('')||'<div class="empty">بعد از ثبت اولین جلسه، میزان مطالعهٔ هر درس اینجا نمایش داده می‌شود.</div>';
+ const reasons={future:'آمادگی برای پایه‌های آینده',interest:'علاقه و کنجکاوی',exam:'آمادگی آزمون یا المپیاد',prerequisite:'یادگیری پیش‌نیاز درس‌های فعلی',personal:'هدف شخصی',other:'دلیل دیگر'};
+ $('#beyondEntriesList').innerHTML=logs.map(x=>{
   const date=new Intl.DateTimeFormat('fa-IR',{weekday:'short',day:'numeric',month:'long'}).format(new Date(+x.createdAt||Date.now()));
-  const kind={help:'کمک و همراهی',idea:'ایده و پروژه',community:'مشارکت اجتماعی',other:'سایر'}[x.kind]||'یادداشت';
-  return '<article class="data-row"><div class="grow"><strong>'+esc(x.title||'بدون عنوان')+'</strong><small>'+esc(x.description||'')+'</small><small>'+date+' · '+kind+'</small></div><button class="mini-btn" data-action="delete-beyond-entry" data-id="'+esc(x.id)+'" title="حذف مورد">×</button></article>';
- }).join('')||'<div class="empty"><span class="empty-ico">✦</span>هنوز ایده یا اقدامی ثبت نکرده‌ای. می‌توانی با یک قدم کوچک شروع کنی.</div>';
+  const progress=Math.max(0,Math.min(100,Number(x.progress)||0));
+  return '<article class="data-row" style="align-items:flex-start"><div class="grow"><strong>'+esc(x.subject||'درس')+' · پایه '+esc(gradeNames[String(x.grade)]||x.grade||'')+'</strong><small>مبحث: '+esc(x.topic||'ثبت نشده')+'</small><small>هدف: '+esc(reasons[x.reason]||'دلیل دیگر')+'</small><small>'+date+' · '+beyondTimeLabel(x.minutes)+' · میزان تسلط: '+fa(progress)+'٪</small>'+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div><button class="mini-btn" data-action="delete-beyond-entry" data-id="'+esc(x.id)+'" title="حذف جلسه">×</button></article>';
+ }).join('')||'<div class="empty"><span class="empty-ico">📚</span>هنوز مطالعه‌ای از پایه‌های بالاتر ثبت نکرده‌ای.</div>';
+}
+function beyondSubjectOptions(grade,track){
+ return subjectsFor(String(grade),track).map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
 }
 function newBeyondEntry(){
- openModal('ثبت ایده یا اقدام',`<div class="form-grid"><div class="field wide"><label>عنوان</label><input name="title" required maxlength="90" placeholder="مثلاً کمک به هم‌کلاسی‌ها در یادگیری"></div><div class="field wide"><label>نوع</label><select name="kind"><option value="help">کمک و همراهی</option><option value="idea">ایده و پروژه</option><option value="community">مشارکت اجتماعی</option><option value="other">سایر</option></select></div><div class="field wide"><label>توضیح کوتاه</label><textarea name="description" maxlength="1200" rows="4" placeholder="چه کاری می‌خواهی انجام بدهی یا چه اثری داشته است؟"></textarea></div></div>`,d=>{
-  const title=String(d.get('title')||'').trim();
-  if(!title){notify('عنوان را وارد کن.');return false}
-  state.beyondEntries.unshift({id:uid(),title,kind:String(d.get('kind')||'other'),description:String(d.get('description')||'').trim(),createdAt:Date.now()});
-  save(false);renderBeyond();notify('مورد به بخش «فراتر از خودم» اضافه شد.');
+ const current=Math.max(8,Math.min(12,Number(state.profile.grade)||8));
+ const first=current+1;
+ if(first>12){notify('در پایه دوازدهم، پایهٔ بالاتری برای ثبت وجود ندارد.');return}
+ const initialGrade=first;
+ const selectedTrack=['math','science','humanities','technical'].includes(state.profile.track)?state.profile.track:'math';
+ const trackOptions=[['math','ریاضی‌فیزیک'],['science','علوم تجربی'],['humanities','علوم انسانی'],['technical','فنی‌وحرفه‌ای']];
+ openModal('ثبت جلسهٔ مطالعهٔ پایهٔ بالاتر',`<div class="form-grid">
+  <div class="field"><label>پایه‌ای که مطالعه کردی</label><select name="grade" id="beyondGrade" required>${Array.from({length:13-first},(_,i)=>{const grade=first+i;return '<option value="'+grade+'">'+(gradeNames[String(grade)]||grade)+'</option>'}).join('')}</select></div>
+  <div class="field" id="beyondTrackWrap"><label>رشته</label><select name="track" id="beyondTrack">${trackOptions.map(([v,n])=>'<option value="'+v+'" '+(v===selectedTrack?'selected':'')+'>'+n+'</option>').join('')}</select></div>
+  <div class="field wide"><label>درس</label><select name="subject" id="beyondSubject" required>${beyondSubjectOptions(initialGrade,initialGrade>=10?selectedTrack:'general')}</select></div>
+  <div class="field wide"><label>مبحث یا فصل مطالعه‌شده</label><input name="topic" maxlength="120" required placeholder="مثلاً فصل اول، معادله‌ها یا مبحث تابع"></div>
+  <div class="field wide"><label>چرا این درس را مطالعه می‌کنی؟</label><select name="reason"><option value="future">آمادگی برای پایه‌های آینده</option><option value="interest">علاقه و کنجکاوی</option><option value="exam">آمادگی آزمون یا المپیاد</option><option value="prerequisite">یادگیری پیش‌نیاز درس‌های فعلی</option><option value="personal">هدف شخصی</option><option value="other">دلیل دیگر</option></select></div>
+  <div class="field"><label>مدت مطالعه (دقیقه)</label><input name="minutes" type="number" min="1" max="1440" value="30" required></div>
+  <div class="field"><label>میزان تسلط بعد از مطالعه (درصد)</label><input name="progress" type="number" min="0" max="100" value="0" required></div>
+  <div class="field"><label>تاریخ مطالعه</label><input name="date" type="date" max="${today()}" value="${today()}" required></div>
+  <div class="field wide"><label>یادداشت (اختیاری)</label><textarea name="note" maxlength="500" rows="3" placeholder="مثلاً چه چیزی یاد گرفتی یا کدام تمرین‌ها را حل کردی؟"></textarea></div>
+ </div><div class="note" style="margin-top:10px">فقط پایه‌های بالاتر از پایهٔ فعلی‌ات در این فهرست قرار می‌گیرند. گزارش زمان و جلسه‌ها پس از ذخیره به‌روزرسانی می‌شود.</div>`,d=>{
+  const grade=Number(d.get('grade')),track=grade>=10?String(d.get('track')||selectedTrack):'general';
+  const subject=String(d.get('subject')||'').trim(),topic=String(d.get('topic')||'').trim();
+  const minutes=Number(d.get('minutes')),progress=Number(d.get('progress'));
+  const date=String(d.get('date')||'');
+  if(!(grade>Number(state.profile.grade)&&grade<=12)){notify('پایه باید بالاتر از پایهٔ فعلی‌ات باشد.');return false}
+  if(!subjectsFor(String(grade),track).includes(subject)){notify('درس انتخاب‌شده با پایه و رشته هماهنگ نیست.');return false}
+  if(!topic||!Number.isInteger(minutes)||minutes<1||minutes>1440||!Number.isFinite(progress)||progress<0||progress>100||!date||date>today()){notify('اطلاعات جلسه را بررسی کن.');return false}
+  state.advancedStudyLogs.unshift({id:uid(),grade:String(grade),track,subject,topic,reason:String(d.get('reason')||'other'),minutes,progress,date,note:String(d.get('note')||'').trim(),createdAt:Date.now()});
+  save(false);renderBeyond();notify('جلسهٔ مطالعه در «فراتر از خودم» ثبت شد.');
  });
+ const gradeSelect=$('#beyondGrade'),trackSelect=$('#beyondTrack'),trackWrap=$('#beyondTrackWrap'),subjectSelect=$('#beyondSubject');
+ const updateSubjects=()=>{
+  const grade=Number(gradeSelect.value),track=grade>=10?trackSelect.value:'general';
+  trackWrap.classList.toggle('hidden',grade<10);
+  subjectSelect.innerHTML=beyondSubjectOptions(grade,track);
+ };
+ gradeSelect.addEventListener('change',updateSubjects);
+ trackSelect.addEventListener('change',updateSubjects);
+ updateSubjects();
 }
+
 let lifeChatBusy=false;
 function renderLifeChat(){
  const configured=studyFlowAiConfigured(),signed=!!studyFlowAiSession;
@@ -1798,7 +1865,7 @@ document.addEventListener('click',e=>{
  case 'save-profile':{applyProfile({name:$('#profileName').value,grade:$('#profileGrade').value,year:$('#profileYear').value,track:$('#profileTrack').value,goal:$('#profileGoal').value});save();notify('مشخصات و فهرست درس‌ها به‌روزرسانی شد.');break}
  case 'save-timer-settings':if(state.timer.endsAt){notify('برای تغییر طول تایمر، ابتدا آن را مکث کن.');break}state.settings.focus=Math.max(1,Math.min(90,Math.round(+$('#focusLength').value||25)));state.settings.break=Math.max(1,Math.min(30,+$('#breakLength').value||5));state.timer.mode='focus';state.timer.remaining=state.settings.focus*60;state.timer.targetSeconds=state.timer.remaining;state.timer.elapsedSeconds=0;delete state.timer._runStartedAt;save();notify('زمان‌های تمرکز ذخیره شدند.');break;
  case 'apply-focus-custom':{if(state.timer.endsAt){notify('برای تغییر زمان دلخواه، اول تایمر را مکث کن.');break}const value=Number($('#focusCustomMinutes')?.value);if(!Number.isInteger(value)||value<1||value>90){notify('زمان تمرکز باید عدد صحیحی بین ۱ تا ۹۰ دقیقه باشد.');break}setFocusLength(value);notify('زمان تمرکز روی '+fa(value)+' دقیقه تنظیم شد.');break}case 'save-life-entry':{const body=$('#lifeEntryBody').value.trim(),kind=$('#lifeEntryKind').value,title=$('#lifeEntryTitle').value.trim();if(!body){notify('اول چیزی برای ثبت بنویس.');break}state.lifeEntries.unshift({id:uid(),kind,title,body,createdAt:Date.now()});save(false);$('#lifeEntryBody').value='';$('#lifeEntryTitle').value='';renderLifeJournal();notify('نوشته‌ات در دفتر «زندگیم تا اینجا» ذخیره شد.');break}case 'delete-life-entry':if(confirm('این نوشته از دفترت حذف شود؟')){state.lifeEntries=state.lifeEntries.filter(x=>x.id!==id);save(false);renderLifeJournal();notify('نوشته حذف شد.')}break;case 'clear-life-chat':if(confirm('تاریخچه گفت‌وگو از این دستگاه پاک شود؟')){state.lifeChat=[];save(false);renderLifeChat();notify('تاریخچه گفت‌وگو پاک شد.')}break;case 'send-life-chat':sendLifeChatMessage();break;case 'export':exportData();break;case 'import':importData();break;case 'reset':if(confirm('اطلاعات شخصی درس‌یار، تکالیف و امتحان‌ها پاک شود و برنامه اولیه مدرسه بازگردد؟ این کار برگشت‌پذیر نیست.')){localStorage.removeItem('studyflow-pro-v2');localStorage.removeItem('studyflow-data');clearStudyFlowAiSession();studyFlowAiPendingEmail='';schoolTimes=defaultSchoolTimes.map(x=>({...x}));state=loadState();save();notify('اطلاعات شخصی پاک شد و برنامه اولیه بازگشت.')}break;
- case 'new-beyond-entry':newBeyondEntry();break;case 'delete-beyond-entry':if(confirm('این مورد حذف شود؟')){state.beyondEntries=state.beyondEntries.filter(x=>x.id!==id);save(false);renderBeyond();notify('مورد حذف شد.')}break;case 'refresh-progress':renderProgress();notify('گزارش به‌روزرسانی شد.');break;
+ case 'new-beyond-entry':newBeyondEntry();break;case 'delete-beyond-entry':if(confirm('این جلسهٔ مطالعه حذف شود؟')){state.advancedStudyLogs=state.advancedStudyLogs.filter(x=>x.id!==id);save(false);renderBeyond();notify('جلسه حذف شد.')}break;case 'refresh-progress':renderProgress();notify('گزارش به‌روزرسانی شد.');break;
  }
 });
 $('#aiAuthOtp')?.addEventListener('input',()=>{updateStudyFlowAIAuthUI()});
@@ -1822,7 +1889,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=56',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=57',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
