@@ -84,11 +84,11 @@ jobs:
           if "مشاهده پاسخ‌های این آزمون" not in html or "دیدن تصحیح تک‌تک سؤال‌ها" not in html:
               raise SystemExit("Quiz result details must preserve MCQ answers and essay grading")
           actions = {x for x in re.findall(r"""data-action=["']([^"']+)["']""", html) if not x.startswith("${")}
-          cases = set(re.findall(r"""\\bcase\\s+["']([^"']+)["']\\s*:""", html))
+          cases = set(re.findall(r"""\bcase\s+["']([^"']+)["']\s*:""", html))
           missing_actions = sorted(actions - cases)
           if missing_actions:
               raise SystemExit("Action buttons are missing click handlers: " + ", ".join(missing_actions))
-          if re.search(r"""<input\\b[^>]*\\btype=["']date["']""", html, re.I):
+          if re.search(r"""<input\b[^>]*\btype=["']date["']""", html, re.I):
               raise SystemExit("Native Gregorian date inputs must not be used; keep date entry Jalali")
           if "data-jalali-date" not in html or "jalaliDateToISO" not in html:
               raise SystemExit("Jalali date entry and conversion are missing")
