@@ -1185,7 +1185,7 @@ function renderQuiz(){
   }).join('');
   return '<div class="panel" style="padding:11px;margin:0 0 10px"><div class="panel-head"><div><strong>'+esc(courseName(group.courseId))+'</strong><div class="panel-desc">مبحث: '+esc(group.topic)+'</div></div><span class="pill blue">'+fa(group.items.length)+' سؤال</span></div><div class="list-stack">'+rows+'</div></div>';
  }).join(''):'<div class="empty"><span class="empty-ico">✎</span>هنوز سؤالی در بانک وجود ندارد. با واردکردن آزمون، هر سؤال جداگانه اینجا ذخیره می‌شود.</div>';
- const visibleResults=state.quizResults.filter(r=>r.type==='essay'||r.earnedPoints!==undefined||r.totalPoints!==undefined);
+ const visibleResults=state.quizResults.slice();
  $('#quizResults').innerHTML=visibleResults.length?visibleResults.slice().reverse().map(r=>{
   const essay=r.type==='essay'||r.earnedPoints!==undefined||r.totalPoints!==undefined;
   const pct=essay?Math.round((Number(r.earnedPoints)||0)/Math.max(1,Number(r.totalPoints)||0)*100):Math.max(0,Math.min(100,Number(r.percent)||0));
@@ -1936,7 +1936,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=58',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=59',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
