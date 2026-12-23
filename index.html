@@ -863,7 +863,7 @@ function courseField(selected=''){
  return '<select name="courseId" required><option value="">انتخاب درس</option>'+courseOptions(chosen,false)+'</select>';
 }
 let settingsReturnPage='home';
-const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],life:['زندگیم تا اینجا','دفتر تجربه‌ها، موفقیت‌ها و گفت‌وگوی حمایتی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['کارنامه و پیشرفت مباحث','نمره‌ها و روند پیشرفت هر درس را بررسی کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.'],beyond:['فراتر از خودم','ایده‌ها و کارهایی که به دیگران و دنیای اطرافت هم سود می‌رسانند.']};
+const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],life:['زندگیم تا اینجا','دفتر تجربه‌ها، موفقیت‌ها و گفت‌وگوی حمایتی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['کارنامه و پیشرفت مباحث','نمره‌ها و روند پیشرفت هر درس را بررسی کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.'],beyond:['فراتر از خودم','ثبت و پیگیری مطالعهٔ درس‌های پایه‌های بالاتر از پایهٔ فعلی‌ات.']};
 function go(p){if(!pageMeta[p])return;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='school')renderSchool();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}if(p==='beyond')renderBeyond();window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderBeyond();renderSidebar();fillFilters();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
@@ -1032,7 +1032,7 @@ function beyondTimeLabel(minutes){
  return fa(rest)+' دقیقه';
 }
 function renderBeyond(){
- const logs=(state.advancedStudyLogs||[]).slice().sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
+ const logs=(state.advancedStudyLogs||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(+b.createdAt||0)-(+a.createdAt||0));
  const total=logs.reduce((sum,x)=>sum+(+x.minutes||0),0);
  const subjects=new Set(logs.map(x=>[x.grade,x.track,x.subject].join('|')));
  $('#beyondTotalTime').textContent=beyondTimeLabel(total);
@@ -1055,7 +1055,8 @@ function renderBeyond(){
  $('#beyondCourseSummary').innerHTML=Object.values(courseTotals).sort((a,b)=>b.minutes-a.minutes).map(x=>'<div class="data-row"><div class="grow"><strong>'+esc(x.subject)+' · پایه '+esc(gradeNames[x.grade]||x.grade)+'</strong><small>'+fa(x.count)+' جلسه · '+fa(x.topics.size)+' مبحث</small></div><span class="pill blue">'+beyondTimeLabel(x.minutes)+'</span></div>').join('')||'<div class="empty">بعد از ثبت اولین جلسه، میزان مطالعهٔ هر درس اینجا نمایش داده می‌شود.</div>';
  const reasons={future:'آمادگی برای پایه‌های آینده',interest:'علاقه و کنجکاوی',exam:'آمادگی آزمون یا المپیاد',prerequisite:'یادگیری پیش‌نیاز درس‌های فعلی',personal:'هدف شخصی',other:'دلیل دیگر'};
  $('#beyondEntriesList').innerHTML=logs.map(x=>{
-  const date=new Intl.DateTimeFormat('fa-IR',{weekday:'short',day:'numeric',month:'long'}).format(new Date(+x.createdAt||Date.now()));
+  const dateValue=x.date?parseDate(x.date):new Date(+x.createdAt||Date.now());
+  const date=new Intl.DateTimeFormat('fa-IR',{weekday:'short',day:'numeric',month:'long'}).format(dateValue);
   const progress=Math.max(0,Math.min(100,Number(x.progress)||0));
   return '<article class="data-row" style="align-items:flex-start"><div class="grow"><strong>'+esc(x.subject||'درس')+' · پایه '+esc(gradeNames[String(x.grade)]||x.grade||'')+'</strong><small>مبحث: '+esc(x.topic||'ثبت نشده')+'</small><small>هدف: '+esc(reasons[x.reason]||'دلیل دیگر')+'</small><small>'+date+' · '+beyondTimeLabel(x.minutes)+' · میزان تسلط: '+fa(progress)+'٪</small>'+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div><button class="mini-btn" data-action="delete-beyond-entry" data-id="'+esc(x.id)+'" title="حذف جلسه">×</button></article>';
  }).join('')||'<div class="empty"><span class="empty-ico">📚</span>هنوز مطالعه‌ای از پایه‌های بالاتر ثبت نکرده‌ای.</div>';
@@ -1897,7 +1898,7 @@ function setFocusLength(n){if(state.timer.endsAt){notify('اول تایمر را
 // Centralized click handling: every dynamic and static action uses the same event path.
 document.addEventListener('click',e=>{
  const pageBtn=e.target.closest('[data-page]');if(pageBtn){go(pageBtn.dataset.page);return}
- const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;if(p==='settings'){const active=$('.page').find(x=>x.classList.contains('active'));const current=active?.id?.replace('page-','');if(current&&current!=='settings')settingsReturnPage=current}closeModal();go(p);return}
+ const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;if(p==='settings'){const active=$$('.page').find(x=>x.classList.contains('active'));const current=active?.id?.replace('page-','');if(current&&current!=='settings')settingsReturnPage=current}closeModal();go(p);return}
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
  switch(a){
  case 'close-modal':closeModal();break;case 'settings-back':go(settingsReturnPage||'home');break;case 'more':showMore();break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
@@ -1936,7 +1937,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=61',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=62',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>

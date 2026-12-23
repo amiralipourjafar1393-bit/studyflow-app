@@ -91,6 +91,23 @@ jobs:
               raise SystemExit("Native Gregorian date inputs must not be used; keep date entry Jalali")
           if "data-jalali-date" not in html or "jalaliDateToISO" not in html:
               raise SystemExit("Jalali date entry and conversion are missing")
+          if "const active=$('.page').find(" in html or "const active=$$('.page').find(" not in html:
+              raise SystemExit("More-menu settings navigation must search the complete page list")
+          beyond = html[html.index("function renderBeyond()"):html.index("function beyondSubjectOptions")]
+          if "parseDate(x.date)" not in beyond:
+              raise SystemExit("Beyond study history must show the selected study date")
+          if "ایده‌ها و کارهایی که به دیگران و دنیای اطرافت هم سود می‌رسانند." in html:
+              raise SystemExit("The Beyond page still contains its retired description")
+          if "ثبت و پیگیری مطالعهٔ درس‌های پایه‌های بالاتر" not in html:
+              raise SystemExit("The Beyond page description must reflect higher-grade study tracking")
+          catalog_start = html.index("const catalog=[", html.index("function applySchoolCourseCatalog"))
+          catalog_end = html.index("];", catalog_start)
+          catalog = html[catalog_start:catalog_end]
+          expected_courses = ["فارسی", "ریاضی", "مطالعات", "عربی", "قرآن", "پیام آسمانی", "کار و فناوری", "تفکر", "بازی‌سازی", "شیمی", "ورزش", "زبان", "زیست", "هنر", "آزمایشگاه", "فیزیک", "املا", "از من تا خدا"]
+          missing_courses = [name for name in expected_courses if ("name:'" + name + "'") not in catalog]
+          if missing_courses:
+              raise SystemExit("School course catalog is incomplete: " + ", ".join(missing_courses))
+
           if "chatgpt.com/?q=" in html:
               raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
           if "quizQuestionMode(q)===mode" not in html or "toLocaleLowerCase('fa')===topic" not in html:
