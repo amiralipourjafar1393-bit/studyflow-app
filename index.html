@@ -281,6 +281,26 @@ html.settings-fullscreen main>.topbar{display:none!important}
 html.settings-fullscreen .sidebar,html.settings-fullscreen .mobile-nav{display:none!important}
 html.settings-fullscreen #page-settings{display:block!important;width:min(100%,1200px)!important;min-height:100%!important;margin:0 auto!important;padding-top:4px}
 @media(max-width:760px){html.settings-fullscreen main{padding:calc(14px + env(safe-area-inset-top)) 13px calc(22px + env(safe-area-inset-bottom))!important}}
+
+#page-settings.active{
+ position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+ z-index:2147483000!important;display:block!important;box-sizing:border-box!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;
+ max-width:none!important;margin:0!important;
+ padding:26px clamp(16px,4vw,64px) 48px!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ background:var(--bg)!important;
+}
+#page-settings.active .section-head,
+#page-settings.active .settings-grid{width:100%;max-width:1400px;margin-left:auto;margin-right:auto}
+@media(max-width:760px){
+ #page-settings.active{padding:calc(14px + env(safe-area-inset-top)) 13px calc(22px + env(safe-area-inset-bottom))!important}
+ #page-settings.active .section-head{align-items:stretch;flex-direction:column;gap:12px;margin-bottom:15px}
+ #page-settings.active .section-head h1{font-size:21px}
+ #page-settings.active .section-head .btn{align-self:flex-start}
+ #page-settings.active .settings-grid{grid-template-columns:1fr;gap:11px}
+ #page-settings.active .settings-card{padding:16px}
+}
 </style>
 </head>
 <body>
@@ -1819,7 +1839,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=54',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=55',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
