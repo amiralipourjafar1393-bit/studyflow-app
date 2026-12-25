@@ -79,6 +79,22 @@ jobs:
           quiz = html[html.index('id="page-quiz"'):html.index('id="page-ai"')]
           if quiz.index('id="quizResults"') > quiz.index('id="questionList"'):
               raise SystemExit("Question bank must remain after previous results")
+          quiz_prompt = html[html.index("function buildQuizAIPrompt()"):html.index("function showQuizPrompt()")]
+          if "مجموع maxPoints همهٔ سؤال‌ها باید دقیقاً ۲۰ باشد" not in quiz_prompt or "correctIndex" not in quiz_prompt or "فقط یک شیء JSON معتبر" not in quiz_prompt:
+              raise SystemExit("Quiz prompt must enforce the import schema, strict JSON, and fair scoring")
+          if 'data-action="show-quiz-prompt"' not in quiz or 'data-action="copy-quiz-prompt"' not in quiz:
+              raise SystemExit("Quiz prompt preview and copy controls are missing")
+          beyond_page = html[html.index('id="page-beyond"'):html.index('id="page-settings"')]
+          if 'id="beyondPromptGrade"' not in beyond_page or 'id="beyondPromptLevel"' not in beyond_page or 'id="beyondPromptSubject"' not in beyond_page:
+              raise SystemExit("Beyond prompt builder must provide selectable grade, level, and subject")
+          if "المپیاد مقدماتی" not in beyond_page or "المپیاد پیشرفته" not in beyond_page or "دانشگاهی و فراتر از کتاب" not in beyond_page:
+              raise SystemExit("Beyond prompt builder must provide advanced challenge levels")
+          if "function buildBeyondStudyPrompt()" not in html or "function refreshBeyondPromptCourses()" not in html:
+              raise SystemExit("Beyond prompt builder logic is missing")
+          if 'data-action="build-beyond-prompt"' not in beyond_page or 'data-action="copy-beyond-prompt"' not in beyond_page:
+              raise SystemExit("Beyond prompt build and copy controls are missing")
+          if "سرفصل رسمی المپیاد" not in html or "پیش‌نیاز جدید را نام ببر" not in html:
+              raise SystemExit("Advanced prompt must identify prerequisites and avoid invented olympiad syllabi")
           if "const visibleResults=state.quizResults.slice()" not in html:
               raise SystemExit("Previous quiz results must display all quiz types")
           if "مشاهده پاسخ‌های این آزمون" not in html or "دیدن تصحیح تک‌تک سؤال‌ها" not in html:
