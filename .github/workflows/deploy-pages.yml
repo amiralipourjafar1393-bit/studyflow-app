@@ -25,6 +25,11 @@ jobs:
           set -euo pipefail
           mkdir -p site
           cp index.html ai-config.js manifest.webmanifest sw.js icon-v72.svg site/
+          if [ -s downloads/StudyFlow.apk ]; then
+            mkdir -p site/downloads
+            cp downloads/StudyFlow.apk site/downloads/StudyFlow.apk
+            test -s site/downloads/StudyFlow.apk
+          fi
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
           rsvg-convert --width=192 --height=192 --output=site/icon-192-v72.png icon-v72.svg
@@ -35,6 +40,9 @@ jobs:
           test -s site/manifest.webmanifest
           test -s site/sw.js
           test -s site/icon-v72.svg
+          if [ -f downloads/StudyFlow.apk ]; then
+            test -s site/downloads/StudyFlow.apk
+          fi
       - name: Validate frontend JavaScript
         shell: bash
         run: |
