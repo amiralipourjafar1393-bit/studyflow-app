@@ -228,9 +228,6 @@ jobs:
       - name: Build and publish offline-ready Android bundle to Pages
         working-directory: native-app
         shell: bash
-        env:
-          GITHUB_SHA: ${{ github.sha }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           mkdir -p www "${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}"
