@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=72">
+<link rel="manifest" href="manifest.webmanifest?v=73">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -495,6 +495,7 @@ button,[data-page],[data-action]{touch-action:manipulation}
 <section class="page" id="page-settings">
   <div class="section-head"><div><h1>تنظیمات درس‌یار</h1><p>پایه، سال تحصیلی، رشته، هدف مطالعه و ظاهر برنامه را تنظیم کن.</p></div><button type="button" class="btn outline" data-action="settings-back">← بازگشت به برنامه</button></div>
   <div class="settings-grid">
+    <div class="settings-card"><h3>نصب درس‌یار روی گوشی</h3><p class="muted" style="font-size:10px;margin-top:-3px">با نصب برنامه، درس‌یار مثل یک برنامهٔ جداگانه با آیکون خودش باز می‌شود؛ این با ساخت میانبر فرق دارد.</p><div class="toolbar"><button type="button" class="btn primary" id="installAppBtn" data-action="install-app">نصب درس‌یار</button></div><p class="note" id="installAppHint" style="margin-top:11px">برای نصب مستقیم، مرورگر باید از نصب برنامه‌های وب پشتیبانی کند.</p></div>
     <div class="settings-card"><h3>مشخصات تحصیلی</h3><div class="form-grid"><div class="field wide"><label>نام نمایشی (اختیاری)</label><input id="profileName" maxlength="30" placeholder="مثلاً نام دلخواه"></div><div class="field"><label>پایه تحصیلی فعلی</label><select id="profileGrade"><option value="8">هشتم</option><option value="9">نهم</option><option value="10">دهم</option><option value="11">یازدهم</option><option value="12">دوازدهم</option></select></div><div class="field"><label>سال تحصیلی</label><select id="profileYear"></select></div><div class="field wide" id="trackWrap"><label>رشته (برای پایه دهم تا دوازدهم)</label><select id="profileTrack"><option value="general">هنوز مشخص نیست / عمومی</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای / مهارتی</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input id="profileGoal" type="number" min="15" max="600" step="5"></div></div><button class="btn primary" style="margin-top:13px" data-action="save-profile">ذخیره مشخصات و درس‌ها</button><p class="note" style="margin-top:11px">با تغییر پایه یا رشته، درس‌های برنامه درسی جدید اضافه می‌شوند و درس‌های قبلی برای حفظ سابقه آرشیو می‌شوند؛ تکالیف و سوابق قبلی پاک نمی‌شوند.</p></div>
     <div class="settings-card"><h3>ظاهر برنامه</h3><div class="field"><label>رنگ اصلی</label><div class="theme-options" id="themeOptions"><button type="button" class="theme-dot" style="background:#24bba8" data-theme="mint" aria-label="سبزآبی"></button><button type="button" class="theme-dot" style="background:#7185ef" data-theme="blue" aria-label="آبی"></button><button type="button" class="theme-dot" style="background:#a17cdd" data-theme="purple" aria-label="بنفش"></button><button type="button" class="theme-dot" style="background:#e49b58" data-theme="orange" aria-label="نارنجی"></button></div></div><div class="switch-row"><span>حالت تیره</span><label><input id="darkMode" type="checkbox"> فعال</label></div><div class="switch-row"><span>نمایش یادآوری هدف روزانه</span><label><input id="showGoal" type="checkbox" checked> فعال</label></div></div>
     <div class="settings-card"><h3>تنظیم تایمر تمرکز</h3><div class="form-grid"><div class="field"><label>مدت تمرکز (دقیقه)</label><input id="focusLength" type="number" min="1" max="90" step="1"></div><div class="field"><label>مدت استراحت (دقیقه)</label><input id="breakLength" type="number" min="1" max="30"></div></div><button class="btn soft" style="margin-top:12px" data-action="save-timer-settings">ذخیره زمان‌ها</button></div>
@@ -515,6 +516,35 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ const button=$('#installAppBtn');
+ if(button){button.disabled=false;button.textContent='نصب درس‌یار';}
+ const hint=$('#installAppHint');
+ if(hint)hint.textContent='درس‌یار آمادهٔ نصب است؛ دکمه را بزن.';
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ const button=$('#installAppBtn');
+ if(button){button.disabled=true;button.textContent='درس‌یار نصب شد';}
+ const hint=$('#installAppHint');
+ if(hint)hint.textContent='درس‌یار با موفقیت به‌صورت برنامه نصب شد.';
+});
+async function installStudyFlowApp(){
+ const standalone=window.matchMedia?.('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(standalone){notify('درس‌یار از قبل به‌صورت برنامه نصب شده است.');return;}
+ if(!deferredInstallPrompt){notify('این مرورگر در حال حاضر نصب مستقیم را ارائه نمی‌کند. صفحه را در مرورگر Chrome باز کن و از منوی آن گزینه «نصب برنامه» را بزن؛ گزینه «افزودن میانبر» فقط میانبر می‌سازد.');return;}
+ const promptEvent=deferredInstallPrompt;
+ deferredInstallPrompt=null;
+ try{
+  await promptEvent.prompt();
+  const choice=await promptEvent.userChoice;
+  if(choice?.outcome==='accepted')notify('درخواست نصب درس‌یار پذیرفته شد.');
+  else notify('نصب برنامه لغو شد.');
+ }catch(error){notify('نصب مستقیم در این مرورگر ممکن نشد؛ از منوی مرورگر گزینه نصب برنامه را بررسی کن.');}
+}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const schoolToday=()=>today();
 const schoolMinutesNow=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
@@ -2060,7 +2090,7 @@ document.addEventListener('click',e=>{
  const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;if(p==='settings'){const active=$$('.page').find(x=>x.classList.contains('active'));const current=active?.id?.replace('page-','');if(current&&current!=='settings')settingsReturnPage=current}closeModal();go(p);return}
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
  switch(a){
- case 'close-modal':closeModal();break;case 'settings-back':go(settingsReturnPage||'home');break;case 'more':showMore();break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
+ case 'close-modal':closeModal();break;case 'settings-back':go(settingsReturnPage||'home');break;case 'more':showMore();break;case 'install-app':installStudyFlowApp();break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
  case 'new-task':newTask();break;case 'edit-task':newTask(id);break;case 'delete-task':if(confirm('این تکلیف حذف شود؟')){state.tasks=state.tasks.filter(x=>x.id!==id);save();notify('تکلیف حذف شد.')}break;
  case 'toggle-task':{const t=state.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();notify(t.done?'آفرین! انجام شد ثبت شد.':'وضعیت تکلیف تغییر کرد.')}break}
  case 'new-course':newCourse();break;case 'record-grade':gradeForm(null,id||'');break;case 'edit-grade':gradeForm(id);break;case 'delete-grade':if(confirm('این نمره حذف شود؟')){state.grades=state.grades.filter(x=>x.id!==id);save();notify('نمره حذف شد.')}break;case 'show-grade-history':showGradeHistory(id);break;case 'edit-course':editCourse(id);break;case 'course-menu':editCourse(id);break;case 'toggle-course-archive':{const c=state.courses.find(x=>x.id===id);if(c){c.active=c.active===false;save();closeModal();notify(c.active?'درس به فهرست فعال برگشت.':'درس بایگانی شد؛ سوابق آن حفظ شدند.')}break}
@@ -2108,7 +2138,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=72',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=73',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
