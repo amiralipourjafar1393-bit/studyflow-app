@@ -25,8 +25,10 @@ jobs:
           set -euo pipefail
           mkdir -p site
           cp index.html ai-config.js manifest.webmanifest sw.js icon-v72.svg site/
-          base64 --decode .build/icon-192-v72.png.b64 > site/icon-192-v72.png
-          base64 --decode .build/icon-512-v72.png.b64 > site/icon-512-v72.png
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert --width=192 --height=192 --output=site/icon-192-v72.png icon-v72.svg
+          rsvg-convert --width=512 --height=512 --output=site/icon-512-v72.png icon-v72.svg
           test "$(wc -c < site/icon-192-v72.png)" -gt 500
           test "$(wc -c < site/icon-512-v72.png)" -gt 1000
           test -s site/index.html
