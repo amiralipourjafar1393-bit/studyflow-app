@@ -24,11 +24,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p site
-          cp index.html ai-config.js manifest.webmanifest sw.js icon-v70.svg site/
-          base64 --decode .build/icon-192.png.b64 > site/icon-192-v70.png
-          base64 --decode .build/icon-512.png.b64 > site/icon-512-v70.png
-          test "$(wc -c < site/icon-192-v70.png)" -gt 500
-          test "$(wc -c < site/icon-512-v70.png)" -gt 1000
+          cp index.html ai-config.js manifest.webmanifest sw.js icon-v71.svg site/
+          base64 --decode .build/icon-192.png.b64 > site/icon-192-v71.png
+          base64 --decode .build/icon-512.png.b64 > site/icon-512-v71.png
+          test "$(wc -c < site/icon-192-v71.png)" -gt 500
+          test "$(wc -c < site/icon-512-v71.png)" -gt 1000
           test -s site/index.html
           test -s site/manifest.webmanifest
           test -s site/sw.js
@@ -170,8 +170,12 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v70" not in sw or "serviceWorker.register('./sw.js?v=70" not in html:
-              raise SystemExit("Service worker cache and registration must use version 70")
+          if "studyflow-public-v71" not in sw or "serviceWorker.register('./sw.js?v=71" not in html:
+              raise SystemExit("Service worker cache and registration must use version 71")
+          if '<div class="brand-icon"><img src="./icon-512-v71.png" alt="نشان درس‌یار"></div>' not in html:
+              raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
+          if 'brand-icon"><svg' in html:
+              raise SystemExit("The old in-app StudyFlow brand icon is still present")
 
           if "chatgpt.com/?q=" in html:
               raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
