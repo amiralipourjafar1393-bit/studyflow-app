@@ -215,6 +215,90 @@ jobs:
 
           print("StudyFlow integrity checks passed.")
           PY
+
+      - name: Set up Node.js for native bundle
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install native bundle dependencies
+        working-directory: native-app
+        run: npm install --no-audit --no-fund
+
+      - name: Build and publish offline-ready Android bundle to Pages
+        working-directory: native-app
+        shell: bash
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p www "${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}"
+          cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg ../sw.js www/
+          cp ../site/icon-192-v72.png ../site/icon-512-v72.png www/
+          npm run build:live-update
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("www/index.html")
+          html = path.read_text(encoding="utf-8")
+          loader = '<script src="./live-update.js"></script>'
+          if loader in html:
+              raise SystemExit("Live Update loader was already injected")
+          marker = "</body>"
+          if html.count(marker) != 1:
+              raise SystemExit("Expected exactly one closing body tag")
+          path.write_text(html.replace(marker, loader + "\\n</body>", 1), encoding="utf-8")
+          PY
+          node --check www/live-update.js
+          test -s www/index.html
+          test -s www/ai-config.js
+          test -s www/live-update.js
+          test -s www/icon-192-v72.png
+          test -s www/icon-512-v72.png
+          cd www
+          zip -qr "${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}/studyflow-web.zip" .
+          cd ..
+          ZIP="${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}/studyflow-web.zip"
+          CHECKSUM="$(sha256sum "$ZIP" | cut -d ' ' -f1)"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          sha = os.environ["GITHUB_SHA"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          owner, name = repo.split("/", 1)
+          metadata = {
+              "schemaVersion": 1,
+              "bundleId": sha,
+              "minimumNativeVersionCode": 2,
+              "artifactType": "zip",
+              "downloadUrl": f"https://{owner}.github.io/{name}/native-updates/{sha}/studyflow-web.zip",
+              "checksum": os.environ["BUNDLE_CHECKSUM"]
+          }
+          out = Path(os.environ["GITHUB_WORKSPACE"]) / "site" / "native-update.json"
+          out.write_text(json.dumps(metadata, separators=(",", ":")), encoding="utf-8")
+          PY
+          python3 - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["GITHUB_WORKSPACE"]) / "site"
+          meta = json.loads((root / "native-update.json").read_text(encoding="utf-8"))
+          bundle = root / "native-updates" / meta["bundleId"] / "studyflow-web.zip"
+          digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
+          if digest != meta["checksum"]:
+              raise SystemExit("Published bundle checksum mismatch")
+          with zipfile.ZipFile(bundle) as archive:
+              names = set(archive.namelist())
+              required = {"index.html", "ai-config.js", "live-update.js", "manifest.webmanifest", "icon-192-v72.png", "icon-512-v72.png"}
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit("Missing files in OTA archive: " + ", ".join(missing))
+              if "sw.js" in names:
+                  raise SystemExit("Native OTA bundle must not register the website service worker")
+          print("Offline-first Android bundle:", meta["bundleId"])
+          print("ZIP size:", bundle.stat().st_size)
+          print("SHA-256:", digest)
+          PY
+          touch "${GITHUB_WORKSPACE}/site/.nojekyll"
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

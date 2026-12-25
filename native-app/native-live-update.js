@@ -1,7 +1,8 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 
-const RELEASE_API = 'https://api.github.com/repos/amiralipourjafar1393-bit/studyflow-app/releases/tags/studyflow-ota-latest';
+const UPDATE_MANIFEST_URL = 'https://amiralipourjafar1393-bit.github.io/studyflow-app/native-update.json';
+const UPDATE_BASE_URL = 'https://amiralipourjafar1393-bit.github.io/studyflow-app/native-updates/';
 const NATIVE_VERSION_CODE = 2;
 const CHECK_KEY = 'studyflow-native-live-update-last-check';
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
@@ -25,30 +26,32 @@ function shouldCheck(force) {
 }
 
 async function fetchLatestMetadata() {
-  const response = await fetch(RELEASE_API, {
-    method: 'GET',
-    cache: 'no-store',
-    headers: { Accept: 'application/vnd.github+json' }
+  const response = await CapacitorHttp.get({
+    url: UPDATE_MANIFEST_URL,
+    headers: { Accept: 'application/json' },
+    connectTimeout: 15000,
+    readTimeout: 15000
   });
-  if (!response.ok) throw new Error('Update manifest request failed: ' + response.status);
-  const release = await response.json();
-  if (release.tag_name !== 'studyflow-ota-latest' || typeof release.body !== 'string') {
-    throw new Error('Invalid StudyFlow update release');
+  if (response.status !== 200) {
+    throw new Error('Update manifest request failed: ' + response.status);
   }
-  const metadata = JSON.parse(release.body);
-  const asset = Array.isArray(release.assets)
-    ? release.assets.find(item => item.name === 'studyflow-web.zip')
-    : null;
-  const expectedUrl = 'https://github.com/amiralipourjafar1393-bit/studyflow-app/releases/download/studyflow-ota-latest/studyflow-web.zip';
+  const metadata = typeof response.data === 'string'
+    ? JSON.parse(response.data)
+    : response.data;
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+    throw new Error('Invalid StudyFlow update manifest');
+  }
+  const expectedUrl = UPDATE_BASE_URL + metadata.bundleId + '/studyflow-web.zip';
   if (
     metadata.schemaVersion !== 1 ||
     typeof metadata.bundleId !== 'string' ||
     !/^[a-f0-9]{40}$/.test(metadata.bundleId) ||
-    Number(metadata.minimumNativeVersionCode) > NATIVE_VERSION_CODE ||
+    !Number.isInteger(metadata.minimumNativeVersionCode) ||
+    metadata.minimumNativeVersionCode > NATIVE_VERSION_CODE ||
+    metadata.minimumNativeVersionCode < 1 ||
     metadata.artifactType !== 'zip' ||
     metadata.downloadUrl !== expectedUrl ||
-    !asset ||
-    asset.browser_download_url !== expectedUrl ||
+    !metadata.downloadUrl.startsWith(UPDATE_BASE_URL) ||
     typeof metadata.checksum !== 'string' ||
     !/^[a-f0-9]{64}$/i.test(metadata.checksum)
   ) {
@@ -63,11 +66,12 @@ async function checkForUpdates(force = false) {
   updateCheckPromise = (async () => {
     try {
       const metadata = await fetchLatestMetadata();
-      markCheckTime();
-
       const current = await LiveUpdate.getCurrentBundle();
       const next = await LiveUpdate.getNextBundle();
-      if (current.bundleId === metadata.bundleId || next.bundleId === metadata.bundleId) return;
+      if (current.bundleId === metadata.bundleId || next.bundleId === metadata.bundleId) {
+        markCheckTime();
+        return;
+      }
 
       const downloaded = await LiveUpdate.getDownloadedBundles();
       if (!downloaded.bundleIds.includes(metadata.bundleId)) {
@@ -80,6 +84,7 @@ async function checkForUpdates(force = false) {
       }
 
       await LiveUpdate.setNextBundle({ bundleId: metadata.bundleId });
+      markCheckTime();
       window.dispatchEvent(new CustomEvent('studyflow-native-update-ready', {
         detail: { bundleId: metadata.bundleId }
       }));
@@ -99,6 +104,11 @@ async function initializeLiveUpdates() {
     appReady = true;
     await checkForUpdates(false);
     window.addEventListener('online', () => checkForUpdates(true));
+    window.addEventListener('focus', () => checkForUpdates(false));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkForUpdates(false);
+    });
+    window.setInterval(() => checkForUpdates(false), CHECK_INTERVAL_MS);
   } catch (error) {
     console.warn('[StudyFlow] Live Update initialization failed:', error?.message || error);
   }
