@@ -132,6 +132,14 @@ jobs:
           if "<h1>آروم شو</h1>" not in html or "['life','آروم شو']" not in html or "زندگیم تا اینجا" in html:
               raise SystemExit("The life journal must be consistently renamed to آروم شو")
 
+          more_menu = html[html.index("function showMore()"):html.index("function exportData()")]
+          if "['quiz','بانک سؤال و آزمون']" in more_menu or "'quiz'" in more_menu:
+              raise SystemExit("The quiz shortcut must not appear in the More menu")
+          if "['exams','امتحان‌ها']" not in more_menu:
+              raise SystemExit("The exams shortcut must remain in the More menu")
+          if 'data-action="resume-paused-quiz"' not in html:
+              raise SystemExit("Paused quiz resume must remain available in the quiz center")
+
           if "chatgpt.com/?q=" in html:
               raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
           if "quizQuestionMode(q)===mode" not in html or "toLocaleLowerCase('fa')===topic" not in html:
