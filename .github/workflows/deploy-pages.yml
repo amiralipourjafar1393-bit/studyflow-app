@@ -120,10 +120,10 @@ jobs:
               raise SystemExit("Quiz exit must require explicit yes/no confirmation")
           if "requestQuizExit(p);return" not in html or 'data-action="exit-quiz"' not in html:
               raise SystemExit("Both app navigation and the quiz exit button must confirm before leaving")
-          if "window.addEventListener('pagehide'" not in html or "window.addEventListener('beforeunload'" not in html:
+          if "window.addEventListener('pagehide'" not in html or "window.addEventListener('beforeunload'" not in html or "window.addEventListener('pageshow'" not in html:
               raise SystemExit("Browser/tab exit must preserve the paused quiz state")
 
-          if "const currentPage=$('.page').find(" in html or "const currentPage=$('.page').find(" not in html:
+          if "const currentPage=$('.page').find(" in html or "const currentPage=$$('.page').find(" not in html:
               raise SystemExit("Quiz exit navigation must use the complete page collection")
 
           if "chatgpt.com/?q=" in html:
