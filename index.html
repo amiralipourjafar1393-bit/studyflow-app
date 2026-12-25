@@ -2004,6 +2004,12 @@ window.addEventListener('beforeunload',e=>{
 window.addEventListener('pagehide',()=>{
  if(state.quizRun&&$('#page-quiz')?.classList.contains('active'))pauseActiveQuiz(true);
 });
+window.addEventListener('pageshow',()=>{
+ if($('#page-quiz')?.classList.contains('active')){
+  renderQuiz();
+  if(state.quizRun)startQuizClock();
+ }
+});
 let schoolClockRefresh=null;
 function startSchoolClockRefresh(){
  if(schoolClockRefresh)clearInterval(schoolClockRefresh);
