@@ -79,6 +79,8 @@ jobs:
           quiz = html[html.index('id="page-quiz"'):html.index('id="page-ai"')]
           if quiz.index('id="quizResults"') > quiz.index('id="questionList"'):
               raise SystemExit("Question bank must remain after previous results")
+          if "$('[data-type]').forEach" not in html or re.search(r"(?<!\\$)\\$\\(['\\"]\\[data-type\\]['\\"]\\)\\.forEach", html):
+              raise SystemExit("Prompt type buttons must bind using the full element collection")
           quiz_prompt = html[html.index("function buildQuizAIPrompt()"):html.index("function showQuizPrompt()")]
           if "مجموع maxPoints همهٔ سؤال‌ها باید دقیقاً ۲۰ باشد" not in quiz_prompt or "correctIndex" not in quiz_prompt or "فقط یک شیء JSON معتبر" not in quiz_prompt:
               raise SystemExit("Quiz prompt must enforce the import schema, strict JSON, and fair scoring")
@@ -167,7 +169,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v68" not in sw or "serviceWorker.register('./sw.js?v=68" not in html:
+          if "studyflow-public-v69" not in sw or "serviceWorker.register('./sw.js?v=69" not in html:
               raise SystemExit("Service worker cache and registration must use version 67")
 
           if "chatgpt.com/?q=" in html:
