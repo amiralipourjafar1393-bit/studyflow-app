@@ -133,8 +133,8 @@ jobs:
               raise SystemExit("The life journal must be consistently renamed to آروم شو")
 
           more_menu = html[html.index("function showMore()"):html.index("function exportData()")]
-          if "['quiz','بانک سؤال و آزمون']" in more_menu or "'quiz'" in more_menu:
-              raise SystemExit("The quiz shortcut must not appear in the More menu")
+          if "['quiz','بانک سؤال و آزمون']" not in more_menu:
+              raise SystemExit("The quiz shortcut must remain in the More menu")
           if "['exams','امتحان‌ها']" not in more_menu:
               raise SystemExit("The exams shortcut must remain in the More menu")
           if "['quiz','بانک سؤال و آزمون']" not in more_menu:
