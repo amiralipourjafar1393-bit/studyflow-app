@@ -172,8 +172,8 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v72" not in sw or "serviceWorker.register('./sw.js?v=71" not in html:
-              raise SystemExit("Service worker cache and registration must use version 71")
+          if "studyflow-public-v72" not in sw or "serviceWorker.register('./sw.js?v=72" not in html:
+              raise SystemExit("Service worker cache and registration must use version 72")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
           if 'brand-icon"><svg' in html:
