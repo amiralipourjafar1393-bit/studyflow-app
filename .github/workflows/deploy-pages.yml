@@ -133,14 +133,26 @@ jobs:
               raise SystemExit("The life journal must be consistently renamed to آروم شو")
 
           more_menu = html[html.index("function showMore()"):html.index("function exportData()")]
-          if "['quiz','بانک سؤال و آزمون']" not in more_menu:
-              raise SystemExit("The quiz shortcut must remain in the More menu")
           if "['exams','امتحان‌ها']" not in more_menu:
               raise SystemExit("The exams shortcut must remain in the More menu")
           if "['quiz','بانک سؤال و آزمون']" not in more_menu:
               raise SystemExit("The quiz shortcut must remain in the More menu")
           if 'data-action="resume-paused-quiz"' not in html:
               raise SystemExit("Paused quiz resume must remain available in the quiz center")
+
+
+          header = html[html.index("<header"):html.index("</header>")]
+          settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
+          if 'data-action="export"' in header:
+              raise SystemExit("Backup download must not remain in the global header")
+          if html.count('data-action="export"') != 1 or 'data-action="export"' not in settings_page:
+              raise SystemExit("Backup download must appear only in Settings")
+          if "شخصی‌سازی" in html or "تنظیمات درس‌یار" not in settings_page:
+              raise SystemExit("The personalization page must be consistently renamed to Settings")
+          if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
+              raise SystemExit("Settings must use its new name in navigation and page metadata")
+          if "studyflow-public-v67" not in sw or "serviceWorker.register('./sw.js?v=67" not in html:
+              raise SystemExit("Service worker cache and registration must use version 67")
 
           if "chatgpt.com/?q=" in html:
               raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
