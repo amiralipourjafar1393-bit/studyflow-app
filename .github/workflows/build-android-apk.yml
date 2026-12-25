@@ -39,7 +39,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools,platforms;android-37"
+          packages: "platform-tools platforms;android-37"
           accept-android-sdk-licenses: true
 
       - name: Install JavaScript dependencies
@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           mkdir -p www assets
           cp ../index.html ../ai-config.js ../manifest.webmanifest ../sw.js ../icon-v72.svg www/
-          cp ../icon-v72.svg assets/logo.svg
+          sed 's/width="512" height="512"/width="1024" height="1024"/' ../icon-v72.svg > assets/logo.svg
           test -s www/index.html
           test -s www/ai-config.js
           test -s assets/logo.svg
