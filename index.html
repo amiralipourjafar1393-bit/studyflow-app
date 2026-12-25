@@ -363,6 +363,7 @@ button,[data-page],[data-action]{touch-action:manipulation}
 </section>
 <section class="page" id="page-quiz">
   <div class="section-head"><div><h1>مرکز آزمون‌ها</h1><p>آزمون چهارگزینه‌ای یا تشریحی بساز، تمرین کن و نتیجه‌ات را بررسی کن.</p></div></div>
+  <div class="panel" id="pausedQuizPanel" style="margin-bottom:14px"><div class="panel-head"><div><div class="panel-title">آزمون‌های متوقف‌شده (Pause)</div><div class="panel-desc">آزمون‌هایی که موقتاً از آن‌ها خارج شده‌ای، با پاسخ‌ها و زمان باقی‌مانده اینجا نگه داشته می‌شوند.</div></div><span class="pill amber" id="pausedQuizCount">۰ آزمون</span></div><div class="list-stack" id="pausedQuizList"></div></div>
   <div class="panel quiz-builder" id="quizBuilder">
     <div class="panel-head"><div><div class="panel-title">ساخت آزمون جدید</div><div class="panel-desc">نوع آزمون و مبحث را انتخاب کن؛ با ChatGPT یا اتصال مستقیم سؤال بساز.</div></div><span class="pill blue">آزمون‌ساز</span></div>
 
@@ -565,7 +566,7 @@ const initialSchoolSchedule=[];
 const defaultYear='1405-1406';
 const schoolCourseNames=[];
 function initialCourses(){return subjectsFor('8','general').map((n,i)=>({id:'c'+i,name:n,grade:'8',track:'general',active:true,source:'curriculum',progress:0,created:Date.now()}))}
-const blank=()=>({version:6,profile:{name:'',grade:'8',track:'general',year:defaultYear,goal:120,setupDone:false},courses:initialCourses(),tasks:[],exams:[],schedule:[],schoolSchedule:[],schoolTimes:defaultSchoolTimes.map(x=>({...x})),timeBlocks:[],sessions:[],questions:[],quizPackages:[],quizResults:[],lifeEntries:[],lifeChat:[],beyondEntries:[],advancedStudyLogs:[],grades:[],aiTools:defaultTools,settings:{focus:25,break:5,theme:'mint',dark:false,showGoal:true,reminders:false,schoolReminderKeys:[]},timer:{mode:'focus',remaining:1500,targetSeconds:1500,elapsedSeconds:0,endsAt:null,courseId:''},quizRun:null});
+const blank=()=>({version:6,profile:{name:'',grade:'8',track:'general',year:defaultYear,goal:120,setupDone:false},courses:initialCourses(),tasks:[],exams:[],schedule:[],schoolSchedule:[],schoolTimes:defaultSchoolTimes.map(x=>({...x})),timeBlocks:[],sessions:[],questions:[],quizPackages:[],quizResults:[],pausedQuizzes:[],lifeEntries:[],lifeChat:[],beyondEntries:[],advancedStudyLogs:[],grades:[],aiTools:defaultTools,settings:{focus:25,break:5,theme:'mint',dark:false,showGoal:true,reminders:false,schoolReminderKeys:[]},timer:{mode:'focus',remaining:1500,targetSeconds:1500,elapsedSeconds:0,endsAt:null,courseId:''},quizRun:null});
 const schoolDefaults={"profile":{"name":"","grade":"8","track":"general","year":"1405-1406","goal":120,"setupDone":true},"courses":[{"id":"c0","name":"فارسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c1","name":"نگارش","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c2","name":"ریاضی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c3","name":"علوم تجربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c4","name":"مطالعات اجتماعی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c5","name":"عربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c6","name":"زبان انگلیسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c7","name":"قرآن","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c8","name":"پیام‌های آسمان","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c9","name":"کار و فناوری","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c10","name":"تفکر و سبک زندگی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c11","name":"هنر","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"school3","name":"بازی‌سازی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school4","name":"شیمی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school5","name":"ورزش","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school7","name":"تفکر / فارسی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school8","name":"پژوهش ادبی / زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school9","name":"زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school11","name":"مطالعات","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school12","name":"زیست","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school13","name":"هنر / آزمایشگاه","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school14","name":"پیام آسمانی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school15","name":"فیزیک","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000}],"schoolSchedule":[{"id":"private-school-1","day":0,"period":0,"subject":"عربی","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-3","day":0,"period":2,"subject":"قرآن","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-5","day":0,"period":3,"subject":"بازی‌سازی","teacher":"استاد غلامی","needsReview":false,"unscheduled":false},{"id":"private-school-6","day":1,"period":0,"subject":"شیمی","teacher":"استاد منافعی","needsReview":false,"unscheduled":false},{"id":"private-school-7","day":1,"period":1,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-8","day":1,"period":2,"subject":"ورزش","teacher":"استاد بهنام‌پور","needsReview":false,"unscheduled":false},{"id":"private-school-10","day":2,"period":0,"subject":"تفکر / فارسی","teacher":"استاد شاددل / استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-11","day":2,"period":1,"subject":"زبان","teacher":"استاد جهان / استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-12","day":2,"period":2,"subject":"زبان","teacher":"استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-13","day":2,"period":3,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-14","day":3,"period":0,"subject":"مطالعات","teacher":"استاد شاددل","needsReview":false,"unscheduled":false},{"id":"private-school-15","day":3,"period":1,"subject":"زیست","teacher":"استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-16","day":3,"period":2,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-17","day":3,"period":3,"subject":"هنر / آزمایشگاه","teacher":"استاد درشکار / استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-18","day":4,"period":0,"subject":"پیام آسمانی","teacher":"استاد بنی‌زاده","needsReview":false,"unscheduled":false},{"id":"private-school-19","day":4,"period":1,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-20","day":4,"period":2,"subject":"کار و فناوری","teacher":"استاد شاه‌نظری","needsReview":false,"unscheduled":false},{"id":"private-school-21","day":4,"period":3,"subject":"فیزیک","teacher":"نام دبیر در برنامه مشخص نشده","needsReview":true,"unscheduled":false}],"schoolTimes":[{"start":"07:45","end":"09:05"},{"start":"09:25","end":"10:45"},{"start":"11:05","end":"12:25"},{"start":"13:00","end":"14:20"}],"aiTools":[{"id":"chatgpt","name":"ChatGPT","url":"https://chatgpt.com/","desc":"توضیح درس، گفت‌وگو و آزمون تعاملی","mark":"AI","builtin":true},{"id":"diffit","name":"Diffit for Teachers","url":"https://web.diffit.me/","desc":"ساخت و آماده‌سازی منابع آموزشی","mark":"D","builtin":true}]};
 function applySchoolDefaults(value){
  const source=value&&typeof value==='object'?value:{};
@@ -809,7 +810,7 @@ function normalize(value){
  const source=isRecord(value)?value:{},s={...source};
  s.profile={...d.profile,...(isRecord(source.profile)?source.profile:{})};
  s.settings={...d.settings,...(isRecord(source.settings)?source.settings:{})};
- for(const key of ['courses','tasks','exams','schedule','schoolSchedule','timeBlocks','sessions','questions','quizPackages','quizResults','lifeEntries','lifeChat','beyondEntries','advancedStudyLogs','grades','aiTools']){
+ for(const key of ['courses','tasks','exams','schedule','schoolSchedule','timeBlocks','sessions','questions','quizPackages','quizResults','pausedQuizzes','lifeEntries','lifeChat','beyondEntries','advancedStudyLogs','grades','aiTools']){
   s[key]=Array.isArray(source[key])?source[key].filter(isRecord):d[key];
  }
  if(!s.aiTools.length)s.aiTools=defaultTools.map(x=>({...x}));
@@ -845,6 +846,15 @@ function normalize(value){
    s.quizRun={...run,ids,answers:isRecord(run.answers)?run.answers:{},index:Math.max(0,Math.min(ids.length-1,Math.floor(Number(run.index)||0))),mode:run.mode==='essay'?'essay':'mcq',courseId:String(run.courseId||''),endsAt:run.endsAt===null||run.endsAt===undefined||run.endsAt===''?null:(Number.isFinite(Number(run.endsAt))?Number(run.endsAt):null)};
   }else s.quizRun=null;
  }else s.quizRun=null;
+ s.pausedQuizzes=s.pausedQuizzes.filter(run=>{
+  const ids=Array.isArray(run.ids)?run.ids.map(String):[];
+  return !!run.pausedId&&ids.length>0&&ids.every(id=>s.questions.some(q=>String(q.id)===id));
+ }).map(run=>{
+  const ids=run.ids.map(String);
+  const answers=isRecord(run.answers)?run.answers:{};
+  const remaining=Math.max(0,Math.min(86400,Math.ceil(Number(run.remainingSeconds)||0)));
+  return {...run,pausedId:String(run.pausedId),ids,answers,index:Math.max(0,Math.min(ids.length-1,Math.floor(Number(run.index)||0))),mode:run.mode==='essay'?'essay':'mcq',courseId:String(run.courseId||''),remainingSeconds:remaining,endsAt:null,pausedAt:Number(run.pausedAt)||Date.now(),sentForGrading:false};
+ });
  s.version=Math.max(6,Number(source.version)||6);
  return s;
 }
@@ -864,7 +874,7 @@ function courseField(selected=''){
 }
 let settingsReturnPage='home';
 const pageMeta={home:['داشبورد من','یک برنامه واقعی، برای پیشرفت واقعی.'],life:['زندگیم تا اینجا','دفتر تجربه‌ها، موفقیت‌ها و گفت‌وگوی حمایتی.'],school:['برنامه مدرسه من','زنگ‌ها، ساعت‌ها، درس‌ها و دبیرها را مطابق برنامه خودت تنظیم کن.'],time:['مرکز کنترل زمان','برنامه امروز، زمان مطالعه و کارهای مهم را یک‌جا مدیریت کن.'],planner:['برنامه هفتگی','برای هر درس، زمان مشخص و قابل اجرا در نظر بگیر.'],subjects:['کارنامه و پیشرفت مباحث','نمره‌ها و روند پیشرفت هر درس را بررسی کن.'],tasks:['تکالیف و کارها','کارها را خرد کن و یکی‌یکی جلو برو.'],exams:['مرکز امتحان‌ها','با تمرین و مرور منظم برای امتحان آماده شو.'],focus:['اتاق تمرکز','یک بازه مشخص را به یک کار اختصاص بده.'],quiz:['بانک سؤال و آزمون','سؤال‌های خودت را ذخیره کن و از خودت امتحان بگیر.'],ai:['آزمایشگاه هوش مصنوعی','هوش مصنوعی را به همراه یادگیری‌ات تبدیل کن.'],progress:['گزارش پیشرفت','روند خودت را ببین و قدم بعدی را انتخاب کن.'],settings:['شخصی‌سازی','پایه، سال تحصیلی و ظاهر برنامه را تنظیم کن.'],beyond:['فراتر از خودم','ثبت و پیگیری مطالعهٔ درس‌های پایه‌های بالاتر از پایهٔ فعلی‌ات.']};
-function go(p){if(!pageMeta[p])return;$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='school')renderSchool();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}if(p==='beyond')renderBeyond();window.scrollTo({top:0,behavior:'smooth'})}
+function go(p){if(!pageMeta[p])return;const currentPage=$('.page').find(x=>x.classList.contains('active'))?.id;if(state.quizRun&&currentPage==='page-quiz'&&p!=='quiz'){requestQuizExit(p);return}$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];if(p==='school')renderSchool();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}if(p==='beyond')renderBeyond();window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderBeyond();renderSidebar();fillFilters();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
 function yearTitle(v){const parts=String(v||defaultYear).split('-').map(Number);return parts.length===2?`${yearDigits(parts[0])}–${yearDigits(parts[1])}`:String(v)}
@@ -1141,11 +1151,72 @@ async function sendLifeChatMessage(){
  }catch(e){notify('پاسخ هوش مصنوعی دریافت نشد: '+e.message)}
  finally{lifeChatBusy=false;renderLifeChat()}
 }
+function renderPausedQuizList(){
+ const list=$('#pausedQuizList'),count=$('#pausedQuizCount');
+ if(!list||!count)return;
+ const paused=Array.isArray(state.pausedQuizzes)?state.pausedQuizzes:[];
+ count.textContent=fa(paused.length)+' آزمون';
+ list.innerHTML=paused.length?paused.slice().sort((a,b)=>(+b.pausedAt||0)-(+a.pausedAt||0)).map(run=>{
+  const answered=run.ids.filter(id=>run.answers&&run.answers[id]!==undefined&&run.answers[id]!==null&&String(run.answers[id]).trim()!=='').length;
+  const remaining=Math.max(0,+run.remainingSeconds||0);
+  const pausedAt=run.pausedAt?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(run.pausedAt)):'';
+  const expired=!!run.expired||remaining<=0;
+  return '<div class="data-row"><div class="grow"><strong>'+esc(run.title||'آزمون متوقف‌شده')+'</strong><small>'+esc(courseName(run.courseId))+' · '+(run.mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' · '+fa(run.ids.length)+' سؤال · '+fa(answered)+' پاسخ ثبت‌شده</small><small>'+(expired?'زمان آزمون به پایان رسیده':'زمان باقی‌مانده: '+fa(Math.ceil(remaining/60))+' دقیقه')+(pausedAt?' · توقف: '+pausedAt:'')+'</small></div><button class="btn softblue small" data-action="resume-paused-quiz" data-id="'+esc(run.pausedId)+'">'+(expired?'بازگشت به آزمون':'ادامه آزمون')+'</button><button class="mini-btn" data-action="delete-paused-quiz" data-id="'+esc(run.pausedId)+'" title="حذف آزمون متوقف‌شده">×</button></div>';
+ }).join(''):'<div class="empty">هنوز آزمونی را متوقف نکرده‌ای.</div>';
+}
+function pauseActiveQuiz(force=false){
+ const run=state.quizRun;
+ if(!run)return false;
+ if(run.sentForGrading&&!force)return false;
+ const remaining=run.expired?0:run.endsAt?Math.max(0,Math.ceil((run.endsAt-Date.now())/1000)):Math.max(0,Math.ceil(Number(run.remainingSeconds)||0));
+ run.remainingSeconds=remaining;
+ run.expired=!!run.expired||remaining<=0;
+ run.endsAt=null;
+ run.pausedAt=Date.now();
+ run.pausedId=uid();
+ run.sentForGrading=false;
+ state.pausedQuizzes=Array.isArray(state.pausedQuizzes)?state.pausedQuizzes:[];
+ state.pausedQuizzes.unshift(run);
+ state.quizRun=null;
+ clearInterval(window.quizClock);
+ save(false);
+ return true;
+}
+function requestQuizExit(destination=''){
+ if(!state.quizRun)return;
+ if(state.quizRun.sentForGrading){notify('تا پایان تصحیح پاسخ‌ها نمی‌توانی از آزمون خارج شوی.');return}
+ openModal('مطمئنی می‌خواهی از آزمون خارج شوی؟','<div class="note">با انتخاب «بله، خروج»، آزمون به بخش آزمون‌های متوقف‌شده منتقل می‌شود. همه پاسخ‌ها و زمان باقی‌مانده ذخیره می‌شوند و می‌توانی بعداً از همین‌جا ادامه بدهی.</div>',()=>{
+  if(!pauseActiveQuiz())return false;
+  renderQuiz();
+  notify('آزمون متوقف شد؛ پاسخ‌ها و زمان باقی‌مانده ذخیره شدند.');
+  if(destination)go(destination);
+ },'بله، خروج');
+ const cancel=$('#modalForm').querySelector('[data-action="close-modal"]');
+ if(cancel)cancel.textContent='خیر، ادامه آزمون';
+}
+function resumePausedQuiz(id){
+ if(state.quizRun){notify('ابتدا آزمون جاری را متوقف کن.');return}
+ const index=state.pausedQuizzes.findIndex(x=>String(x.pausedId)===String(id));
+ if(index<0){notify('آزمون متوقف‌شده پیدا نشد.');renderQuiz();return}
+ const run=state.pausedQuizzes.splice(index,1)[0];
+ const remaining=Math.max(0,Math.ceil(Number(run.remainingSeconds)||0));
+ delete run.pausedId;delete run.pausedAt;delete run.remainingSeconds;
+ run.sentForGrading=false;
+ if(run.expired||remaining<=0){run.expired=true;run.endsAt=null}
+ else run.endsAt=Date.now()+remaining*1000;
+ state.quizRun=run;
+ save(false);
+ go('quiz');
+ renderQuiz();
+ if(run.expired&&run.mode!=='essay')submitQuiz(true);
+ else if(run.endsAt)startQuizClock();
+}
 function renderQuiz(){
  if(!$('#quizRunner'))return;
  if(ensureAutomaticQuestionPackages())save(false);
  const run=state.quizRun;
- if(run){$('#quizBuilder').classList.add('hidden');$('#quizManager').classList.add('hidden');$('#quizPackageManager').classList.add('hidden');$('#quizPackagePreview').classList.add('hidden');$('#quizRunner').innerHTML=renderRunner(run);return}
+ if(run){$('#pausedQuizPanel').classList.add('hidden');$('#quizBuilder').classList.add('hidden');$('#quizManager').classList.add('hidden');$('#quizPackageManager').classList.add('hidden');$('#quizPackagePreview').classList.add('hidden');$('#quizRunner').innerHTML=renderRunner(run);return}
+ $('#pausedQuizPanel').classList.remove('hidden');renderPausedQuizList();
  $('#quizBuilder').classList.remove('hidden');$('#quizManager').classList.remove('hidden');$('#quizPackageManager').classList.remove('hidden');$('#quizRunner').innerHTML='';
  const f=$('#quizCourseFilter')?.value||'all';
  const bankQuestions=state.questions.filter(q=>f==='all'||String(q.courseId)===String(f));
@@ -1226,7 +1297,7 @@ function renderRunner(run){
   questionBody=(q.options||[]).map((op,i)=>'<label class="answer-option"><input type="radio" name="answer" value="'+i+'" '+(String(answered)===String(i)?'checked':'')+' data-answer="'+q.id+'"><span>'+fa(i+1)+'. '+esc(op)+'</span></label>').join('');
  }
  const essayTools=mode==='essay'?'<div class="panel essay-grade-panel" style="margin-top:13px"><div class="panel-title">تصحیح پاسخ‌ها با هوش مصنوعی</div><p class="panel-desc">پس از پایان پاسخ‌گویی، این دکمه پاسخ‌ها را برای تصحیح به ChatGPT می‌فرستد؛ سپس گزارش را وارد کن تا نمره در درس‌یار ذخیره شود.</p><div class="toolbar" style="margin-top:10px"><button class="btn primary" data-action="request-essay-grade" '+(run.sentForGrading?'disabled':'')+'>درخواست تصحیح از هوش مصنوعی</button></div><div id="essayGradeChatGPTPanel" class="hidden" style="margin-top:12px"><div class="note">تمام سؤال‌ها و جواب‌هایی که در آزمون نوشته‌ای یک‌جا فرستاده می‌شوند؛ در ChatGPT لازم نیست دوباره جواب بدهی. فقط درخواست را ارسال کن، سپس گزارش JSON را برگردان.</div><textarea id="essayGradePromptPreview" rows="5" readonly style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:11px;padding:10px;font:10px/1.7 Tahoma;direction:rtl"></textarea><div class="toolbar" style="margin-top:8px"><button class="btn outline small" data-action="copy-essay-grade-prompt">کپی پرامپت تصحیح</button><a class="btn outline small" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">بازکردن ChatGPT</a></div><label class="field" style="margin-top:10px"><span>پاسخ JSON تصحیح</span><textarea id="essayGradeImport" rows="6" placeholder="JSON نتیجه تصحیح را اینجا بچسبان..." style="width:100%;direction:ltr;text-align:left;font:10px/1.6 Consolas,monospace"></textarea></label><div class="toolbar" style="margin-top:8px"><button class="btn softblue" data-action="paste-essay-grade-response">چسباندن پاسخ کپی‌شده</button><button class="btn primary" data-action="import-essay-grade">ثبت نمره و بازخورد</button></div></div></div>':'';
- return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(q.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+(run.sentForGrading?'در انتظار تصحیح':run.expired?'پایان زمان':fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه')+'</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
+ return '<div class="panel runner-card"><div class="runner-head"><div><span class="pill blue">آزمون '+(mode==='essay'?'تشریحی':'چهارگزینه‌ای')+' در حال اجرا</span><div class="muted" style="font-size:10px;margin-top:5px">'+esc(courseName(q.courseId))+' · سؤال '+fa(run.index+1)+' از '+fa(run.ids.length)+'</div></div><div class="pill amber" id="quizCountdown">'+(run.sentForGrading?'در انتظار تصحیح':run.expired?'پایان زمان':fa(Math.ceil(Math.max(0,run.endsAt-Date.now())/60000))+' دقیقه')+'</div></div><div class="progress"><span style="width:'+(run.index+1)/run.ids.length*100+'%;background:var(--blue)"></span></div><div class="runner-question">'+esc(q.text)+'</div>'+questionBody+'<div class="runner-actions"><button class="btn outline small" data-action="exit-quiz">خروج از آزمون</button><button class="btn outline" data-action="quiz-prev" '+(run.index===0?'disabled':'')+'>سؤال قبلی</button><div class="toolbar">'+(run.index<run.ids.length-1?'<button class="btn primary" data-action="quiz-next">سؤال بعدی ←</button>':'')+'<button class="btn '+(run.index===run.ids.length-1?'primary':'soft')+'" data-action="quiz-submit">'+(mode==='essay'?'پایان آزمون':'پایان و تصحیح')+'</button></div></div></div>'+essayTools;
 }
 
 
@@ -1909,7 +1980,7 @@ document.addEventListener('click',e=>{
  case 'new-exam':newExam();break;case 'edit-exam':newExam(id);break;case 'delete-exam':if(confirm('این امتحان حذف شود؟')){state.exams=state.exams.filter(x=>x.id!==id);save();notify('امتحان حذف شد.')}break;case 'exam-plan':examPlan(id);break;
  case 'new-ai-tool':newAiTool();break;case 'open-ai':{const t=state.aiTools.find(x=>x.id===id);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}case 'delete-ai':if(confirm('این ابزار از فهرست حذف شود؟')){state.aiTools=state.aiTools.filter(x=>x.id!==id);save();notify('لینک حذف شد.')}break;case 'open-ai-selected':{const t=state.aiTools.find(x=>x.id===$('#aiToolSelect').value);if(t)window.open(t.url,'_blank','noopener,noreferrer');break}
  case 'build-prompt':makePrompt();notify('پرامپت آماده شد.');break;case 'copy-prompt':{const p=makePrompt();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(p).then(()=>notify('پرامپت کپی شد.')).catch(()=>notify('متن را از کادر انتخاب و کپی کن.'))}else notify('متن را از کادر انتخاب و کپی کن.');break}
- case 'new-question':newQuestion();break;case 'preview-quiz-package':previewQuizPackage(id);break;case 'back-quiz-packages':$('#quizPackagePreview').classList.add('hidden');renderQuiz();break;case 'start-quiz-package':startQuiz(id);break;case 'generate-quiz-ai':generateQuizWithAI();break;case 'paste-chatgpt-response':pasteChatGPTResponse();break;case 'copy-quiz-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'copy-essay-grade-prompt':if(lastEssayGradePrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastEssayGradePrompt).then(()=>notify('پرامپت تصحیح کپی شد.')).catch(()=>notify('پرامپت را از کادر انتخاب و کپی کن.'));break;case 'paste-essay-grade-response':pasteEssayGradeResponse();break;case 'import-ai-questions':importAIQuestions();break;case 'request-essay-grade':requestEssayGrade();break;case 'import-essay-grade':importEssayGrade();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);for(const pack of state.quizPackages)pack.questionIds=(pack.questionIds||[]).filter(qid=>qid!==id);state.quizPackages=state.quizPackages.filter(pack=>pack.questionIds.length>0);save();notify('سؤال از بانک و بسته آزمون مربوط حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(state.quizRun?.mode==='essay')requestEssayGrade();else if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
+ case 'new-question':newQuestion();break;case 'preview-quiz-package':previewQuizPackage(id);break;case 'back-quiz-packages':$('#quizPackagePreview').classList.add('hidden');renderQuiz();break;case 'start-quiz-package':startQuiz(id);break;case 'generate-quiz-ai':generateQuizWithAI();break;case 'paste-chatgpt-response':pasteChatGPTResponse();break;case 'copy-quiz-prompt':if(lastQuizPrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastQuizPrompt).then(()=>notify('دستور کپی شد.')).catch(()=>notify('دستور را از کادر انتخاب و کپی کن.'));break;case 'copy-essay-grade-prompt':if(lastEssayGradePrompt&&navigator.clipboard?.writeText)navigator.clipboard.writeText(lastEssayGradePrompt).then(()=>notify('پرامپت تصحیح کپی شد.')).catch(()=>notify('پرامپت را از کادر انتخاب و کپی کن.'));break;case 'paste-essay-grade-response':pasteEssayGradeResponse();break;case 'import-ai-questions':importAIQuestions();break;case 'request-essay-grade':requestEssayGrade();break;case 'import-essay-grade':importEssayGrade();break;case 'delete-question':if(confirm('این سؤال حذف شود؟')){state.questions=state.questions.filter(x=>x.id!==id);for(const pack of state.quizPackages)pack.questionIds=(pack.questionIds||[]).filter(qid=>qid!==id);state.quizPackages=state.quizPackages.filter(pack=>pack.questionIds.length>0);save();notify('سؤال از بانک و بسته آزمون مربوط حذف شد.')}break;case 'start-quiz':startQuiz();break;case 'exit-quiz':requestQuizExit();break;case 'resume-paused-quiz':resumePausedQuiz(id);break;case 'delete-paused-quiz':if(confirm('این آزمون متوقف‌شده حذف شود؟')){state.pausedQuizzes=state.pausedQuizzes.filter(x=>String(x.pausedId)!==String(id));save(false);renderQuiz();notify('آزمون متوقف‌شده حذف شد.')}break;case 'quiz-prev':if(state.quizRun&&state.quizRun.index>0){state.quizRun.index--;save();renderQuiz()}break;case 'quiz-next':if(state.quizRun&&state.quizRun.index<state.quizRun.ids.length-1){state.quizRun.index++;save();renderQuiz()}break;case 'quiz-submit':if(state.quizRun?.mode==='essay')requestEssayGrade();else if(confirm('آزمون را تمام و پاسخ‌ها را تصحیح کنیم؟'))submitQuiz(false);break;
  case 'save-profile':{applyProfile({name:$('#profileName').value,grade:$('#profileGrade').value,year:$('#profileYear').value,track:$('#profileTrack').value,goal:$('#profileGoal').value});save();notify('مشخصات و فهرست درس‌ها به‌روزرسانی شد.');break}
  case 'save-timer-settings':if(state.timer.endsAt){notify('برای تغییر طول تایمر، ابتدا آن را مکث کن.');break}state.settings.focus=Math.max(1,Math.min(90,Math.round(+$('#focusLength').value||25)));state.settings.break=Math.max(1,Math.min(30,+$('#breakLength').value||5));state.timer.mode='focus';state.timer.remaining=state.settings.focus*60;state.timer.targetSeconds=state.timer.remaining;state.timer.elapsedSeconds=0;delete state.timer._runStartedAt;save();notify('زمان‌های تمرکز ذخیره شدند.');break;
  case 'apply-focus-custom':{if(state.timer.endsAt){notify('برای تغییر زمان دلخواه، اول تایمر را مکث کن.');break}const value=Number($('#focusCustomMinutes')?.value);if(!Number.isInteger(value)||value<1||value>90){notify('زمان تمرکز باید عدد صحیحی بین ۱ تا ۹۰ دقیقه باشد.');break}setFocusLength(value);notify('زمان تمرکز روی '+fa(value)+' دقیقه تنظیم شد.');break}case 'save-life-entry':{const body=$('#lifeEntryBody').value.trim(),kind=$('#lifeEntryKind').value,title=$('#lifeEntryTitle').value.trim();if(!body){notify('اول چیزی برای ثبت بنویس.');break}state.lifeEntries.unshift({id:uid(),kind,title,body,createdAt:Date.now()});save(false);$('#lifeEntryBody').value='';$('#lifeEntryTitle').value='';renderLifeJournal();notify('نوشته‌ات در دفتر «زندگیم تا اینجا» ذخیره شد.');break}case 'delete-life-entry':if(confirm('این نوشته از دفترت حذف شود؟')){state.lifeEntries=state.lifeEntries.filter(x=>x.id!==id);save(false);renderLifeJournal();notify('نوشته حذف شد.')}break;case 'clear-life-chat':if(confirm('تاریخچه گفت‌وگو از این دستگاه پاک شود؟')){state.lifeChat=[];save(false);renderLifeChat();notify('تاریخچه گفت‌وگو پاک شد.')}break;case 'send-life-chat':sendLifeChatMessage();break;case 'export':exportData();break;case 'import':importData();break;case 'reset':if(confirm('اطلاعات شخصی درس‌یار، تکالیف و امتحان‌ها پاک شود و برنامه اولیه مدرسه بازگردد؟ این کار برگشت‌پذیر نیست.')){localStorage.removeItem('studyflow-pro-v2');localStorage.removeItem('studyflow-data');clearStudyFlowAiSession();studyFlowAiPendingEmail='';schoolTimes=defaultSchoolTimes.map(x=>({...x}));state=loadState();save();notify('اطلاعات شخصی پاک شد و برنامه اولیه بازگشت.')}break;
@@ -1927,6 +1998,12 @@ $('#quizModeFilter').addEventListener('change',renderQuiz);
 if(state.timer.endsAt){if(state.timer.endsAt>Date.now()){clockInterval=setInterval(tickTimer,400)}else tickTimer()}
 checkTimeReminders();if(state.settings.reminders){reminderInterval=setInterval(checkTimeReminders,20000)}else{reminderInterval=setInterval(checkTimeReminders,30000)}
 if(state.quizRun){startQuizClock()}
+window.addEventListener('beforeunload',e=>{
+ if(state.quizRun&&$('#page-quiz')?.classList.contains('active')){e.preventDefault();e.returnValue=''}
+});
+window.addEventListener('pagehide',()=>{
+ if(state.quizRun&&$('#page-quiz')?.classList.contains('active'))pauseActiveQuiz(true);
+});
 let schoolClockRefresh=null;
 function startSchoolClockRefresh(){
  if(schoolClockRefresh)clearInterval(schoolClockRefresh);
@@ -1937,7 +2014,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=62',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=63',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>

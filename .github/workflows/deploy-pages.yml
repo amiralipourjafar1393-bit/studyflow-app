@@ -108,6 +108,21 @@ jobs:
           if missing_courses:
               raise SystemExit("School course catalog is incomplete: " + ", ".join(missing_courses))
 
+          if 'id="pausedQuizPanel"' not in html or 'id="pausedQuizList"' not in html:
+              raise SystemExit("Paused quiz section is missing")
+          if "function pauseActiveQuiz" not in html or "function resumePausedQuiz" not in html:
+              raise SystemExit("Paused quiz save/resume functions are missing")
+          if "run.remainingSeconds=remaining" not in html or "run.endsAt=null" not in html:
+              raise SystemExit("Pausing a quiz must freeze and persist its remaining time")
+          if "run.endsAt=Date.now()+remaining*1000" not in html:
+              raise SystemExit("Resuming a quiz must restart its remaining countdown")
+          if "function requestQuizExit" not in html or "بله، خروج" not in html or "خیر، ادامه آزمون" not in html:
+              raise SystemExit("Quiz exit must require explicit yes/no confirmation")
+          if "requestQuizExit(p);return" not in html or 'data-action="exit-quiz"' not in html:
+              raise SystemExit("Both app navigation and the quiz exit button must confirm before leaving")
+          if "window.addEventListener('pagehide'" not in html or "window.addEventListener('beforeunload'" not in html:
+              raise SystemExit("Browser/tab exit must preserve the paused quiz state")
+
           if "chatgpt.com/?q=" in html:
               raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
           if "quizQuestionMode(q)===mode" not in html or "toLocaleLowerCase('fa')===topic" not in html:
