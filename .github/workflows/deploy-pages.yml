@@ -167,7 +167,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v67" not in sw or "serviceWorker.register('./sw.js?v=67" not in html:
+          if "studyflow-public-v68" not in sw or "serviceWorker.register('./sw.js?v=68" not in html:
               raise SystemExit("Service worker cache and registration must use version 67")
 
           if "chatgpt.com/?q=" in html:
