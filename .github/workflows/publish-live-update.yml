@@ -1,0 +1,129 @@
+name: Publish StudyFlow offline-first live update
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "ai-config.js"
+      - "manifest.webmanifest"
+      - "icon-v72.svg"
+      - "native-app/native-live-update.js"
+      - "native-app/package.json"
+      - "native-app/capacitor.config.json"
+      - ".github/workflows/publish-live-update.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studyflow-live-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish offline-ready web bundle
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install JavaScript dependencies
+        working-directory: native-app
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare offline web bundle
+        working-directory: native-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p www
+          cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg www/
+          rsvg-convert --width=192 --height=192 --output=www/icon-192-v72.png ../icon-v72.svg
+          rsvg-convert --width=512 --height=512 --output=www/icon-512-v72.png ../icon-v72.svg
+          npm run build:live-update
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("www/index.html")
+          html = path.read_text()
+          if "<script src=\"./live-update.js\"></script>" in html:
+              raise SystemExit("Live Update loader was already injected")
+          marker = "</body>"
+          if html.count(marker) != 1:
+              raise SystemExit("Expected exactly one closing body tag")
+          html = html.replace(marker, '<script src="./live-update.js"></script>\n</body>', 1)
+          path.write_text(html)
+          PY
+          test -s www/index.html
+          test -s www/ai-config.js
+          test -s www/live-update.js
+          test -s www/icon-192-v72.png
+          test -s www/icon-512-v72.png
+
+      - name: Build ZIP bundle and checksum
+        working-directory: native-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd www
+          zip -qr ../studyflow-web.zip .
+          cd ..
+          sha256sum studyflow-web.zip | cut -d ' ' -f1 > studyflow-web.sha256
+          test -s studyflow-web.zip
+          test -s studyflow-web.sha256
+
+      - name: Publish self-hosted OTA release
+        working-directory: native-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="studyflow-ota-latest"
+          ZIP="studyflow-web.zip"
+          CHECKSUM="$(cat studyflow-web.sha256)"
+          DOWNLOAD_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/studyflow-web.zip"
+          if ! gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${GITHUB_REPOSITORY}" \
+              --title "StudyFlow Live Update Bundle" \
+              --notes "Self-hosted offline-ready bundle for StudyFlow Android native version 2." \
+              --target "${GITHUB_SHA}"
+          fi
+          gh release upload "$TAG" "$ZIP" --clobber --repo "${GITHUB_REPOSITORY}"
+          python3 - <<'PY'
+          import json, os
+          metadata = {
+              "schemaVersion": 1,
+              "bundleId": os.environ["GITHUB_SHA"],
+              "minimumNativeVersionCode": 2,
+              "artifactType": "zip",
+              "downloadUrl": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/download/studyflow-ota-latest/studyflow-web.zip",
+              "checksum": open("studyflow-web.sha256", encoding="utf-8").read().strip()
+          }
+          with open("update.json", "w", encoding="utf-8") as file:
+              json.dump(metadata, file, separators=(",", ":"))
+          PY
+          gh release edit "$TAG" --repo "${GITHUB_REPOSITORY}" \
+            --title "StudyFlow Live Update Bundle" \
+            --notes-file update.json
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" > release-check.json
+          python3 - <<'PY'
+          import json
+          release = json.load(open("release-check.json", encoding="utf-8"))
+          metadata = json.loads(release["body"])
+          assert release["tag_name"] == "studyflow-ota-latest"
+          assert metadata["bundleId"]
+          assert len(metadata["checksum"]) == 64
+          assert any(asset["name"] == "studyflow-web.zip" for asset in release["assets"])
+          print("Published bundle:", metadata["bundleId"])
+          print("SHA-256:", metadata["checksum"])
+          PY

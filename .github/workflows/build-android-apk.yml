@@ -7,15 +7,11 @@ on:
       - main
     paths:
       - "native-app/**"
-      - "index.html"
-      - "ai-config.js"
-      - "manifest.webmanifest"
-      - "sw.js"
-      - "icon-v72.svg"
       - ".github/workflows/build-android-apk.yml"
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build-apk:
@@ -51,16 +47,53 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
           mkdir -p www assets
-          cp ../index.html ../ai-config.js ../manifest.webmanifest ../sw.js ../icon-v72.svg www/
+          cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg www/
+          rsvg-convert --width=192 --height=192 --output=www/icon-192-v72.png ../icon-v72.svg
+          rsvg-convert --width=512 --height=512 --output=www/icon-512-v72.png ../icon-v72.svg
           sed 's/width="512" height="512"/width="1024" height="1024"/' ../icon-v72.svg > assets/logo.svg
+          npm run build:live-update
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("www/index.html")
+          html = path.read_text()
+          if "<script src=\"./live-update.js\"></script>" in html:
+              raise SystemExit("Live Update loader was already injected")
+          marker = "</body>"
+          if html.count(marker) != 1:
+              raise SystemExit("Expected exactly one closing body tag")
+          html = html.replace(marker, '<script src="./live-update.js"></script>\n</body>', 1)
+          path.write_text(html)
+          PY
           test -s www/index.html
           test -s www/ai-config.js
+          test -s www/live-update.js
           test -s assets/logo.svg
 
       - name: Generate Android project
         working-directory: native-app
         run: npx cap add android
+
+      - name: Set native app version
+        working-directory: native-app
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/build.gradle")
+          text = path.read_text()
+          text, count_code = re.subn(r"versionCode\\s+\\d+", "versionCode 2", text, count=1)
+          text, count_name = re.subn(r"versionName\\s+['\"][^'\"]+['\"]", 'versionName "1.1.0"', text, count=1)
+          if count_code != 1 or count_name != 1:
+              raise SystemExit("Could not set Android versionCode 2 / versionName 1.1.0")
+          path.write_text(text)
+          PY
+          grep -q 'applicationId "com.studyflow.app"' android/app/build.gradle
+          grep -q 'versionCode 2' android/app/build.gradle
+          grep -q 'versionName "1.1.0"' android/app/build.gradle
 
       - name: Generate native app icon
         working-directory: native-app
@@ -74,30 +107,53 @@ jobs:
         working-directory: native-app/android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Verify APK
+      - name: Verify APK and signing continuity
         working-directory: native-app
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
+          mkdir -p previous-apk
+          gh run download 51822859095 --repo "${GITHUB_REPOSITORY}" --name studyflow-android-apk --dir previous-apk
+          OLD_APK="previous-apk/app-debug.apk"
+          test -s "$OLD_APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+          test -x "$APKSIGNER"
+          OLD_CERT="$("$APKSIGNER" verify --print-certs "$OLD_APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+          NEW_CERT="$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+          test -n "$OLD_CERT"
+          test -n "$NEW_CERT"
+          echo "Existing APK signer: $OLD_CERT"
+          echo "New APK signer:      $NEW_CERT"
+          if [ "$OLD_CERT" != "$NEW_CERT" ]; then
+            echo "::error::The new APK is not signed with the certificate of the installed StudyFlow 1.0.0 app. It must not be offered as an in-place update."
+            exit 1
+          fi
           echo "APK size: $(du -h "$APK" | cut -f1)"
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: studyflow-android-apk
+          name: studyflow-android-apk-v1.1.0
           path: native-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
 
       - name: Publish direct APK download
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          gh release create studyflow-android-v1.0.0 \
-            native-app/android/app/build/outputs/apk/debug/app-debug.apk \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "StudyFlow Android v1.0.0" \
-            --notes "First installable Android build of StudyFlow. Download StudyFlow.apk and install it on Android." \
-            --target "${GITHUB_SHA}"
+          set -euo pipefail
+          TAG="studyflow-android-v1.1.0"
+          APK="native-app/android/app/build/outputs/apk/debug/app-debug.apk"
+          if ! gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${GITHUB_REPOSITORY}" \
+              --title "StudyFlow Android v1.1.0" \
+              --notes "StudyFlow Android app with offline-first live updates. Download StudyFlow.apk and install over StudyFlow 1.0.0." \
+              --target "${GITHUB_SHA}"
+          fi
+          gh release upload "$TAG" "$APK#StudyFlow.apk" --clobber --repo "${GITHUB_REPOSITORY}"

@@ -4,5 +4,14 @@
   "webDir": "www",
   "server": {
     "androidScheme": "https"
+  },
+  "plugins": {
+    "LiveUpdate": {
+      "autoBlockRolledBackBundles": true,
+      "autoDeleteBundles": true,
+      "autoUpdateStrategy": "none",
+      "httpTimeout": 120000,
+      "readyTimeout": 15000
+    }
   }
 }

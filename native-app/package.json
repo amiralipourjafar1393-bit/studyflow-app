@@ -1,18 +1,21 @@
 {
   "name": "studyflow-android",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Native Android wrapper for StudyFlow",
   "scripts": {
     "android:sync": "cap sync android",
-    "android:build": "cd android && ./gradlew assembleDebug"
+    "android:build": "cd android && ./gradlew assembleDebug",
+    "build:live-update": "esbuild native-live-update.js --bundle --platform=browser --format=iife --target=es2020 --outfile=www/live-update.js"
   },
   "dependencies": {
     "@capacitor/android": "8.7.2",
-    "@capacitor/core": "8.7.2"
+    "@capacitor/core": "8.7.2",
+    "@capawesome/capacitor-live-update": "8.9.0"
   },
   "devDependencies": {
     "@capacitor/assets": "4.0.0",
-    "@capacitor/cli": "8.7.2"
+    "@capacitor/cli": "8.7.2",
+    "esbuild": "0.25.5"
   }
 }

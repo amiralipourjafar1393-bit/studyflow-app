@@ -1,18 +1,25 @@
 # StudyFlow Android app
 
-This folder contains the Capacitor wrapper used to package the StudyFlow web app as an installable Android APK.
+This folder contains the Capacitor Android wrapper for StudyFlow.
+
+## Online updates with offline support
+
+The installed APK includes a complete local copy of StudyFlow. When the app has internet access, it checks the public GitHub release `studyflow-ota-latest`, downloads a web bundle, verifies its SHA-256 checksum, and stores it on the device. The downloaded bundle is selected for the next app launch; the app does not interrupt a study session by reloading mid-session.
+
+When the phone is offline, StudyFlow continues using the last installed local bundle. A fresh installation's bundled version also works offline before its first update. HTML, CSS, and JavaScript changes can be delivered this way. Native changes, such as adding or changing Capacitor plugins, require a new APK.
+
+The native app deliberately does not register the website's PWA service worker. Capacitor Live Update manages local web bundles and rollback instead.
+
+## User data
+
+The app keeps its normal local StudyFlow storage. Live updates only replace the web asset bundle; they do not clear the app's localStorage. Keep a backup under **Settings → Download backup** before installing a new APK or making major changes.
 
 ## Build
 
-The GitHub Actions workflow `.github/workflows/build-android-apk.yml` creates an Android debug APK from the current repository web files. The app bundles the web UI locally inside the APK; it is not a Chrome home-screen shortcut.
-
-## Data migration
-
-The installed Android app has its own local storage, separate from the website/Chrome. Before first use, export a backup in the website under **Settings → Download backup**. Install the APK, open StudyFlow, then use **Settings → Restore data** to import that backup. Keep the website and its backup until the migration is confirmed.
-
-## Build details
+The workflow `.github/workflows/build-android-apk.yml` builds the APK. The workflow `.github/workflows/publish-live-update.yml` publishes a self-hosted OTA bundle to the public GitHub release. No Capawesome Cloud account is required.
 
 - App ID: `com.studyflow.app`
 - Display name: `درس‌یار`
 - Capacitor: `8.7.2`
-- Minimum Android API: 26 (Android 8.0)
+- Live Update plugin: `8.9.0`
+- Native version code: `2`
