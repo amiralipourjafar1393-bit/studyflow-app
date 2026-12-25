@@ -1,0 +1,8 @@
+{
+  "appId": "com.studyflow.app",
+  "appName": "درس‌یار",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
