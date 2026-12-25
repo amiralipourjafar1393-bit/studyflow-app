@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=73">
+<link rel="manifest" href="manifest.webmanifest?v=74">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -42,6 +42,7 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
   html{scroll-padding-bottom:110px;-webkit-text-size-adjust:100%}
   body{font-size:15px;line-height:1.85}
   main{padding:15px 14px calc(108px + env(safe-area-inset-bottom))}
+  main{padding-top:calc(15px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)))}
   .topbar{gap:9px;margin-bottom:16px;align-items:flex-start}
   .top-title{font-size:19px;line-height:1.5}
   .top-sub{font-size:11px;line-height:1.7}
@@ -2138,7 +2139,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=73',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=74',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>

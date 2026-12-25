@@ -181,7 +181,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v73" not in sw or "serviceWorker.register('./sw.js?v=73" not in html:
+          if "studyflow-public-v74" not in sw or "serviceWorker.register('./sw.js?v=74" not in html:
               raise SystemExit("Service worker cache and registration must use version 73")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -210,6 +210,8 @@ jobs:
           references = set(re.findall(r"var\(--([\w-]+)", css))
           if "panel" in references and "panel" not in declarations:
               raise SystemExit("Missing --panel theme token")
+          if "var(--safe-area-inset-top" not in html or "padding-top:calc(15px + max(" not in html:
+              raise SystemExit("Mobile layout must respect the Android status-bar safe area")
 
           cache = re.search(r'const CACHE_NAME = "studyflow-public-v(\d+)"', sw)
           registration = re.search(r"serviceWorker.register\(['\"]\./sw\.js\?v=(\d+)", html)
