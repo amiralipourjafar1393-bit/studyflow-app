@@ -1,12 +1,12 @@
-const CACHE_NAME = "studyflow-public-v69";
+const CACHE_NAME = "studyflow-public-v70";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./ai-config.js",
-  "./manifest.webmanifest",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./manifest.webmanifest?v=70",
+  "./icon-v70.svg",
+  "./icon-192-v70.png",
+  "./icon-512-v70.png"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(

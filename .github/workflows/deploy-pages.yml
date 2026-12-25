@@ -24,14 +24,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p site
-          cp index.html ai-config.js manifest.webmanifest sw.js icon.svg site/
-          base64 --decode .build/icon-192.png.b64 > site/icon-192.png
-          base64 --decode .build/icon-512.png.b64 > site/icon-512.png
-          test "$(wc -c < site/icon-192.png)" -gt 500
-          test "$(wc -c < site/icon-512.png)" -gt 1000
+          cp index.html ai-config.js manifest.webmanifest sw.js icon-v70.svg site/
+          base64 --decode .build/icon-192.png.b64 > site/icon-192-v70.png
+          base64 --decode .build/icon-512.png.b64 > site/icon-512-v70.png
+          test "$(wc -c < site/icon-192-v70.png)" -gt 500
+          test "$(wc -c < site/icon-512-v70.png)" -gt 1000
           test -s site/index.html
           test -s site/manifest.webmanifest
           test -s site/sw.js
+          test -s site/icon-v70.svg
       - name: Validate frontend JavaScript
         shell: bash
         run: |
@@ -169,8 +170,8 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v69" not in sw or "serviceWorker.register('./sw.js?v=69" not in html:
-              raise SystemExit("Service worker cache and registration must use version 69")
+          if "studyflow-public-v70" not in sw or "serviceWorker.register('./sw.js?v=70" not in html:
+              raise SystemExit("Service worker cache and registration must use version 70")
 
           if "chatgpt.com/?q=" in html:
               raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")

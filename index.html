@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest?v=70">
+<link rel="icon" href="icon-v70.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
 :root{--panel:var(--paper);--bg:#f4f6fb;--paper:#fff;--paper2:#f8f9fd;--ink:#17213a;--muted:#75819b;--line:#e7ebf3;--nav:#111d38;--nav2:#1d2c50;--accent:#24bba8;--accent2:#dff8f3;--blue:#667eea;--blue2:#edf0ff;--amber:#e6a84b;--amber2:#fff5e3;--rose:#de718b;--rose2:#fff0f3;--purple:#8e7ada;--purple2:#f1edff;--shadow:0 12px 32px rgba(27,42,78,.07);--r:19px;--accent-ink:#073c38}
@@ -2108,7 +2108,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=69',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=70',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
