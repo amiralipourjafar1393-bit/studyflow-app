@@ -234,7 +234,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p www "${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}"
-          cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg ../sw.js www/
+          cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg www/
           cp ../site/icon-192-v72.png ../site/icon-512-v72.png www/
           npm run build:live-update
           python3 - <<'PY'
@@ -247,7 +247,7 @@ jobs:
           marker = "</body>"
           if html.count(marker) != 1:
               raise SystemExit("Expected exactly one closing body tag")
-          path.write_text(html.replace(marker, loader + "\\n</body>", 1), encoding="utf-8")
+          path.write_text(html.replace(marker, loader + "\n</body>", 1), encoding="utf-8")
           PY
           node --check www/live-update.js
           test -s www/index.html
@@ -260,7 +260,7 @@ jobs:
           cd ..
           ZIP="${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}/studyflow-web.zip"
           CHECKSUM="$(sha256sum "$ZIP" | cut -d ' ' -f1)"
-          python3 - <<'PY'
+          BUNDLE_CHECKSUM="$CHECKSUM" python3 - <<'PY'
           import json, os
           from pathlib import Path
           sha = os.environ["GITHUB_SHA"]
