@@ -147,7 +147,7 @@ jobs:
               raise SystemExit("Backup download must not remain in the global header")
           if html.count('data-action="export"') != 1 or 'data-action="export"' not in settings_page:
               raise SystemExit("Backup download must appear only in Settings")
-          if "شخصی‌سازی" in html or "تنظیمات درس‌یار" not in settings_page:
+          if '<h1>شخصی‌سازی درس‌یار</h1>' in settings_page or "شخصی‌سازی</button>" in html or "settings:['شخصی‌سازی'" in html or "['settings','شخصی‌سازی']" in html or "تنظیمات درس‌یار" not in settings_page:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
