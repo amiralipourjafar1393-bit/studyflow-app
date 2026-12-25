@@ -15,7 +15,7 @@ on:
       - ".github/workflows/build-android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -90,3 +90,14 @@ jobs:
           path: native-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create studyflow-android-v1.0.0 \
+            native-app/android/app/build/outputs/apk/debug/app-debug.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "StudyFlow Android v1.0.0" \
+            --notes "First installable Android build of StudyFlow. Download StudyFlow.apk and install it on Android." \
+            --target "${GITHUB_SHA}"
