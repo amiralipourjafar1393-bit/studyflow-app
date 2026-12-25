@@ -1,4 +1,5 @@
 name: Deploy StudyFlow to GitHub Pages
+# Publishes the current native installer from downloads/StudyFlow.apk when present.
 on:
   push:
     branches: [main]
