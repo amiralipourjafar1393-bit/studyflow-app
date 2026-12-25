@@ -28,7 +28,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -37,9 +37,9 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools platforms;android-37"
+          packages: "platform-tools platforms;android-36"
           accept-android-sdk-licenses: true
 
       - name: Install JavaScript dependencies

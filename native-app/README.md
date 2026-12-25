@@ -14,5 +14,5 @@ The installed Android app has its own local storage, separate from the website/C
 
 - App ID: `com.studyflow.app`
 - Display name: `درس‌یار`
-- Capacitor: `9.2.1`
+- Capacitor: `8.7.2`
 - Minimum Android API: 26 (Android 8.0)
