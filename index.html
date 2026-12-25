@@ -1943,7 +1943,7 @@ function promptTemplates(){
 }
 function makePrompt(){promptText=promptTemplates();$('#promptPreview').textContent=promptText;return promptText}
 
-function showMore(){openModal('بخش‌های دیگر درس‌یار',`<div class="more-menu-grid">${[['life','آروم شو'],['beyond','فراتر از خودم'],['time','کنترل زمان'],['exams','امتحان‌ها'],['focus','اتاق تمرکز'],['subjects','درس‌ها و مباحث'],['ai','ابزارهای هوش مصنوعی'],['progress','گزارش پیشرفت'],['settings','شخصی‌سازی']].map(([p,n])=>`<button type="button" class="btn outline block" data-more-page="${p}">${n}</button>`).join('')}</div>`,()=>true,'بستن')}
+function showMore(){openModal('بخش‌های دیگر درس‌یار',`<div class="more-menu-grid">${[['life','آروم شو'],['beyond','فراتر از خودم'],['time','کنترل زمان'],['exams','امتحان‌ها'],['quiz','بانک سؤال و آزمون'],['focus','اتاق تمرکز'],['subjects','درس‌ها و مباحث'],['ai','ابزارهای هوش مصنوعی'],['progress','گزارش پیشرفت'],['settings','شخصی‌سازی']].map(([p,n])=>`<button type="button" class="btn outline block" data-more-page="${p}">${n}</button>`).join('')}</div>`,()=>true,'بستن')}
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DarsYar-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('فایل پشتیبان آماده شد.')}
 function importData(){$('#importFile').click()}
 $('#importFile').addEventListener('change',async e=>{
@@ -2020,7 +2020,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=65',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=66',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>

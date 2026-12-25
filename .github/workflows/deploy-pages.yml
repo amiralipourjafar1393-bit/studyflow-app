@@ -137,6 +137,8 @@ jobs:
               raise SystemExit("The quiz shortcut must not appear in the More menu")
           if "['exams','امتحان‌ها']" not in more_menu:
               raise SystemExit("The exams shortcut must remain in the More menu")
+          if "['quiz','بانک سؤال و آزمون']" not in more_menu:
+              raise SystemExit("The quiz shortcut must remain in the More menu")
           if 'data-action="resume-paused-quiz"' not in html:
               raise SystemExit("Paused quiz resume must remain available in the quiz center")
 
