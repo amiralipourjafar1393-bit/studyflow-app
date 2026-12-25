@@ -219,6 +219,10 @@ jobs:
               raise SystemExit("Beyond page book-finder prompt controls are missing")
           if "function buildBeyondBookPrompt()" not in html or "ISBN" not in html or "منبع معتبر و به‌روز" not in html:
               raise SystemExit("Book-finder prompt must request verifiable book details and reliable sources")
+          if "replace(/\\s+/g" not in html or "replace(/\\s+(?:من|درس‌یار)$/" not in html:
+              raise SystemExit("Repeated page title matching must normalize whitespace and trailing page labels")
+          if "'\\n\\n'+" not in html:
+              raise SystemExit("Book-finder prompt must be formatted with readable line breaks")
 
           cache = re.search(r'const CACHE_NAME = "studyflow-public-v(\d+)"', sw)
           registration = re.search(r"serviceWorker.register\(['\"]\./sw\.js\?v=(\d+)", html)
