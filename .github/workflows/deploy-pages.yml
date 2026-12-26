@@ -224,7 +224,7 @@ jobs:
           if "function buildBeyondBookPrompt()" not in html or "ISBN" not in html or "منبع معتبر و به‌روز" not in html:
               raise SystemExit("Book-finder prompt must request verifiable book details and reliable sources")
           package_start = html.find("function ensureAutomaticQuestionPackages(){")
-          package_end = html.find("\\nfunction newQuestion(", package_start)
+          package_end = html.find("function newQuestion(", package_start + 1)
           if package_start < 0 or package_end < 0:
               raise SystemExit("Automatic question package function is missing")
           package_logic = html[package_start:package_end]
