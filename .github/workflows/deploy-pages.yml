@@ -182,7 +182,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v86" not in sw or "serviceWorker.register('./sw.js?v=86" not in html:
+          if "studyflow-public-v87" not in sw or "serviceWorker.register('./sw.js?v=86" not in html:
               raise SystemExit("Service worker cache and registration must use version 75")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -192,7 +192,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=86" not in sw or "manifest.webmanifest?v=86" not in html:
+          if "manifest.webmanifest?v=87" not in sw or "manifest.webmanifest?v=87" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
@@ -218,6 +218,13 @@ jobs:
               raise SystemExit("Mobile layout must use one effective safe-area-aware top padding rule")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
+          settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
+          if 'data-action="settings-back"' in settings_page or "settingsReturnPage" in html or "case 'settings-back':" in html:
+              raise SystemExit("The Settings page must not show the removed return button or its unused handler")
+          if "function examCountdownText(date)" not in html or "examCountdownText(e.date)" not in html or "examCountdownText(upcoming.date)" not in html:
+              raise SystemExit("Exam countdowns must appear in both the exam list and dashboard")
+          if "امروز" not in html or "روز از امتحان گذشته" not in html:
+              raise SystemExit("Exam countdown must distinguish today, upcoming, and past exams")
           beyond_page = html[html.index('id="page-beyond"'):html.index('id="page-settings"')]
           if 'id="beyondBookPromptPreview"' not in beyond_page or 'data-action="build-beyond-book-prompt"' not in beyond_page or 'data-action="copy-beyond-book-prompt"' not in beyond_page:
               raise SystemExit("Beyond page book-finder prompt controls are missing")
