@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=85">
+<link rel="manifest" href="manifest.webmanifest?v=86">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -42,7 +42,6 @@ body.dark{--bg:#0e172b;--paper:#17243d;--paper2:#1b2a46;--ink:#e7edf8;--muted:#a
   html{scroll-padding-bottom:110px;-webkit-text-size-adjust:100%}
   body{font-size:15px;line-height:1.85}
   main{padding:15px 14px calc(108px + env(safe-area-inset-bottom))}
-  main{padding-top:calc(40px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)))}
   main{padding-top:calc(15px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)))}
   .topbar{gap:9px;margin-bottom:16px;align-items:flex-start}
   .top-title{font-size:19px;line-height:1.5}
@@ -1052,7 +1051,7 @@ function gradeForm(id=null,courseId=''){
   save();notify(g?'نمره ویرایش شد.':'نمره ثبت شد و با امتحان قبلی مقایسه شد.');
  });
 }
-function showGradeHistory(courseId){const c=state.courses.find(x=>x.id===courseId);if(!c)return;const arr=gradeRecords(courseId).slice().reverse();openModal('تاریخچه نمره‌های '+c.name,arr.length?arr.map((g,i)=>{const delta=i<arr.length-1?gradePercent(g)-gradePercent(arr[i+1]):null;return `<div class="grade-history-item"><div><b>${fa(g.score)} از ${fa(g.maxScore||20)}</b><small>${g.date?dateLabel(g.date):'بدون تاریخ'} · ${fa(Math.round(gradePercent(g)))}٪</small></div><span>${delta===null?'اولین نمره':delta>0?'▲ '+fa(delta.toFixed(1))+'٪':delta<0?'▼ '+fa(Math.abs(delta).toFixed(1))+'٪':'بدون تغییر'}</span><button class="mini-btn" data-action="edit-grade" data-id="${g.id}">✎</button><button class="mini-btn" data-action="delete-grade" data-id="${g.id}">×</button></div>`}).join(''):'<div class="empty">برای این درس هنوز نمره‌ای ثبت نشده است.</div>',()=>true,'بستن')}
+function showGradeHistory(courseId){const c=state.courses.find(x=>x.id===courseId);if(!c)return;const arr=gradeRecords(courseId).slice().reverse();openModal('تاریخچه نمره‌های '+c.name,arr.length?arr.map((g,i)=>{const delta=i<arr.length-1?gradePercent(g)-gradePercent(arr[i+1]):null;return `<div class="grade-history-item"><div><b>${fa(g.score)} از ${fa(g.maxScore||20)}</b><small>${g.date?dateLabel(g.date):'بدون تاریخ'} · ${fa(Math.round(gradePercent(g)))}٪</small></div><span>${delta===null?'اولین نمره':delta>0?'▲ '+fa(delta.toFixed(1))+'٪':delta<0?'▼ '+fa(Math.abs(delta).toFixed(1))+'٪':'بدون تغییر'}</span><button type="button" class="mini-btn" data-action="edit-grade" data-id="${g.id}">✎</button><button type="button" class="mini-btn" data-action="delete-grade" data-id="${g.id}">×</button></div>`}).join(''):'<div class="empty">برای این درس هنوز نمره‌ای ثبت نشده است.</div>',()=>true,'بستن')}
 function renderCoursesLegacyPlaceholder(){}
 function renderTasks(){const f=$('#taskFilter')?.value||'open',cf=$('#taskCourseFilter')?.value||'all';let arr=state.tasks.filter(t=>(f==='all'||(f==='open'?!t.done:t.done))&&(cf==='all'||t.courseId===cf)).sort((a,b)=>(a.done-b.done)||(a.due||'9999').localeCompare(b.due||'9999'));$('#taskList').innerHTML=arr.length?arr.map(t=>{const late=t.due&&t.due<today()&&!t.done;return `<div class="data-row"><button class="check ${t.done?'done':''}" data-action="toggle-task" data-id="${t.id}" title="تغییر وضعیت">✓</button><div class="grow"><strong style="${t.done?'text-decoration:line-through;opacity:.55':''}">${esc(t.title)}</strong><small>${esc(courseName(t.courseId))} · ${t.due?'مهلت: '+dateLabel(t.due):'بدون مهلت'}${t.note?' · '+esc(t.note):''}${t.estimate?' · حدود '+fa(t.estimate)+' دقیقه':''}</small></div><span class="pill ${late?'rose':t.priority==='زیاد'?'amber':''}">${late?'عقب‌افتاده':esc(t.priority||'معمولی')}</span><button class="mini-btn" data-action="edit-task" data-id="${t.id}" title="ویرایش">✎</button><button class="mini-btn" data-action="delete-task" data-id="${t.id}" title="حذف">×</button></div>`}).join(''):'<div class="empty"><span class="empty-ico">🗒️</span>در این فهرست کاری نیست. یک تکلیف ثبت کن.</div>'}
 function renderExams(){
@@ -2227,7 +2226,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=85',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=86',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>

@@ -182,7 +182,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v85" not in sw or "serviceWorker.register('./sw.js?v=85" not in html:
+          if "studyflow-public-v86" not in sw or "serviceWorker.register('./sw.js?v=86" not in html:
               raise SystemExit("Service worker cache and registration must use version 75")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -192,7 +192,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=85" not in sw or "manifest.webmanifest?v=85" not in html:
+          if "manifest.webmanifest?v=86" not in sw or "manifest.webmanifest?v=86" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
@@ -203,16 +203,19 @@ jobs:
               raise SystemExit("Randomized tests must respect the selected subject and topic")
           if "const hasSelected=g.selected!==null" not in html:
               raise SystemExit("Unanswered multiple-choice questions must remain unanswered in result details")
-          if "const key=JSON.stringify([courseId,mode]);" not in html:
-              raise SystemExit("Unassigned questions must be auto-packaged by course and type, across topics")
+          grade_history = html[html.index("function showGradeHistory("):html.index("function renderCoursesLegacyPlaceholder()")]
+          if '<button type="button" class="mini-btn" data-action="edit-grade"' not in grade_history or '<button type="button" class="mini-btn" data-action="delete-grade"' not in grade_history:
+              raise SystemExit("Grade-history modal controls must not submit the surrounding modal form")
+          if "const key=JSON.stringify([String(q.courseId||pack.courseId||''),quizQuestionMode(q),String(q.topic||'').trim().toLocaleLowerCase('fa')])" not in html:
+              raise SystemExit("Unassigned questions must retain the original course, type and topic grouping")
 
           css = "\n".join(re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", html, re.I))
           declarations = set(re.findall(r"--([\w-]+)\s*:", css))
           references = set(re.findall(r"var\(--([\w-]+)", css))
           if "panel" in references and "panel" not in declarations:
               raise SystemExit("Missing --panel theme token")
-          if "var(--safe-area-inset-top" not in html or "padding-top:calc(40px + max(" not in html:
-              raise SystemExit("Mobile layout must respect the Android status-bar safe area")
+          if "var(--safe-area-inset-top" not in html or "padding-top:calc(15px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)))" not in html or "padding-top:calc(40px + max(" in html:
+              raise SystemExit("Mobile layout must use one effective safe-area-aware top padding rule")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
           beyond_page = html[html.index('id="page-beyond"'):html.index('id="page-settings"')]
