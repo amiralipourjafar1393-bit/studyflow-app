@@ -122,8 +122,9 @@ jobs:
               raise SystemExit("Native Gregorian date inputs must not be used; keep date entry Jalali")
           if "data-jalali-date" not in html or "jalaliDateToISO" not in html:
               raise SystemExit("Jalali date entry and conversion are missing")
-          if "const active=$('.page').find(" in html or "const active=$$('.page').find(" not in html:
-              raise SystemExit("More-menu settings navigation must search the complete page list")
+          more_dispatch = html[html.index("const morePage=e.target.closest('[data-more-page]')"):html.index("const b=e.target.closest", html.index("const morePage=e.target.closest('[data-more-page]')"))]
+          if "closeModal();go(p);return" not in more_dispatch:
+              raise SystemExit("More-menu navigation must close its menu and open the selected page")
           beyond = html[html.index("function renderBeyond()"):html.index("function beyondSubjectOptions")]
           if "parseDate(x.date)" not in beyond:
               raise SystemExit("Beyond study history must show the selected study date")
@@ -182,7 +183,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v87" not in sw or "serviceWorker.register('./sw.js?v=86" not in html:
+          if "studyflow-public-v87" not in sw or "serviceWorker.register('./sw.js?v=87" not in html:
               raise SystemExit("Service worker cache and registration must use version 75")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
