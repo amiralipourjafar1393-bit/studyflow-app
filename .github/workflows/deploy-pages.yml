@@ -193,7 +193,13 @@ jobs:
           if "schoolDefaultsVersion||0)<9" not in html:
               raise SystemExit("Existing saved school schedules will not receive the new corrections")
 
-          if "studyflow-public-v89" not in sw or "serviceWorker.register('./sw.js?v=89" not in html:
+
+          if "illustrated-navigation-icons-v2" not in html or html.count("<svg viewBox=\"0 0 48 48\"") < 16:
+              raise SystemExit("Custom illustrated navigation icons are missing")
+          if re.search(r'<span class="nav-ico"[^>]*>[^<]*[\U0001F300-\U0001FAFF]', html):
+              raise SystemExit("Emoji-only navigation icons must not remain")
+
+          if "studyflow-public-v90" not in sw or "serviceWorker.register('./sw.js?v=90" not in html:
               raise SystemExit("Service worker cache and registration must use version 88")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -203,7 +209,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=89" not in sw or "manifest.webmanifest?v=89" not in html:
+          if "manifest.webmanifest?v=90" not in sw or "manifest.webmanifest?v=90" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
