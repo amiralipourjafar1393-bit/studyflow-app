@@ -203,8 +203,8 @@ jobs:
               raise SystemExit("Randomized tests must respect the selected subject and topic")
           if "const hasSelected=g.selected!==null" not in html:
               raise SystemExit("Unanswered multiple-choice questions must remain unanswered in result details")
-          if "quizQuestionMode(q),String(q.topic||'').trim().toLocaleLowerCase('fa')" not in html:
-              raise SystemExit("Automatic packages must be separated by topic")
+          if "const key=JSON.stringify([courseId,mode,topic.toLocaleLowerCase('fa')])" not in html:
+              raise SystemExit("Unassigned questions must be auto-packaged by course, type and topic")
 
           css = "\n".join(re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", html, re.I))
           declarations = set(re.findall(r"--([\w-]+)\s*:", css))
