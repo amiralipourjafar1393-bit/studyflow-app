@@ -1,9 +1,9 @@
-const CACHE_NAME = "studyflow-public-v80";
+const CACHE_NAME = "studyflow-public-v81";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./ai-config.js",
-  "./manifest.webmanifest?v=80",
+  "./manifest.webmanifest?v=81",
   "./icon-v72.svg",
   "./icon-192-v72.png",
   "./icon-512-v72.png"
