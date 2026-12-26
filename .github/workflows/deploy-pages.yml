@@ -182,7 +182,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v76" not in sw or "serviceWorker.register('./sw.js?v=76" not in html:
+          if "studyflow-public-v77" not in sw or "serviceWorker.register('./sw.js?v=77" not in html:
               raise SystemExit("Service worker cache and registration must use version 75")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -192,7 +192,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=76" not in sw or "manifest.webmanifest?v=76" not in html:
+          if "manifest.webmanifest?v=77" not in sw or "manifest.webmanifest?v=77" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
@@ -220,6 +220,14 @@ jobs:
               raise SystemExit("Beyond page book-finder prompt controls are missing")
           if "function buildBeyondBookPrompt()" not in html or "ISBN" not in html or "منبع معتبر و به‌روز" not in html:
               raise SystemExit("Book-finder prompt must request verifiable book details and reliable sources")
+          if 'id="beyondBookAnswerKey"' not in html or "beyondBookAnswerKey" not in html:
+              raise SystemExit("Book finder must support answer-key preference")
+          if "روش جست‌وجوی چندمرحله‌ای" not in html or "فهرست مطالب" not in html or "نمونه‌صفحه" not in html:
+              raise SystemExit("Book finder must use multi-step search and compare actual contents")
+          if "بهترین کتاب برای شروع" not in html or "بهترین کتاب اصلی" not in html or "مسیر مطالعه" not in html:
+              raise SystemExit("Book finder must provide a ranked learning path")
+          if "اولویت من دسترسی آسان و در صورت امکان رایگان است" not in html:
+              raise SystemExit("Book finder must prioritize easy and free access without fabricated links")
           if 'id="nativeUpdateCard"' not in html or 'data-action="check-native-updates"' not in html:
               raise SystemExit("Native update status card and manual check action are missing")
           if "function renderNativeUpdateStatus(payload)" not in html or "studyflow-native-update-status" not in html:
