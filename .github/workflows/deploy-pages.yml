@@ -66,6 +66,7 @@ jobs:
 
           html = Path("site/index.html").read_text(encoding="utf-8")
           sw = Path("site/sw.js").read_text(encoding="utf-8")
+          live = Path("native-app/native-live-update.js").read_text(encoding="utf-8")
           manifest = json.loads(Path("site/manifest.webmanifest").read_text(encoding="utf-8"))
 
           class PageParser(HTMLParser):
@@ -181,7 +182,7 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v75" not in sw or "serviceWorker.register('./sw.js?v=75" not in html:
+          if "studyflow-public-v76" not in sw or "serviceWorker.register('./sw.js?v=76" not in html:
               raise SystemExit("Service worker cache and registration must use version 75")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -191,7 +192,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=75" not in sw or "manifest.webmanifest?v=75" not in html:
+          if "manifest.webmanifest?v=76" not in sw or "manifest.webmanifest?v=76" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
@@ -219,6 +220,18 @@ jobs:
               raise SystemExit("Beyond page book-finder prompt controls are missing")
           if "function buildBeyondBookPrompt()" not in html or "ISBN" not in html or "منبع معتبر و به‌روز" not in html:
               raise SystemExit("Book-finder prompt must request verifiable book details and reliable sources")
+          if 'id="nativeUpdateCard"' not in html or 'data-action="check-native-updates"' not in html:
+              raise SystemExit("Native update status card and manual check action are missing")
+          if "function renderNativeUpdateStatus(payload)" not in html or "studyflow-native-update-status" not in html:
+              raise SystemExit("Native update status display is missing")
+          if "studyflow-native-live-update-last-check-v2" not in live or "studyflow-force-live-update" not in live:
+              raise SystemExit("Live updater must support forced checks and a refreshed check interval")
+          if "Cache-Control" not in live or "responseType: 'json'" not in live:
+              raise SystemExit("Live updater must request uncached JSON metadata")
+          if "navigator.onLine" in live:
+              raise SystemExit("Native update checks must not be blocked by online-state hints")
+          if "scheduleRetry()" not in live or "publishStatus('downloaded'" not in live:
+              raise SystemExit("Live updater must retry failures and report downloaded updates")
           if "replace(/\\s+/g" not in html or "replace(/\\s+(?:من|درس‌یار)$/" not in html:
               raise SystemExit("Repeated page title matching must normalize whitespace and trailing page labels")
           if "'\\n\\n'+" not in html:

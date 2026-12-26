@@ -4,10 +4,29 @@ import { LiveUpdate } from '@capawesome/capacitor-live-update';
 const UPDATE_MANIFEST_URL = 'https://amiralipourjafar1393-bit.github.io/studyflow-app/native-update.json';
 const UPDATE_BASE_URL = 'https://amiralipourjafar1393-bit.github.io/studyflow-app/native-updates/';
 const NATIVE_VERSION_CODE = 2;
-const CHECK_KEY = 'studyflow-native-live-update-last-check';
-const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
+const CHECK_KEY = 'studyflow-native-live-update-last-check-v2';
+const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 let updateCheckPromise = null;
 let appReady = false;
+let retryTimer = null;
+let retryAttempts = 0;
+
+function publishStatus(state, message, extra = {}) {
+  const payload = { state, message, checkedAt: Date.now(), ...extra };
+  try { localStorage.setItem('studyflow-native-update-status-v2', JSON.stringify(payload)); } catch {}
+  window.dispatchEvent(new CustomEvent('studyflow-native-update-status', { detail: payload }));
+}
+
+function scheduleRetry() {
+  if (retryTimer || retryAttempts >= 3) return;
+  const delays = [10000, 30000, 60000];
+  const delay = delays[retryAttempts] || 60000;
+  retryAttempts += 1;
+  retryTimer = window.setTimeout(() => {
+    retryTimer = null;
+    void checkForUpdates(true);
+  }, delay);
+}
 
 function markCheckTime() {
   try {
@@ -27,10 +46,11 @@ function shouldCheck(force) {
 
 async function fetchLatestMetadata() {
   const response = await CapacitorHttp.get({
-    url: UPDATE_MANIFEST_URL,
-    headers: { Accept: 'application/json' },
-    connectTimeout: 15000,
-    readTimeout: 15000
+    url: UPDATE_MANIFEST_URL + '?t=' + Date.now(),
+    headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    responseType: 'json',
+    connectTimeout: 20000,
+    readTimeout: 20000
   });
   if (response.status !== 200) {
     throw new Error('Update manifest request failed: ' + response.status);
@@ -61,20 +81,30 @@ async function fetchLatestMetadata() {
 }
 
 async function checkForUpdates(force = false) {
-  if (!appReady || !navigator.onLine || !shouldCheck(force)) return;
+  if (!appReady || !shouldCheck(force)) return;
   if (updateCheckPromise) return updateCheckPromise;
   updateCheckPromise = (async () => {
+    publishStatus('checking', 'در حال بررسی نسخهٔ تازهٔ درس‌یار...');
     try {
       const metadata = await fetchLatestMetadata();
       const current = await LiveUpdate.getCurrentBundle();
       const next = await LiveUpdate.getNextBundle();
-      if (current.bundleId === metadata.bundleId || next.bundleId === metadata.bundleId) {
+      if (current.bundleId === metadata.bundleId) {
         markCheckTime();
+        retryAttempts = 0;
+        publishStatus('upToDate', 'درس‌یار به‌روز است.', { bundleId: metadata.bundleId });
+        return;
+      }
+      if (next.bundleId === metadata.bundleId) {
+        markCheckTime();
+        retryAttempts = 0;
+        publishStatus('pending', 'نسخهٔ تازه آماده است؛ برنامه را یک‌بار کامل ببند و دوباره باز کن.', { bundleId: metadata.bundleId });
         return;
       }
 
       const downloaded = await LiveUpdate.getDownloadedBundles();
       if (!downloaded.bundleIds.includes(metadata.bundleId)) {
+        publishStatus('checking', 'نسخهٔ تازه پیدا شد؛ در حال دریافت آن...');
         await LiveUpdate.downloadBundle({
           url: metadata.downloadUrl,
           bundleId: metadata.bundleId,
@@ -85,11 +115,16 @@ async function checkForUpdates(force = false) {
 
       await LiveUpdate.setNextBundle({ bundleId: metadata.bundleId });
       markCheckTime();
+      retryAttempts = 0;
+      publishStatus('downloaded', 'نسخهٔ تازه دریافت شد؛ برای اعمال آن برنامه را یک‌بار کامل ببند و دوباره باز کن.', { bundleId: metadata.bundleId });
       window.dispatchEvent(new CustomEvent('studyflow-native-update-ready', {
         detail: { bundleId: metadata.bundleId }
       }));
     } catch (error) {
-      console.info('[StudyFlow] Live update check skipped:', error?.message || error);
+      const message = error?.message || String(error);
+      console.warn('[StudyFlow] Live update check failed:', message);
+      publishStatus('error', 'دریافت نسخهٔ جدید انجام نشد.', { error: message });
+      scheduleRetry();
     } finally {
       updateCheckPromise = null;
     }
@@ -98,19 +133,32 @@ async function checkForUpdates(force = false) {
 }
 
 async function initializeLiveUpdates() {
-  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
+    publishStatus('unsupported', 'برای دریافت خودکار تغییرات، از نسخهٔ نصب‌شدهٔ اندروید استفاده کن.');
+    return;
+  }
   try {
-    await LiveUpdate.ready();
+    const ready = await LiveUpdate.ready();
     appReady = true;
-    await checkForUpdates(false);
+    window.StudyFlowLiveUpdateCheck = () => checkForUpdates(true);
+    window.addEventListener('studyflow-force-live-update', () => checkForUpdates(true));
     window.addEventListener('online', () => checkForUpdates(true));
-    window.addEventListener('focus', () => checkForUpdates(false));
+    window.addEventListener('focus', () => checkForUpdates(true));
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) checkForUpdates(false);
+      if (!document.hidden) void checkForUpdates(true);
     });
     window.setInterval(() => checkForUpdates(false), CHECK_INTERVAL_MS);
+    if (ready.rollback) {
+      publishStatus('starting', 'نسخهٔ قبلی بازیابی شد؛ در حال بررسی نسخهٔ تازه...');
+    } else {
+      publishStatus('checking', 'سامانهٔ به‌روزرسانی آماده شد.');
+    }
+    await checkForUpdates(true);
+    window.setTimeout(() => checkForUpdates(true), 10000);
   } catch (error) {
-    console.warn('[StudyFlow] Live Update initialization failed:', error?.message || error);
+    const message = error?.message || String(error);
+    console.warn('[StudyFlow] Live Update initialization failed:', message);
+    publishStatus('error', 'راه‌اندازی به‌روزرسانی انجام نشد.', { error: message });
   }
 }
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=75">
+<link rel="manifest" href="manifest.webmanifest?v=76">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -514,6 +514,13 @@ button,[data-page],[data-action]{touch-action:manipulation}
 <section class="page" id="page-settings">
   <div class="section-head"><div><h1>تنظیمات درس‌یار</h1><p>پایه، سال تحصیلی، رشته، هدف مطالعه و ظاهر برنامه را تنظیم کن.</p></div><button type="button" class="btn outline" data-action="settings-back">← بازگشت به برنامه</button></div>
   <div class="settings-grid">
+    <div class="settings-card" id="nativeUpdateCard">
+      <h3>به‌روزرسانی درس‌یار</h3>
+      <p class="muted" style="font-size:10px;margin-top:-3px">با اینترنت، نسخهٔ تازه دریافت می‌شود؛ برای جلوگیری از قطع مطالعه، نسخهٔ دانلودشده در شروع بعدی برنامه اعمال می‌شود.</p>
+      <div class="toolbar"><button type="button" class="btn primary" data-action="check-native-updates">بررسی به‌روزرسانی</button><span class="pill blue" id="nativeUpdateStatusPill">آمادهٔ بررسی</span></div>
+      <p class="note" id="nativeUpdateStatusText" style="margin-top:11px">وضعیت دریافت نسخهٔ جدید اینجا نمایش داده می‌شود.</p>
+      <p class="muted" id="nativeUpdateStatusDetail" style="font-size:9px;margin-top:6px">اطلاعات و آزمون‌های ذخیره‌شده با به‌روزرسانی وب پاک نمی‌شوند.</p>
+    </div>
     <div class="settings-card"><h3>نصب درس‌یار روی گوشی</h3><p class="muted" style="font-size:10px;margin-top:-3px">با نصب برنامه، درس‌یار مثل یک برنامهٔ جداگانه با آیکون خودش باز می‌شود؛ این با ساخت میانبر فرق دارد.</p><div class="toolbar"><button type="button" class="btn primary" id="installAppBtn" data-action="install-app">نصب درس‌یار</button></div><p class="note" id="installAppHint" style="margin-top:11px">برای نصب مستقیم، مرورگر باید از نصب برنامه‌های وب پشتیبانی کند.</p></div>
     <div class="settings-card"><h3>مشخصات تحصیلی</h3><div class="form-grid"><div class="field wide"><label>نام نمایشی (اختیاری)</label><input id="profileName" maxlength="30" placeholder="مثلاً نام دلخواه"></div><div class="field"><label>پایه تحصیلی فعلی</label><select id="profileGrade"><option value="8">هشتم</option><option value="9">نهم</option><option value="10">دهم</option><option value="11">یازدهم</option><option value="12">دوازدهم</option></select></div><div class="field"><label>سال تحصیلی</label><select id="profileYear"></select></div><div class="field wide" id="trackWrap"><label>رشته (برای پایه دهم تا دوازدهم)</label><select id="profileTrack"><option value="general">هنوز مشخص نیست / عمومی</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای / مهارتی</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input id="profileGoal" type="number" min="15" max="600" step="5"></div></div><button class="btn primary" style="margin-top:13px" data-action="save-profile">ذخیره مشخصات و درس‌ها</button><p class="note" style="margin-top:11px">با تغییر پایه یا رشته، درس‌های برنامه درسی جدید اضافه می‌شوند و درس‌های قبلی برای حفظ سابقه آرشیو می‌شوند؛ تکالیف و سوابق قبلی پاک نمی‌شوند.</p></div>
     <div class="settings-card"><h3>ظاهر برنامه</h3><div class="field"><label>رنگ اصلی</label><div class="theme-options" id="themeOptions"><button type="button" class="theme-dot" style="background:#24bba8" data-theme="mint" aria-label="سبزآبی"></button><button type="button" class="theme-dot" style="background:#7185ef" data-theme="blue" aria-label="آبی"></button><button type="button" class="theme-dot" style="background:#a17cdd" data-theme="purple" aria-label="بنفش"></button><button type="button" class="theme-dot" style="background:#e49b58" data-theme="orange" aria-label="نارنجی"></button></div></div><div class="switch-row"><span>حالت تیره</span><label><input id="darkMode" type="checkbox"> فعال</label></div><div class="switch-row"><span>نمایش یادآوری هدف روزانه</span><label><input id="showGoal" type="checkbox" checked> فعال</label></div></div>
@@ -2130,13 +2137,25 @@ function tickTimer(){if(!state.timer.endsAt)return;const rem=timerRemaining();re
 function finishTimer(){const t=state.timer;if(t.mode!=='focus'||(!t.endsAt&&!t._runStartedAt&&!(t.elapsedSeconds>0)))return;const remaining=t.endsAt?timerRemaining():Math.max(0,+t.remaining||0);const total=(+t.targetSeconds||state.settings.focus*60)-remaining;const logged=logFocusSession(total);t.mode='focus';t.remaining=state.settings.focus*60;t.targetSeconds=t.remaining;t.elapsedSeconds=0;t.endsAt=null;delete t._runStartedAt;delete t._runStartedRemaining;clearInterval(clockInterval);save();renderFocusDisplay();notify(logged?`${fa(logged)} دقیقه مطالعه ثبت شد.`:'کمتر از یک دقیقه بود و در گزارش ثبت نشد.')}
 function resetTimer(){clearInterval(clockInterval);const t=state.timer;t.mode='focus';t.remaining=state.settings.focus*60;t.targetSeconds=t.remaining;t.elapsedSeconds=0;t.endsAt=null;delete t._runStartedAt;delete t._runStartedRemaining;save(false);renderFocusDisplay()}
 function setFocusLength(n){if(state.timer.endsAt){notify('اول تایمر را متوقف کن.');return}n=Math.max(1,Math.min(90,Math.round(+n||25)));state.settings.focus=n;state.timer.mode='focus';state.timer.remaining=n*60;state.timer.targetSeconds=n*60;state.timer.elapsedSeconds=0;delete state.timer._runStartedAt;delete state.timer._runStartedRemaining;save(false);const custom=$('#focusCustomMinutes');if(custom)custom.value=n;renderFocusDisplay();}
+function renderNativeUpdateStatus(payload){
+ const pill=$('#nativeUpdateStatusPill'),message=$('#nativeUpdateStatusText'),detail=$('#nativeUpdateStatusDetail');
+ if(!pill||!message||!detail)return;
+ const labels={checking:['در حال بررسی','در حال بررسی و دریافت وضعیت نسخه...'],upToDate:['به‌روز است','نسخهٔ فعلی تازه‌ترین نسخهٔ منتشرشده است.'],downloaded:['دریافت شد','نسخهٔ جدید دریافت شده؛ برنامه را یک‌بار کامل ببند و دوباره باز کن تا اعمال شود.'],pending:['آمادهٔ اعمال','نسخهٔ جدید برای اجرای بعدی آماده است.'],error:['بررسی ناموفق','اتصال اینترنت را بررسی کن و دوباره روی «بررسی به‌روزرسانی» بزن.'],unsupported:['نسخهٔ وب','بررسی خودکار فقط در نسخهٔ نصب‌شدهٔ اندروید فعال است.'],starting:['در حال آماده‌سازی','سامانهٔ به‌روزرسانی در حال راه‌اندازی است.']};
+ const state=String(payload?.state||'starting'),entry=labels[state]||labels.starting;
+ pill.textContent=entry[0];message.textContent=String(payload?.message||entry[1]);
+ const checked=Number(payload?.checkedAt)||0;
+ detail.textContent=payload?.error?'جزئیات فنی: '+String(payload.error).slice(0,180):(checked?'آخرین بررسی: '+new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(checked)):'اطلاعات و آزمون‌های ذخیره‌شده حفظ می‌شوند.');
+ pill.className='pill '+(state==='error'?'amber':state==='downloaded'||state==='pending'?'teal':'blue');
+}
+window.addEventListener('studyflow-native-update-status',event=>renderNativeUpdateStatus(event.detail||{}));
+try{const stored=JSON.parse(localStorage.getItem('studyflow-native-update-status-v2')||'null');if(stored)renderNativeUpdateStatus(stored)}catch{}
 // Centralized click handling: every dynamic and static action uses the same event path.
 document.addEventListener('click',e=>{
  const pageBtn=e.target.closest('[data-page]');if(pageBtn){go(pageBtn.dataset.page);return}
  const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;if(p==='settings'){const active=$$('.page').find(x=>x.classList.contains('active'));const current=active?.id?.replace('page-','');if(current&&current!=='settings')settingsReturnPage=current}closeModal();go(p);return}
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
  switch(a){
- case 'close-modal':closeModal();break;case 'settings-back':go(settingsReturnPage||'home');break;case 'more':showMore();break;case 'install-app':installStudyFlowApp();break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
+ case 'close-modal':closeModal();break;case 'settings-back':go(settingsReturnPage||'home');break;case 'more':showMore();break;case 'install-app':installStudyFlowApp();break;case 'check-native-updates':if(window.StudyFlowLiveUpdateCheck)window.StudyFlowLiveUpdateCheck();else window.dispatchEvent(new Event('studyflow-force-live-update'));notify('درخواست بررسی به‌روزرسانی ارسال شد.');break;case 'send-ai-code':requestStudyFlowAIEmailCode();break;case 'verify-ai-code':verifyStudyFlowAIEmailCode();break;case 'signout-ai':signOutStudyFlowAI();break;
  case 'new-task':newTask();break;case 'edit-task':newTask(id);break;case 'delete-task':if(confirm('این تکلیف حذف شود؟')){state.tasks=state.tasks.filter(x=>x.id!==id);save();notify('تکلیف حذف شد.')}break;
  case 'toggle-task':{const t=state.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();notify(t.done?'آفرین! انجام شد ثبت شد.':'وضعیت تکلیف تغییر کرد.')}break}
  case 'new-course':newCourse();break;case 'record-grade':gradeForm(null,id||'');break;case 'edit-grade':gradeForm(id);break;case 'delete-grade':if(confirm('این نمره حذف شود؟')){state.grades=state.grades.filter(x=>x.id!==id);save();notify('نمره حذف شد.')}break;case 'show-grade-history':showGradeHistory(id);break;case 'edit-course':editCourse(id);break;case 'course-menu':editCourse(id);break;case 'toggle-course-archive':{const c=state.courses.find(x=>x.id===id);if(c){c.active=c.active===false;save();closeModal();notify(c.active?'درس به فهرست فعال برگشت.':'درس بایگانی شد؛ سوابق آن حفظ شدند.')}break}
@@ -2184,7 +2203,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=75',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=76',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
