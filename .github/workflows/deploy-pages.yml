@@ -220,7 +220,7 @@ jobs:
               raise SystemExit("Beyond page book-finder prompt controls are missing")
           if "function buildBeyondBookPrompt()" not in html or "ISBN" not in html or "منبع معتبر و به‌روز" not in html:
               raise SystemExit("Book-finder prompt must request verifiable book details and reliable sources")
-          package_fn = re.search(r"function ensureAutomaticQuestionPackages\\(\\)\\{([\\s\\S]*?)\\n\\}", html)
+          package_fn = re.search(r"function ensureAutomaticQuestionPackages\(\)\{([\s\S]*?)\n\}", html)
           if not package_fn:
               raise SystemExit("Automatic question package function is missing")
           package_logic = package_fn.group(1)
