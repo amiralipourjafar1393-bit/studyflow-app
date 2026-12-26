@@ -183,8 +183,8 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v87" not in sw or "serviceWorker.register('./sw.js?v=87" not in html:
-              raise SystemExit("Service worker cache and registration must use version 75")
+          if "studyflow-public-v88" not in sw or "serviceWorker.register('./sw.js?v=88" not in html:
+              raise SystemExit("Service worker cache and registration must use version 88")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
           if 'id="installAppBtn"' not in html or "case 'install-app':installStudyFlowApp();break;" not in html:
@@ -193,7 +193,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=87" not in sw or "manifest.webmanifest?v=87" not in html:
+          if "manifest.webmanifest?v=88" not in sw or "manifest.webmanifest?v=88" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
