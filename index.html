@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=78">
+<link rel="manifest" href="manifest.webmanifest?v=79">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -1915,6 +1915,34 @@ function ensureAutomaticQuestionPackages(){
    oldToNew.set(String(candidate.id),String(root.id));
   }
  }
+ const mergeGroups=new Map();
+ for(const pack of sourcePacks){
+  if(removedPacks.has(String(pack.id)))continue;
+  const ids=[...(Array.isArray(pack.questionIds)?pack.questionIds:[]).map(String),...state.questions.filter(q=>String(q.packageId||'')===String(pack.id)).map(q=>String(q.id))];
+  const firstQuestion=ids.map(id=>byId.get(id)).find(Boolean);
+  const courseId=String(pack.courseId||firstQuestion?.courseId||'');
+  const mode=packMode(pack);
+  const sourceTopic=String(pack.sourceTopic||pack.topic||firstQuestion?.topic||'مبحث مشخص نشده').trim().toLocaleLowerCase('fa')||'مبحث مشخص نشده';
+  const key=JSON.stringify([courseId,mode,sourceTopic]);
+  if(!mergeGroups.has(key))mergeGroups.set(key,[]);
+  mergeGroups.get(key).push(pack);
+ }
+ for(const group of mergeGroups.values()){
+  if(group.length<2)continue;
+  const root=group[0];
+  const mergedIds=[...new Set(group.flatMap(pack=>[
+   ...(Array.isArray(pack.questionIds)?pack.questionIds:[]).map(String),
+   ...state.questions.filter(q=>String(q.packageId||'')===String(pack.id)).map(q=>String(q.id))
+  ]))].filter(id=>byId.has(id));
+  root.questionIds=mergedIds;
+  root.createdAt=Math.min(...group.map(p=>Number(p.createdAt)||Date.now()));
+  root.updatedAt=Math.max(...group.map(p=>Number(p.updatedAt||p.createdAt)||0),Date.now());
+  for(const duplicate of group.slice(1)){
+   removedPacks.add(String(duplicate.id));
+   oldToNew.set(String(duplicate.id),String(root.id));
+  }
+  changed=true;
+ }
  const packs=[];
  const assigned=new Set();
  for(const pack of sourcePacks){
@@ -2255,7 +2283,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=78',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=79',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
