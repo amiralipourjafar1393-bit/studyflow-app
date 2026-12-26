@@ -183,7 +183,17 @@ jobs:
               raise SystemExit("The personalization page must be consistently renamed to Settings")
           if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
               raise SystemExit("Settings must use its new name in navigation and page metadata")
-          if "studyflow-public-v88" not in sw or "serviceWorker.register('./sw.js?v=88" not in html:
+
+          if "data-device-mode" not in html or "device-layout-modes-v1" not in html or "updateDeviceMode" not in html:
+              raise SystemExit("Automatic desktop, tablet, and mobile layouts are missing")
+          if "private-school-22" not in html or "day:1,period:3,subject:'ریاضی',teacher:'استاد پورجانی'" not in html:
+              raise SystemExit("Sunday's final math lesson with Mr. Pourjani is missing")
+          if '"subject":"فیزیک","teacher":"استاد عزیزی","needsReview":false' not in html:
+              raise SystemExit("Physics teacher correction is missing")
+          if "schoolDefaultsVersion||0)<9" not in html:
+              raise SystemExit("Existing saved school schedules will not receive the new corrections")
+
+          if "studyflow-public-v89" not in sw or "serviceWorker.register('./sw.js?v=89" not in html:
               raise SystemExit("Service worker cache and registration must use version 88")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -193,7 +203,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=88" not in sw or "manifest.webmanifest?v=88" not in html:
+          if "manifest.webmanifest?v=89" not in sw or "manifest.webmanifest?v=89" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")

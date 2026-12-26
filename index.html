@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=88">
+<link rel="manifest" href="manifest.webmanifest?v=89">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -260,6 +260,45 @@ button,[data-page],[data-action]{touch-action:manipulation}
 .hero h1{font-size:clamp(14px,2.4vw,25px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media(max-width:900px){.hero h1{font-size:clamp(14px,4.2vw,18px)}}
 </style>
+
+<style id="device-layout-modes-v1">
+:root[data-device-mode="desktop"] .app{grid-template-columns:280px minmax(0,1fr)}
+:root[data-device-mode="desktop"] .sidebar{padding:28px 20px 20px}
+:root[data-device-mode="desktop"] main{max-width:1800px;padding:28px clamp(28px,3vw,60px) 65px}
+:root[data-device-mode="desktop"] .nav-btn{min-height:46px;font-size:13px;gap:13px}
+:root[data-device-mode="desktop"] .school-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+:root[data-device-mode="desktop"] .course-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+:root[data-device-mode="desktop"] .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+:root[data-device-mode="tablet"] .app{grid-template-columns:86px minmax(0,1fr)}
+:root[data-device-mode="tablet"] .sidebar{padding:18px 9px}
+:root[data-device-mode="tablet"] .brand{justify-content:center;padding:4px 0 20px}
+:root[data-device-mode="tablet"] .brand-name,
+:root[data-device-mode="tablet"] .brand-sub,
+:root[data-device-mode="tablet"] .nav-label,
+:root[data-device-mode="tablet"] .goal-mini,
+:root[data-device-mode="tablet"] .profile-chip>div:not(.avatar){display:none!important}
+:root[data-device-mode="tablet"] .brand-icon{width:48px;height:48px;margin:auto}
+:root[data-device-mode="tablet"] .nav{gap:8px}
+:root[data-device-mode="tablet"] .nav-btn{position:relative;justify-content:center;min-height:53px;padding:5px;font-size:0;gap:0;border-radius:15px}
+:root[data-device-mode="tablet"] .nav-btn .nav-ico{width:43px;height:43px;font-size:22px;border-radius:14px}
+:root[data-device-mode="tablet"] .nav-btn[title]:hover:after,
+:root[data-device-mode="tablet"] .nav-btn[title]:focus-visible:after{content:attr(title);position:absolute;z-index:30;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:#172644;color:white;padding:7px 11px;border-radius:9px;font-size:11px;box-shadow:0 6px 18px #09112644}
+:root[data-device-mode="tablet"] .profile-chip{justify-content:center;padding:10px 0}
+:root[data-device-mode="tablet"] .profile-chip .avatar{width:42px;height:42px}
+:root[data-device-mode="tablet"] main{padding:19px clamp(14px,2.1vw,25px) 45px}
+:root[data-device-mode="tablet"] .school-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-device-mode="tablet"] .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-device-mode="tablet"] .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-device-mode="tablet"] .hero{padding:22px 22px;min-height:160px}
+.nav-btn .nav-ico{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:linear-gradient(145deg,#ffffff27,#ffffff0b);border:1px solid #ffffff25;box-shadow:inset 0 1px 0 #ffffff2b,0 4px 10px #0610261c;transition:transform .18s,filter .18s}
+.nav-btn:hover .nav-ico{transform:translateY(-1px);filter:brightness(1.13)}
+.nav-btn.active .nav-ico{background:linear-gradient(145deg,#3c7181,#31517a);border-color:#9bdacf66}
+.mobile-nav button>span:first-child{width:31px;height:31px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:linear-gradient(145deg,#eef3ff,#e1e9fa);box-shadow:inset 0 1px 0 #fff,0 3px 8px #1a2c5118}
+.mobile-nav button.active>span:first-child{background:linear-gradient(145deg,#d9f6f0,#c6eee5);box-shadow:0 3px 9px #20a89122}
+@media(min-width:1200px){
+ :root[data-device-mode="desktop"] .content-grid{grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr)}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -267,18 +306,18 @@ button,[data-page],[data-action]{touch-action:manipulation}
   <div class="brand"><div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div><div><div class="brand-name">درس‌یار</div><div class="brand-sub">STUDYFLOW</div></div></div>
   <div class="nav-label">میز کار من</div>
   <nav class="nav" id="sideNav">
-    <button class="nav-btn active" data-page="home"><span class="nav-ico">⌂</span>داشبورد</button>
-    <button class="nav-btn" data-page="school"><span class="nav-ico">🏫</span>برنامه مدرسه</button>
-    <button class="nav-btn" data-page="time"><span class="nav-ico">◷</span>کنترل زمان</button>
-    <button class="nav-btn" data-page="planner"><span class="nav-ico">▦</span>برنامه مطالعه</button>
-    <button class="nav-btn" data-page="subjects"><span class="nav-ico">▤</span>کارنامه و پیشرفت مباحث</button>
-    <button class="nav-btn" data-page="tasks"><span class="nav-ico">☑</span>تکالیف و کارها</button>
-    <button class="nav-btn" data-page="exams"><span class="nav-ico">▣</span>امتحان‌ها</button>
-    <button class="nav-btn" data-page="focus"><span class="nav-ico">◷</span>اتاق تمرکز</button>
-    <button class="nav-btn" data-page="quiz"><span class="nav-ico">✎</span>بانک سؤال و آزمون</button>
-    <button class="nav-btn" data-page="ai"><span class="nav-ico">✧</span>آزمایشگاه هوش مصنوعی</button>
-    <button class="nav-btn" data-page="progress"><span class="nav-ico">⌁</span>گزارش پیشرفت</button>
-    <button class="nav-btn" data-page="settings"><span class="nav-ico">⚙</span>تنظیمات</button>
+    <button class="nav-btn active" data-page="home" title="خانه" aria-label="خانه"><span class="nav-ico">🏠</span>داشبورد</button>
+    <button class="nav-btn" data-page="school" title="برنامه مدرسه" aria-label="برنامه مدرسه"><span class="nav-ico">🏫</span>برنامه مدرسه</button>
+    <button class="nav-btn" data-page="time" title="کنترل زمان" aria-label="کنترل زمان"><span class="nav-ico">⏱️</span>کنترل زمان</button>
+    <button class="nav-btn" data-page="planner" title="برنامه مطالعه" aria-label="برنامه مطالعه"><span class="nav-ico">🗓️</span>برنامه مطالعه</button>
+    <button class="nav-btn" data-page="subjects" title="کارنامه و پیشرفت مباحث" aria-label="کارنامه و پیشرفت مباحث"><span class="nav-ico">📚</span>کارنامه و پیشرفت مباحث</button>
+    <button class="nav-btn" data-page="tasks" title="تکالیف و کارها" aria-label="تکالیف و کارها"><span class="nav-ico">✅</span>تکالیف و کارها</button>
+    <button class="nav-btn" data-page="exams" title="امتحان‌ها" aria-label="امتحان‌ها"><span class="nav-ico">📝</span>امتحان‌ها</button>
+    <button class="nav-btn" data-page="focus" title="اتاق تمرکز" aria-label="اتاق تمرکز"><span class="nav-ico">◷</span>اتاق تمرکز</button>
+    <button class="nav-btn" data-page="quiz" title="بانک سؤال و آزمون" aria-label="بانک سؤال و آزمون"><span class="nav-ico">🧩</span>بانک سؤال و آزمون</button>
+    <button class="nav-btn" data-page="ai" title="آزمایشگاه هوش مصنوعی" aria-label="آزمایشگاه هوش مصنوعی"><span class="nav-ico">✨</span>آزمایشگاه هوش مصنوعی</button>
+    <button class="nav-btn" data-page="progress" title="گزارش پیشرفت" aria-label="گزارش پیشرفت"><span class="nav-ico">📈</span>گزارش پیشرفت</button>
+    <button class="nav-btn" data-page="settings" title="تنظیمات" aria-label="تنظیمات"><span class="nav-ico">⚙</span>تنظیمات</button>
   </nav>
   <div class="sidebar-bottom"><div class="goal-mini"><div class="goal-mini-title">هدف مطالعه امروز</div><strong><span id="sideMinutes">۰</span> / <span id="sideGoal">۱۲۰</span> دقیقه</strong><div class="goal-track"><span id="sideGoalBar"></span></div></div><div class="profile-chip"><div class="avatar" id="sideAvatar">د</div><div><strong id="sideGrade">پایه هشتم</strong><small id="sideAcademic">۱۴۰۵–۱۴۰۶</small></div></div></div>
 </aside>
@@ -535,13 +574,20 @@ button,[data-page],[data-action]{touch-action:manipulation}
 </section>
 </main>
 </div>
-<nav class="mobile-nav" id="mobileNav" aria-label="پیمایش اصلی"><button type="button" class="active" data-page="home" aria-label="خانه"><span aria-hidden="true">⌂</span><span>خانه</span></button><button type="button" data-page="school" aria-label="برنامه مدرسه"><span aria-hidden="true">🏫</span><span>مدرسه</span></button><button type="button" data-page="planner" aria-label="برنامه مطالعه"><span aria-hidden="true">▦</span><span>برنامه</span></button><button type="button" data-page="tasks" aria-label="تکالیف"><span aria-hidden="true">☑</span><span>کارها</span></button><button type="button" id="mobileMore" class="mobile-more" data-action="more" aria-label="بخش‌های بیشتر"><span aria-hidden="true">⋯</span><span>بیشتر</span></button></nav>
+<nav class="mobile-nav" id="mobileNav" aria-label="پیمایش اصلی"><button type="button" class="active" data-page="home" aria-label="خانه"><span aria-hidden="true">🏠</span><span>خانه</span></button><button type="button" data-page="school" aria-label="برنامه مدرسه"><span aria-hidden="true">🏫</span><span>مدرسه</span></button><button type="button" data-page="planner" aria-label="برنامه مطالعه"><span aria-hidden="true">🗓️</span><span>برنامه</span></button><button type="button" data-page="tasks" aria-label="تکالیف"><span aria-hidden="true">✅</span><span>کارها</span></button><button type="button" id="mobileMore" class="mobile-more" data-action="more" aria-label="بخش‌های بیشتر"><span aria-hidden="true">🧭</span><span>بیشتر</span></button></nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h2 id="modalTitle">افزودن</h2><button class="modal-close" data-action="close-modal" aria-label="بستن">×</button></div><form id="modalForm"><div id="modalBody"></div><div class="modal-actions"><button class="btn primary" type="submit" id="modalSubmit">ذخیره</button><button class="btn outline" type="button" data-action="close-modal">انصراف</button></div></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./ai-config.js"></script>
 <script>
 (()=>{
 'use strict';
+function updateDeviceMode(){
+ const width=Math.round(window.visualViewport?.width||window.innerWidth||document.documentElement.clientWidth);
+ document.documentElement.dataset.deviceMode=width<=760?'mobile':width<=1199?'tablet':'desktop';
+}
+updateDeviceMode();
+window.addEventListener('resize',updateDeviceMode,{passive:true});
+window.addEventListener('orientationchange',updateDeviceMode,{passive:true});
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -649,7 +695,7 @@ const defaultYear='1405-1406';
 const schoolCourseNames=[];
 function initialCourses(){return subjectsFor('8','general').map((n,i)=>({id:'c'+i,name:n,grade:'8',track:'general',active:true,source:'curriculum',progress:0,created:Date.now()}))}
 const blank=()=>({version:6,profile:{name:'',grade:'8',track:'general',year:defaultYear,goal:120,setupDone:false},courses:initialCourses(),tasks:[],exams:[],schedule:[],schoolSchedule:[],schoolTimes:defaultSchoolTimes.map(x=>({...x})),timeBlocks:[],sessions:[],questions:[],quizPackages:[],quizResults:[],pausedQuizzes:[],lifeEntries:[],lifeChat:[],beyondEntries:[],advancedStudyLogs:[],grades:[],aiTools:defaultTools,settings:{focus:25,break:5,theme:'mint',dark:false,showGoal:true,reminders:false,schoolReminderKeys:[]},timer:{mode:'focus',remaining:1500,targetSeconds:1500,elapsedSeconds:0,endsAt:null,courseId:''},quizRun:null});
-const schoolDefaults={"profile":{"name":"","grade":"8","track":"general","year":"1405-1406","goal":120,"setupDone":true},"courses":[{"id":"c0","name":"فارسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c1","name":"نگارش","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c2","name":"ریاضی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c3","name":"علوم تجربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c4","name":"مطالعات اجتماعی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c5","name":"عربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c6","name":"زبان انگلیسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c7","name":"قرآن","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c8","name":"پیام‌های آسمان","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c9","name":"کار و فناوری","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c10","name":"تفکر و سبک زندگی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c11","name":"هنر","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"school3","name":"بازی‌سازی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school4","name":"شیمی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school5","name":"ورزش","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school7","name":"تفکر / فارسی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school8","name":"پژوهش ادبی / زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school9","name":"زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school11","name":"مطالعات","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school12","name":"زیست","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school13","name":"هنر / آزمایشگاه","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school14","name":"پیام آسمانی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school15","name":"فیزیک","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000}],"schoolSchedule":[{"id":"private-school-1","day":0,"period":0,"subject":"عربی","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-3","day":0,"period":2,"subject":"قرآن","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-5","day":0,"period":3,"subject":"بازی‌سازی","teacher":"استاد غلامی","needsReview":false,"unscheduled":false},{"id":"private-school-6","day":1,"period":0,"subject":"شیمی","teacher":"استاد منافعی","needsReview":false,"unscheduled":false},{"id":"private-school-7","day":1,"period":1,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-8","day":1,"period":2,"subject":"ورزش","teacher":"استاد بهنام‌پور","needsReview":false,"unscheduled":false},{"id":"private-school-10","day":2,"period":0,"subject":"تفکر / فارسی","teacher":"استاد شاددل / استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-11","day":2,"period":1,"subject":"زبان","teacher":"استاد جهان / استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-12","day":2,"period":2,"subject":"زبان","teacher":"استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-13","day":2,"period":3,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-14","day":3,"period":0,"subject":"مطالعات","teacher":"استاد شاددل","needsReview":false,"unscheduled":false},{"id":"private-school-15","day":3,"period":1,"subject":"زیست","teacher":"استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-16","day":3,"period":2,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-17","day":3,"period":3,"subject":"هنر / آزمایشگاه","teacher":"استاد درشکار / استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-18","day":4,"period":0,"subject":"پیام آسمانی","teacher":"استاد بنی‌زاده","needsReview":false,"unscheduled":false},{"id":"private-school-19","day":4,"period":1,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-20","day":4,"period":2,"subject":"کار و فناوری","teacher":"استاد شاه‌نظری","needsReview":false,"unscheduled":false},{"id":"private-school-21","day":4,"period":3,"subject":"فیزیک","teacher":"نام دبیر در برنامه مشخص نشده","needsReview":true,"unscheduled":false}],"schoolTimes":[{"start":"07:45","end":"09:05"},{"start":"09:25","end":"10:45"},{"start":"11:05","end":"12:25"},{"start":"13:00","end":"14:20"}],"aiTools":[{"id":"chatgpt","name":"ChatGPT","url":"https://chatgpt.com/","desc":"توضیح درس، گفت‌وگو و آزمون تعاملی","mark":"AI","builtin":true},{"id":"diffit","name":"Diffit for Teachers","url":"https://web.diffit.me/","desc":"ساخت و آماده‌سازی منابع آموزشی","mark":"D","builtin":true}]};
+const schoolDefaults={"profile":{"name":"","grade":"8","track":"general","year":"1405-1406","goal":120,"setupDone":true},"courses":[{"id":"c0","name":"فارسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c1","name":"نگارش","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c2","name":"ریاضی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c3","name":"علوم تجربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c4","name":"مطالعات اجتماعی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c5","name":"عربی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c6","name":"زبان انگلیسی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c7","name":"قرآن","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c8","name":"پیام‌های آسمان","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c9","name":"کار و فناوری","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c10","name":"تفکر و سبک زندگی","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"c11","name":"هنر","grade":"8","track":"general","active":true,"source":"curriculum","progress":0,"created":1766188800000},{"id":"school3","name":"بازی‌سازی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school4","name":"شیمی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school5","name":"ورزش","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school7","name":"تفکر / فارسی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school8","name":"پژوهش ادبی / زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school9","name":"زبان","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school11","name":"مطالعات","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school12","name":"زیست","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school13","name":"هنر / آزمایشگاه","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school14","name":"پیام آسمانی","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000},{"id":"school15","name":"فیزیک","grade":"8","track":"general","active":true,"source":"school","progress":0,"created":1766188800000}],"schoolSchedule":[{"id":"private-school-1","day":0,"period":0,"subject":"عربی","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-3","day":0,"period":2,"subject":"قرآن","teacher":"استاد آبکار","needsReview":false,"unscheduled":false},{"id":"private-school-5","day":0,"period":3,"subject":"بازی‌سازی","teacher":"استاد غلامی","needsReview":false,"unscheduled":false},{"id":"private-school-6","day":1,"period":0,"subject":"شیمی","teacher":"استاد منافعی","needsReview":false,"unscheduled":false},{"id":"private-school-7","day":1,"period":1,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-8","day":1,"period":2,"subject":"ورزش","teacher":"استاد بهنام‌پور","needsReview":false,"unscheduled":false},{"id":"private-school-10","day":2,"period":0,"subject":"تفکر / فارسی","teacher":"استاد شاددل / استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-11","day":2,"period":1,"subject":"زبان","teacher":"استاد جهان / استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-12","day":2,"period":2,"subject":"زبان","teacher":"استاد علیزاده","needsReview":false,"unscheduled":false},{"id":"private-school-13","day":2,"period":3,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-14","day":3,"period":0,"subject":"مطالعات","teacher":"استاد شاددل","needsReview":false,"unscheduled":false},{"id":"private-school-15","day":3,"period":1,"subject":"زیست","teacher":"استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-16","day":3,"period":2,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false},{"id":"private-school-17","day":3,"period":3,"subject":"هنر / آزمایشگاه","teacher":"استاد درشکار / استاد صدیقی","needsReview":false,"unscheduled":false},{"id":"private-school-18","day":4,"period":0,"subject":"پیام آسمانی","teacher":"استاد بنی‌زاده","needsReview":false,"unscheduled":false},{"id":"private-school-19","day":4,"period":1,"subject":"فارسی","teacher":"استاد جهان","needsReview":false,"unscheduled":false},{"id":"private-school-20","day":4,"period":2,"subject":"کار و فناوری","teacher":"استاد شاه‌نظری","needsReview":false,"unscheduled":false},{"id":"private-school-21","day":4,"period":3,"subject":"فیزیک","teacher":"استاد عزیزی","needsReview":false,"unscheduled":false},{"id":"private-school-22","day":1,"period":3,"subject":"ریاضی","teacher":"استاد پورجانی","needsReview":false,"unscheduled":false}],"schoolTimes":[{"start":"07:45","end":"09:05"},{"start":"09:25","end":"10:45"},{"start":"11:05","end":"12:25"},{"start":"13:00","end":"14:20"}],"aiTools":[{"id":"chatgpt","name":"ChatGPT","url":"https://chatgpt.com/","desc":"توضیح درس، گفت‌وگو و آزمون تعاملی","mark":"AI","builtin":true},{"id":"diffit","name":"Diffit for Teachers","url":"https://web.diffit.me/","desc":"ساخت و آماده‌سازی منابع آموزشی","mark":"D","builtin":true}]};
 function applySchoolDefaults(value){
  const source=value&&typeof value==='object'?value:{};
  const result=normalize(source);
@@ -777,9 +823,22 @@ function applySchoolDefaults(value){
   }
   result.examCalendarVersion=3;
  }
+
+ if(isSchoolProfile&&(+result.schoolDefaultsVersion||0)<9){
+  const physics=result.schoolSchedule.find(x=>x.id==='private-school-21')||result.schoolSchedule.find(x=>+x.day===4&&+x.period===3&&cleanName(x.subject)===cleanName('فیزیک'));
+  if(physics){physics.teacher='استاد عزیزی';physics.needsReview=false;}
+  let sundayLast=result.schoolSchedule.find(x=>!x.unscheduled&&+x.day===1&&+x.period===3);
+  if(!sundayLast){
+   sundayLast={id:'private-school-22',day:1,period:3,subject:'ریاضی',teacher:'استاد پورجانی',needsReview:false,unscheduled:false};
+   result.schoolSchedule.push(sundayLast);
+  }else if(cleanName(sundayLast.subject)===cleanName('ریاضی')){
+   sundayLast.teacher='استاد پورجانی';sundayLast.needsReview=false;
+  }
+  result.schoolDefaultsVersion=9;
+ }
  if(isSchoolProfile){
   applySchoolCourseCatalog(result);
-  result.schoolDefaultsVersion=8;
+  result.schoolDefaultsVersion=9;
  }
  result.schoolTimes=result.schoolTimes.map(x=>({...x}));
  try{localStorage.setItem('studyflow-pro-v2',JSON.stringify(result))}catch{}
@@ -2230,7 +2289,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=88',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=89',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
