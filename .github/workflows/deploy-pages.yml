@@ -1,0 +1,373 @@
+name: Deploy StudyFlow to GitHub Pages
+# Publishes the current native installer and verified offline OTA bundle from the repository.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Assemble installable PWA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          cp index.html ai-config.js manifest.webmanifest sw.js icon-v72.svg site/
+          if [ -s downloads/StudyFlow.apk ]; then
+            mkdir -p site/downloads
+            cp downloads/StudyFlow.apk site/downloads/StudyFlow.apk
+            test -s site/downloads/StudyFlow.apk
+          fi
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert --width=192 --height=192 --output=site/icon-192-v72.png icon-v72.svg
+          rsvg-convert --width=512 --height=512 --output=site/icon-512-v72.png icon-v72.svg
+          test "$(wc -c < site/icon-192-v72.png)" -gt 500
+          test "$(wc -c < site/icon-512-v72.png)" -gt 1000
+          test -s site/index.html
+          test -s site/manifest.webmanifest
+          test -s site/sw.js
+          test -s site/icon-v72.svg
+          if [ -f downloads/StudyFlow.apk ]; then
+            test -s site/downloads/StudyFlow.apk
+          fi
+      - name: Validate frontend JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("site/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html, flags=re.I)
+          if not scripts:
+              raise SystemExit("No inline JavaScript bundle found")
+          Path("/tmp/studyflow-inline.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/studyflow-inline.js
+          node --check site/ai-config.js
+          python3 - <<'PY'
+          import json, re
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          html = Path("site/index.html").read_text(encoding="utf-8")
+          sw = Path("site/sw.js").read_text(encoding="utf-8")
+          live = Path("native-app/native-live-update.js").read_text(encoding="utf-8")
+          manifest = json.loads(Path("site/manifest.webmanifest").read_text(encoding="utf-8"))
+
+          class PageParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.pages = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id"):
+                      self.ids.append(attrs["id"])
+                  if tag == "section" and "page" in attrs.get("class", "").split():
+                      self.pages.append(attrs.get("id", ""))
+
+          parser = PageParser()
+          parser.feed(html)
+          duplicates = sorted({value for value in parser.ids if parser.ids.count(value) > 1})
+          if duplicates:
+              raise SystemExit("Duplicate static HTML ids: " + ", ".join(duplicates))
+          if not parser.pages or any(not value.startswith("page-") for value in parser.pages):
+              raise SystemExit("Page sections are missing valid ids")
+
+          quiz = html[html.index('id="page-quiz"'):html.index('id="page-ai"')]
+          if quiz.index('id="quizResults"') > quiz.index('id="questionList"'):
+              raise SystemExit("Question bank must remain after previous results")
+          if html.count("$$('[data-type]').forEach") != 2:
+              raise SystemExit("Both prompt type button handlers must bind using the full element collection")
+          quiz_prompt = html[html.index("function buildQuizAIPrompt()"):html.index("function showQuizPrompt()")]
+          if "مجموع maxPoints همهٔ سؤال‌ها باید دقیقاً ۲۰ باشد" not in quiz_prompt or "correctIndex" not in quiz_prompt or "فقط یک شیء JSON معتبر" not in quiz_prompt:
+              raise SystemExit("Quiz prompt must enforce the import schema, strict JSON, and fair scoring")
+          if 'data-action="show-quiz-prompt"' not in quiz or 'data-action="copy-quiz-prompt"' not in quiz:
+              raise SystemExit("Quiz prompt preview and copy controls are missing")
+          beyond_page = html[html.index('id="page-beyond"'):html.index('id="page-settings"')]
+          if 'id="beyondPromptGrade"' not in beyond_page or 'id="beyondPromptLevel"' not in beyond_page or 'id="beyondPromptSubject"' not in beyond_page:
+              raise SystemExit("Beyond prompt builder must provide selectable grade, level, and subject")
+          if "المپیاد مقدماتی" not in beyond_page or "المپیاد پیشرفته" not in beyond_page or "دانشگاهی و فراتر از کتاب" not in beyond_page:
+              raise SystemExit("Beyond prompt builder must provide advanced challenge levels")
+          if "function buildBeyondStudyPrompt()" not in html or "function refreshBeyondPromptCourses()" not in html:
+              raise SystemExit("Beyond prompt builder logic is missing")
+          if 'data-action="build-beyond-prompt"' not in beyond_page or 'data-action="copy-beyond-prompt"' not in beyond_page:
+              raise SystemExit("Beyond prompt build and copy controls are missing")
+          if "سرفصل رسمی المپیاد" not in html or "پیش‌نیاز جدید را نام ببر" not in html:
+              raise SystemExit("Advanced prompt must identify prerequisites and avoid invented olympiad syllabi")
+          if "const visibleResults=state.quizResults.slice()" not in html:
+              raise SystemExit("Previous quiz results must display all quiz types")
+          if "مشاهده پاسخ‌های این آزمون" not in html or "دیدن تصحیح تک‌تک سؤال‌ها" not in html:
+              raise SystemExit("Quiz result details must preserve MCQ answers and essay grading")
+          actions = {x for x in re.findall(r"""data-action=["']([^"']+)["']""", html) if not x.startswith("${")}
+          missing_actions = sorted(a for a in actions if ("case '" + a + "':") not in html and ('case "' + a + '":') not in html)
+          if missing_actions:
+              raise SystemExit("Action buttons are missing click handlers: " + ", ".join(missing_actions))
+          if re.search(r'<input[^>]*type=.date.', html, re.I):
+              raise SystemExit("Native Gregorian date inputs must not be used; keep date entry Jalali")
+          if "data-jalali-date" not in html or "jalaliDateToISO" not in html:
+              raise SystemExit("Jalali date entry and conversion are missing")
+          if "const active=$('.page').find(" in html or "const active=$$('.page').find(" not in html:
+              raise SystemExit("More-menu settings navigation must search the complete page list")
+          beyond = html[html.index("function renderBeyond()"):html.index("function beyondSubjectOptions")]
+          if "parseDate(x.date)" not in beyond:
+              raise SystemExit("Beyond study history must show the selected study date")
+          if "ایده‌ها و کارهایی که به دیگران و دنیای اطرافت هم سود می‌رسانند." in html:
+              raise SystemExit("The Beyond page still contains its retired description")
+          if "ثبت و پیگیری مطالعهٔ درس‌های پایه‌های بالاتر" not in html:
+              raise SystemExit("The Beyond page description must reflect higher-grade study tracking")
+          catalog_start = html.index("const catalog=[", html.index("function applySchoolCourseCatalog"))
+          catalog_end = html.index("];", catalog_start)
+          catalog = html[catalog_start:catalog_end]
+          expected_courses = ["فارسی", "ریاضی", "مطالعات", "عربی", "قرآن", "پیام آسمانی", "کار و فناوری", "تفکر", "بازی‌سازی", "شیمی", "ورزش", "زبان", "زیست", "هنر", "آزمایشگاه", "فیزیک", "املا", "از من تا خدا"]
+          missing_courses = [name for name in expected_courses if ("name:'" + name + "'") not in catalog]
+          if missing_courses:
+              raise SystemExit("School course catalog is incomplete: " + ", ".join(missing_courses))
+
+          if 'id="pausedQuizPanel"' not in html or 'id="pausedQuizList"' not in html:
+              raise SystemExit("Paused quiz section is missing")
+          if "function pauseActiveQuiz" not in html or "function resumePausedQuiz" not in html:
+              raise SystemExit("Paused quiz save/resume functions are missing")
+          if "run.remainingSeconds=remaining" not in html or "run.endsAt=null" not in html:
+              raise SystemExit("Pausing a quiz must freeze and persist its remaining time")
+          if "run.endsAt=Date.now()+remaining*1000" not in html:
+              raise SystemExit("Resuming a quiz must restart its remaining countdown")
+          if "function requestQuizExit" not in html or "بله، خروج" not in html or "خیر، ادامه آزمون" not in html:
+              raise SystemExit("Quiz exit must require explicit yes/no confirmation")
+          if "requestQuizExit(p);return" not in html or 'data-action="exit-quiz"' not in html:
+              raise SystemExit("Both app navigation and the quiz exit button must confirm before leaving")
+          if "window.addEventListener('pagehide'" not in html or "window.addEventListener('beforeunload'" not in html or "window.addEventListener('pageshow'" not in html:
+              raise SystemExit("Browser/tab exit must preserve the paused quiz state")
+
+          if "const currentPage=$('.page').find(" in html or "const currentPage=$$('.page').find(" not in html:
+              raise SystemExit("Quiz exit navigation must use the complete page collection")
+
+          navigation = html[html.index("function go(p)"):html.index("function renderAll()")]
+          if "$$('.page').forEach" not in navigation or re.search(r"(?<!\$)\$\(['\"]\.page['\"]\)\.forEach", navigation):
+              raise SystemExit("Page navigation must toggle every page using the full page collection")
+          if "<h1>آروم شو</h1>" not in html or "['life','آروم شو']" not in html or "زندگیم تا اینجا" in html:
+              raise SystemExit("The life journal must be consistently renamed to آروم شو")
+
+          more_menu = html[html.index("function showMore()"):html.index("function exportData()")]
+          if "['exams','امتحان‌ها']" not in more_menu:
+              raise SystemExit("The exams shortcut must remain in the More menu")
+          if "['quiz','بانک سؤال و آزمون']" not in more_menu:
+              raise SystemExit("The quiz shortcut must remain in the More menu")
+          if 'data-action="resume-paused-quiz"' not in html:
+              raise SystemExit("Paused quiz resume must remain available in the quiz center")
+
+
+          header = html[html.index("<header"):html.index("</header>")]
+          settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
+          if 'data-action="export"' in header:
+              raise SystemExit("Backup download must not remain in the global header")
+          if html.count('data-action="export"') != 1 or 'data-action="export"' not in settings_page:
+              raise SystemExit("Backup download must appear only in Settings")
+          if '<h1>شخصی‌سازی درس‌یار</h1>' in settings_page or "شخصی‌سازی</button>" in html or "settings:['شخصی‌سازی'" in html or "['settings','شخصی‌سازی']" in html or "تنظیمات درس‌یار" not in settings_page:
+              raise SystemExit("The personalization page must be consistently renamed to Settings")
+          if "['settings','تنظیمات']" not in more_menu or "settings:['تنظیمات'" not in html:
+              raise SystemExit("Settings must use its new name in navigation and page metadata")
+          if "studyflow-public-v87" not in sw or "serviceWorker.register('./sw.js?v=86" not in html:
+              raise SystemExit("Service worker cache and registration must use version 75")
+          if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
+              raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
+          if 'id="installAppBtn"' not in html or "case 'install-app':installStudyFlowApp();break;" not in html:
+              raise SystemExit("The app installation button and click handler must remain available in Settings")
+          if "beforeinstallprompt" not in html or "await promptEvent.prompt()" not in html:
+              raise SystemExit("The app installation prompt handler is missing")
+          if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
+              raise SystemExit("PWA icons must provide standard any-purpose PNGs")
+          if "manifest.webmanifest?v=87" not in sw or "manifest.webmanifest?v=87" not in html:
+              raise SystemExit("The page and service worker must use the same manifest cache version")
+          if 'brand-icon"><svg' in html:
+              raise SystemExit("The old in-app StudyFlow brand icon is still present")
+
+          if "chatgpt.com/?q=" in html:
+              raise SystemExit("Private prompt content must not be placed in ChatGPT URL query strings")
+          if "quizQuestionMode(q)===mode" not in html or "toLocaleLowerCase('fa')===topic" not in html:
+              raise SystemExit("Randomized tests must respect the selected subject and topic")
+          if "const hasSelected=g.selected!==null" not in html:
+              raise SystemExit("Unanswered multiple-choice questions must remain unanswered in result details")
+          grade_history = html[html.index("function showGradeHistory("):html.index("function renderCoursesLegacyPlaceholder()")]
+          if '<button type="button" class="mini-btn" data-action="edit-grade"' not in grade_history or '<button type="button" class="mini-btn" data-action="delete-grade"' not in grade_history:
+              raise SystemExit("Grade-history modal controls must not submit the surrounding modal form")
+          if "const key=JSON.stringify([String(q.courseId||pack.courseId||''),quizQuestionMode(q),String(q.topic||'').trim().toLocaleLowerCase('fa')])" not in html:
+              raise SystemExit("Unassigned questions must retain the original course, type and topic grouping")
+
+          css = "\n".join(re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", html, re.I))
+          declarations = set(re.findall(r"--([\w-]+)\s*:", css))
+          references = set(re.findall(r"var\(--([\w-]+)", css))
+          if "panel" in references and "panel" not in declarations:
+              raise SystemExit("Missing --panel theme token")
+          if "var(--safe-area-inset-top" not in html or "padding-top:calc(15px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)))" not in html or "padding-top:calc(40px + max(" in html:
+              raise SystemExit("Mobile layout must use one effective safe-area-aware top padding rule")
+          if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
+              raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
+          settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
+          if 'data-action="settings-back"' in settings_page or "settingsReturnPage" in html or "case 'settings-back':" in html:
+              raise SystemExit("The Settings page must not show the removed return button or its unused handler")
+          if "function examCountdownText(date)" not in html or "examCountdownText(e.date)" not in html or "examCountdownText(upcoming.date)" not in html:
+              raise SystemExit("Exam countdowns must appear in both the exam list and dashboard")
+          if "امروز" not in html or "روز از امتحان گذشته" not in html:
+              raise SystemExit("Exam countdown must distinguish today, upcoming, and past exams")
+          beyond_page = html[html.index('id="page-beyond"'):html.index('id="page-settings"')]
+          if 'id="beyondBookPromptPreview"' not in beyond_page or 'data-action="build-beyond-book-prompt"' not in beyond_page or 'data-action="copy-beyond-book-prompt"' not in beyond_page:
+              raise SystemExit("Beyond page book-finder prompt controls are missing")
+          if "function buildBeyondBookPrompt()" not in html or "ISBN" not in html or "منبع معتبر و به‌روز" not in html:
+              raise SystemExit("Book-finder prompt must request verifiable book details and reliable sources")
+          package_start = html.find("function ensureAutomaticQuestionPackages(){")
+          package_end = html.find("function newQuestion(", package_start + 1)
+          if package_start < 0 or package_end < 0:
+              raise SystemExit("Automatic question package function is missing")
+          package_logic = html[package_start:package_end]
+          if "if(pack.autoGenerated===false)" not in package_logic or "pack.questionIds=nextIds" not in package_logic:
+              raise SystemExit("Questions imported from one JSON must stay together in their original single package")
+          if "const groups=new Map()" not in package_logic or "const key=JSON.stringify([String(q.courseId||pack.courseId||''),quizQuestionMode(q),String(q.topic||'').trim().toLocaleLowerCase('fa')])" not in package_logic:
+              raise SystemExit("Manual question packages must retain their existing course, type and topic grouping")
+          if "batchId" in package_logic or "importGroups" in package_logic or "generatedGroups" in package_logic:
+              raise SystemExit("Unrequested batch-wide package merging logic must not be present")
+          if 'id="beyondBookAnswerKey"' not in html or "beyondBookAnswerKey" not in html:
+              raise SystemExit("Book finder must support answer-key preference")
+          if "روش جست‌وجوی چندمرحله‌ای" not in html or "فهرست مطالب" not in html or "نمونه‌صفحه" not in html:
+              raise SystemExit("Book finder must use multi-step search and compare actual contents")
+          if "بهترین کتاب برای شروع" not in html or "بهترین کتاب اصلی" not in html or "مسیر مطالعه" not in html:
+              raise SystemExit("Book finder must provide a ranked learning path")
+          if "اولویت من دسترسی آسان و در صورت امکان رایگان است" not in html:
+              raise SystemExit("Book finder must prioritize easy and free access without fabricated links")
+          if 'id="nativeUpdateCard"' not in html or 'data-action="check-native-updates"' not in html:
+              raise SystemExit("Native update status card and manual check action are missing")
+          if "function renderNativeUpdateStatus(payload)" not in html or "studyflow-native-update-status" not in html:
+              raise SystemExit("Native update status display is missing")
+          if "studyflow-native-live-update-last-check-v2" not in live or "studyflow-force-live-update" not in live:
+              raise SystemExit("Live updater must support forced checks and a refreshed check interval")
+          if "Cache-Control" not in live or "responseType: 'json'" not in live:
+              raise SystemExit("Live updater must request uncached JSON metadata")
+          if "navigator.onLine" in live:
+              raise SystemExit("Native update checks must not be blocked by online-state hints")
+          if "scheduleRetry()" not in live or "publishStatus('downloaded'" not in live:
+              raise SystemExit("Live updater must retry failures and report downloaded updates")
+          if "replace(/\\s+/g" not in html or "replace(/\\s+(?:من|درس‌یار)$/" not in html:
+              raise SystemExit("Repeated page title matching must normalize whitespace and trailing page labels")
+          if "'\\n\\n'+" not in html:
+              raise SystemExit("Book-finder prompt must be formatted with readable line breaks")
+
+          cache = re.search(r'const CACHE_NAME = "studyflow-public-v(\d+)"', sw)
+          registration = re.search(r"serviceWorker.register\(['\"]\./sw\.js\?v=(\d+)", html)
+          if not cache or not registration or cache.group(1) != registration.group(1):
+              raise SystemExit("Service-worker cache and registration versions do not match")
+
+          if manifest.get("lang") != "fa" or manifest.get("dir") != "rtl":
+              raise SystemExit("PWA manifest language/direction must remain Persian RTL")
+          for icon in manifest.get("icons", []):
+              if not Path("site", icon["src"].removeprefix("./")).is_file():
+                  raise SystemExit("Missing PWA icon: " + icon["src"])
+
+          print("StudyFlow integrity checks passed.")
+          PY
+
+      - name: Set up Node.js for native bundle
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install native bundle dependencies
+        working-directory: native-app
+        run: npm install --no-audit --no-fund
+
+      - name: Build and publish offline-ready Android bundle to Pages
+        working-directory: native-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p www "${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}"
+          cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg www/
+          cp ../site/icon-192-v72.png ../site/icon-512-v72.png www/
+          npm run build:live-update
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("www/index.html")
+          html = path.read_text(encoding="utf-8")
+          loader = '<script src="./live-update.js"></script>'
+          if loader in html:
+              raise SystemExit("Live Update loader was already injected")
+          marker = "</body>"
+          if html.count(marker) != 1:
+              raise SystemExit("Expected exactly one closing body tag")
+          path.write_text(html.replace(marker, loader + "\n</body>", 1), encoding="utf-8")
+          PY
+          node --check www/live-update.js
+          test -s www/index.html
+          test -s www/ai-config.js
+          test -s www/live-update.js
+          test -s www/icon-192-v72.png
+          test -s www/icon-512-v72.png
+          cd www
+          zip -qr "${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}/studyflow-web.zip" .
+          cd ..
+          ZIP="${GITHUB_WORKSPACE}/site/native-updates/${GITHUB_SHA}/studyflow-web.zip"
+          CHECKSUM="$(sha256sum "$ZIP" | cut -d ' ' -f1)"
+          BUNDLE_CHECKSUM="$CHECKSUM" python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          sha = os.environ["GITHUB_SHA"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          owner, name = repo.split("/", 1)
+          metadata = {
+              "schemaVersion": 1,
+              "bundleId": sha,
+              "minimumNativeVersionCode": 2,
+              "artifactType": "zip",
+              "downloadUrl": f"https://{owner}.github.io/{name}/native-updates/{sha}/studyflow-web.zip",
+              "checksum": os.environ["BUNDLE_CHECKSUM"]
+          }
+          out = Path(os.environ["GITHUB_WORKSPACE"]) / "site" / "native-update.json"
+          out.write_text(json.dumps(metadata, separators=(",", ":")), encoding="utf-8")
+          PY
+          python3 - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          root = Path(os.environ["GITHUB_WORKSPACE"]) / "site"
+          meta = json.loads((root / "native-update.json").read_text(encoding="utf-8"))
+          bundle = root / "native-updates" / meta["bundleId"] / "studyflow-web.zip"
+          digest = hashlib.sha256(bundle.read_bytes()).hexdigest()
+          if digest != meta["checksum"]:
+              raise SystemExit("Published bundle checksum mismatch")
+          with zipfile.ZipFile(bundle) as archive:
+              names = set(archive.namelist())
+              required = {"index.html", "ai-config.js", "live-update.js", "manifest.webmanifest", "icon-192-v72.png", "icon-512-v72.png"}
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit("Missing files in OTA archive: " + ", ".join(missing))
+              if "sw.js" in names:
+                  raise SystemExit("Native OTA bundle must not register the website service worker")
+          print("Offline-first Android bundle:", meta["bundleId"])
+          print("ZIP size:", bundle.stat().st_size)
+          print("SHA-256:", digest)
+          PY
+          touch "${GITHUB_WORKSPACE}/site/.nojekyll"
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

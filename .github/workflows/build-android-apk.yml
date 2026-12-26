@@ -1,0 +1,150 @@
+name: Build StudyFlow Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "native-app/**"
+      - ".github/workflows/build-android-apk.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build-apk:
+    name: Build installable Android APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36"
+          accept-android-sdk-licenses: true
+
+      - name: Install JavaScript dependencies
+        working-directory: native-app
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare bundled StudyFlow web app
+        working-directory: native-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p www assets
+          cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg www/
+          rsvg-convert --width=192 --height=192 --output=www/icon-192-v72.png ../icon-v72.svg
+          rsvg-convert --width=512 --height=512 --output=www/icon-512-v72.png ../icon-v72.svg
+          sed 's/width="512" height="512"/width="1024" height="1024"/' ../icon-v72.svg > assets/logo.svg
+          npm run build:live-update
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("www/index.html")
+          html = path.read_text()
+          if "<script src=\"./live-update.js\"></script>" in html:
+              raise SystemExit("Live Update loader was already injected")
+          marker = "</body>"
+          if html.count(marker) != 1:
+              raise SystemExit("Expected exactly one closing body tag")
+          html = html.replace(marker, '<script src="./live-update.js"></script>\n</body>', 1)
+          path.write_text(html)
+          PY
+          test -s www/index.html
+          test -s www/ai-config.js
+          test -s www/live-update.js
+          test -s assets/logo.svg
+
+      - name: Generate Android project
+        working-directory: native-app
+        run: npx cap add android
+
+      - name: Set native app version
+        working-directory: native-app
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/build.gradle")
+          text = path.read_text()
+          text, count_code = re.subn(r"versionCode\s+\d+", "versionCode 2", text, count=1)
+          text, count_name = re.subn(r"versionName\s+['\"][^'\"]+['\"]", 'versionName "1.1.0"', text, count=1)
+          if count_code != 1 or count_name != 1:
+              raise SystemExit("Could not set Android versionCode 2 / versionName 1.1.0")
+          path.write_text(text)
+          PY
+          grep -q 'applicationId "com.studyflow.app"' android/app/build.gradle
+          grep -q 'versionCode 2' android/app/build.gradle
+          grep -q 'versionName "1.1.0"' android/app/build.gradle
+
+      - name: Generate native app icon
+        working-directory: native-app
+        run: npx capacitor-assets generate --android --assetPath assets
+
+      - name: Sync web app into Android project
+        working-directory: native-app
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: native-app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Verify new APK package
+        working-directory: native-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)"
+          test -x "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -q "package: name='com.studyflow.app'"
+          "$AAPT" dump badging "$APK" | grep -q "versionCode='2'"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+          "$APKSIGNER" verify "$APK"
+          echo "APK package, versionCode and signature structure verified."
+          echo "APK size: $(du -h "$APK" | cut -f1)"
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyflow-android-apk-v1.1.0
+          path: native-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish APK to StudyFlow download site
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B publish-apk FETCH_HEAD
+          mkdir -p downloads
+          cp native-app/android/app/build/outputs/apk/debug/app-debug.apk downloads/StudyFlow.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/StudyFlow.apk
+          if git diff --cached --quiet; then
+            echo "The published APK is already current."
+            exit 0
+          fi
+          git commit -m "Publish StudyFlow Android v1.1.0 APK"
+          git push origin HEAD:main

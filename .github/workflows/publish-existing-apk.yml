@@ -1,0 +1,43 @@
+name: Publish StudyFlow APK release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-existing-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  publish:
+    name: Publish previously verified APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download verified APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run cancel 51823730396 --repo "${GITHUB_REPOSITORY}" || true
+          mkdir -p release-files
+          gh run download 51822859095 --repo "${GITHUB_REPOSITORY}" --name studyflow-android-apk --dir release-files
+          test -s release-files/app-debug.apk
+          mv release-files/app-debug.apk release-files/StudyFlow.apk
+
+      - name: Publish public direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create studyflow-android-v1.0.0 release-files/StudyFlow.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "StudyFlow Android v1.0.0" \
+            --notes "First installable Android build of StudyFlow. Download StudyFlow.apk and install it on Android." \
+            --target "${GITHUB_SHA}"
