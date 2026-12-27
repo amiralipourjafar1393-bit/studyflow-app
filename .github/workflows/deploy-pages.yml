@@ -202,6 +202,17 @@ jobs:
           if "illustrated-navigation-icons-v2" in html:
               raise SystemExit("The requested old navigation icon style was not restored")
 
+          exam_calendar = html[html.index("const examBudgets=["):html.index("result.examCalendarVersion=4;", html.index("const examBudgets=["))]
+          for token in ["1405/10/08", "2026-12-29", "آداب معاشرت", "تقسیم‌بندی ماده", "Tactics", "فصل سوم", "دستگاه حرکتی"]:
+              if token not in exam_calendar:
+                  raise SystemExit("Exam budget is incomplete: " + token)
+          if "examCalendarVersion||0)<4" not in html:
+              raise SystemExit("Exam calendar migration was not added")
+          if "میانبرهای سریع" in html or "data-action=\"new-exam\"" in html[html.index('id="page-home"'):html.index('id="page-school"')]:
+              raise SystemExit("Redundant dashboard shortcut strip is still present")
+          if "next-exam-urgent" not in html or "exam-row-urgent" not in html:
+              raise SystemExit("Urgent exam visual emphasis is missing")
+
           sidebar_bottom = html[html.index('<div class="sidebar-bottom">'):html.index("</aside>")]
           sidebar_render = html[html.index("function renderSidebar()"):html.index("function renderHome()", html.index("function renderSidebar()"))]
           if 'class="avatar grade-avatar" id="sideAvatar" data-grade="8"' not in sidebar_bottom or '>۸</div>' not in sidebar_bottom:
