@@ -299,6 +299,10 @@ jobs:
               raise SystemExit("Service worker cache and registration must use version 100")
           if "modalGeneration" not in html or "modalSubmitting" not in html or "Promise.resolve(result).then(finish)" not in html:
               raise SystemExit("Modal lifecycle must be safe for nested and asynchronous dialogs")
+          if "$('[data-theme]').forEach" in html or "$('[data-mode]').forEach" in html:
+              raise SystemExit("Settings multi-element selectors must use querySelectorAll")
+          if "$('[data-theme]').forEach" not in html or "$('[data-mode]').forEach" not in html:
+              raise SystemExit("Settings theme and device-mode controls must all render safely")
           if "currentPage!=='page-'+p&&$('#modalBackdrop')?.classList.contains('show'))closeModal()" not in html:
               raise SystemExit("Temporary dialogs must close on successful page navigation")
           if "const monthTasks=state.tasks.filter(t=>!t.done&&t.due&&t.due>=monthStart&&t.due<=monthEnd)" not in html:
