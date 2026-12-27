@@ -1253,8 +1253,8 @@ function syncPageHeadings(){
   heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle);
  });
 }
-function go(p){if(!pageMeta[p])return;const currentPage=$$('.page').find(x=>x.classList.contains('active'))?.id;if(state.quizRun&&currentPage==='page-quiz'&&p!=='quiz'){requestQuizExit(p);return}$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];syncPageHeadings();if(p==='school')renderSchool();if(p==='planner')renderSchedule();if(p==='progress')renderProgress();if(p==='quiz')renderQuiz();if(p==='life'){renderLifeJournal();renderLifeChat()}if(p==='beyond')renderBeyond();window.scrollTo({top:0,behavior:'smooth'})}
-function renderAll(){window.__studyFlowDeviceMode=state.settings.deviceMode||'auto';updateDeviceMode();renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderBeyond();renderSidebar();fillFilters();applyTheme();}
+function go(p){if(!pageMeta[p])return;const currentPage=$$('.page').find(x=>x.classList.contains('active'))?.id;if(state.quizRun&&currentPage==='page-quiz'&&p!=='quiz'){requestQuizExit(p);return}$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];syncPageHeadings();if(p==='school')renderSchool();if(p==='planner')renderSchedule();if(p==='progress')renderProgress();if(p==='quiz'){fillFilters();renderQuiz();}if(p==='life'){renderLifeJournal();renderLifeChat()}if(p==='beyond')renderBeyond();window.scrollTo({top:0,behavior:'smooth'})}
+function renderAll(){window.__studyFlowDeviceMode=state.settings.deviceMode||'auto';updateDeviceMode();fillFilters();renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderBeyond();renderSidebar();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
 function yearTitle(v){const parts=String(v||defaultYear).split('-').map(Number);return parts.length===2?`${yearDigits(parts[0])}–${yearDigits(parts[1])}`:String(v)}
 function renderSidebar(){const m=minsToday(),goal=+state.profile.goal||60,rawGrade=Number(state.profile.grade),selectedGrade=Number.isInteger(rawGrade)&&rawGrade>=8&&rawGrade<=12?rawGrade:8,gradeNumber=yearDigits(selectedGrade),gradeName=gradeNames[String(selectedGrade)]||'هشتم';$('#sideMinutes').textContent=fa(m);$('#sideGoal').textContent=fa(goal);$('#sideGoalBar').style.width=Math.min(100,m/goal*100)+'%';$('.goal-mini').classList.toggle('hidden',state.settings.showGoal===false);$('#sideGrade').textContent='پایه '+gradeName;$('#sideAcademic').textContent=yearTitle(state.profile.year);$('#sideAvatar').textContent=gradeNumber;$('#sideAvatar').dataset.grade=String(selectedGrade);$('#sideAvatar').setAttribute('aria-label','پایه '+gradeNumber);$('#sideAvatar').title='پایه '+gradeName;$('#heroEyebrow').textContent=`پایه ${gradeName} · سال تحصیلی ${yearTitle(state.profile.year)} ✦`;$('#heroTitle').textContent=state.profile.name?`${state.profile.name}، امروز یک قدم به هدفت نزدیک‌تر شو.`:'امروز، یک قدم به هدفت نزدیک‌تر شو.'}
@@ -1674,6 +1674,7 @@ function resumePausedQuiz(id){
 }
 function renderQuiz(){
  if(!$('#quizRunner'))return;
+ populateQuizCourseFilter();
  if(ensureAutomaticQuestionPackages())save(false);
  const run=state.quizRun;
  if(run){$('#pausedQuizPanel').classList.add('hidden');$('#quizBuilder').classList.add('hidden');$('#quizManager').classList.add('hidden');$('#quizPackageManager').classList.add('hidden');$('#quizPackagePreview').classList.add('hidden');$('#quizRunner').innerHTML=renderRunner(run);return}
@@ -2168,9 +2169,27 @@ function renderProgress(){
  const averageQuiz=percentages.length?Math.round(percentages.reduce((sum,value)=>sum+value,0)/percentages.length):null;
  $('#quizStats').innerHTML=averageQuiz===null?'<div class="empty">هنوز آزمونی انجام نداده‌ای.</div>':'<div class="result-card"><strong>'+fa(averageQuiz)+'٪</strong><div style="font-size:10px;color:#60758a">میانگین درصد آزمون‌های ذخیره‌شده · '+fa(percentages.length)+' آزمون</div></div>';
 }
+function populateQuizCourseFilter(){
+ const el=$('#quizCourseFilter');
+ if(!el)return;
+ const previous=String(el.value||'all');
+ const courses=Array.isArray(state.courses)?state.courses:[];
+ let available=courses.filter(course=>course&&course.id!==undefined&&course.id!==null&&!course.hiddenFromCourseList&&course.active!==false);
+ if(!available.length)available=courses.filter(course=>course&&course.id!==undefined&&course.id!==null&&!course.hiddenFromCourseList);
+ if(!available.length&&String(state.profile.grade||'8')==='8'&&(state.profile.track||'general')==='general')available=(schoolDefaults.courses||[]).filter(course=>course&&course.id!==undefined&&course.id!==null);
+ const unique=new Map();
+ for(const course of available){const id=String(course.id);if(!unique.has(id))unique.set(id,course)}
+ available=[...unique.values()].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'fa'));
+ el.innerHTML='<option value="all">همه درس‌ها</option>'+available.map(course=>'<option value="'+esc(String(course.id))+'">'+esc(course.name||'درس بدون نام')+(course.active===false?' (آرشیو)':'')+'</option>').join('');
+ if(previous==='all'||[...el.options].some(option=>option.value===previous))el.value=previous;
+ else el.value='all';
+ el.disabled=available.length===0;
+ el.setAttribute('aria-label','انتخاب درس در آزمون‌ساز');
+}
 function fillFilters(){
  const set=(sel,includeAll=true)=>{const el=$(sel);if(!el)return;const old=el.value;el.innerHTML=(includeAll?'<option value="all">همه درس‌ها</option>':'')+courseOptions('',false);if([...el.options].some(o=>o.value===old))el.value=old};
- set('#taskCourseFilter');set('#quizCourseFilter');
+ set('#taskCourseFilter');
+ populateQuizCourseFilter();
  const focus=$('#focusCourse');
  if(focus){
   const savedId=String(state.timer.courseId||''),savedCourse=state.courses.find(c=>c.id===savedId);

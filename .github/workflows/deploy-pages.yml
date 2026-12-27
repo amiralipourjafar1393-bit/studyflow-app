@@ -337,6 +337,14 @@ jobs:
               raise SystemExit("The school clear button and its action must be removed")
           if 'data-action="choose-quiz-ai"' not in html or "case 'choose-quiz-ai':chooseQuizAI();break;" not in html or 'data-action="start-quiz">شروع آزمون' in html:
               raise SystemExit("Quiz prompt builder must offer a working AI provider selector instead of starting a quiz")
+          if "function populateQuizCourseFilter()" not in html or "set('#taskCourseFilter');\n populateQuizCourseFilter();" not in html:
+              raise SystemExit("Quiz course selector must be populated independently from the task filter")
+          if "populateQuizCourseFilter();\n if(ensureAutomaticQuestionPackages())" not in html:
+              raise SystemExit("Quiz page rendering must ensure course choices exist before reading the selected course")
+          if "updateDeviceMode();fillFilters();renderHome();" not in html or "renderSidebar();applyTheme();" not in html:
+              raise SystemExit("Global render order must populate dropdown options before rendering the quiz builder")
+          if "available=courses.filter(course=>course&&course.id!==undefined&&course.id!==null&&!course.hiddenFromCourseList&&course.active!==false)" not in html:
+              raise SystemExit("Quiz course options must include visible active courses")
           if "function chooseQuizAI()" not in html or "state.aiTools" not in html or "بازکردن ابزار انتخاب‌شده" not in html:
               raise SystemExit("Quiz prompt AI provider selector must use the configured AI tools")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
