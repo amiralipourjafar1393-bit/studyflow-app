@@ -229,7 +229,7 @@ jobs:
                   raise SystemExit("Mobile More navigation item missing: " + page)
           if "focus:'◷'" not in more_menu or "subjects:'📚'" not in more_menu or "ai:'✨'" not in more_menu:
               raise SystemExit("Mobile More menu icons must match desktop sidebar icons")
-          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding:calc(20px + max(" not in html:
+          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding:calc(12px + max(" not in html:
               raise SystemExit("Mobile status-bar safe-area spacing is missing")
 
           if "planner-calendar-and-device-switch-v1" not in html:
@@ -252,7 +252,7 @@ jobs:
               raise SystemExit("Planner calendar month navigation must follow the Persian calendar")
           if "brand-name{display:block!important" not in html or "nav-label{display:block!important" not in html:
               raise SystemExit("Tablet navigation labels must override the compact icon-only mode")
-          if "padding:calc(20px + max(" not in html or "padding-top:calc(20px + max(" not in html:
+          if "padding:calc(12px + max(" not in html or "padding-top:calc(12px + max(" not in html:
               raise SystemExit("Mobile top safe-area spacing must keep page content below the status bar")
 
           if "studyflow-public-v99" not in sw or "serviceWorker.register('./sw.js?v=99" not in html:
@@ -287,7 +287,7 @@ jobs:
           references = set(re.findall(r"var\(--([\w-]+)", css))
           if "panel" in references and "panel" not in declarations:
               raise SystemExit("Missing --panel theme token")
-          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(20px + max(" not in html:
+          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(12px + max(" not in html:
               raise SystemExit("Mobile layout must use the final safe-area-aware top padding rule")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
