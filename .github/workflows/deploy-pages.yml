@@ -229,7 +229,7 @@ jobs:
                   raise SystemExit("Mobile More navigation item missing: " + page)
           if "focus:'◷'" not in more_menu or "subjects:'📚'" not in more_menu or "ai:'✨'" not in more_menu:
               raise SystemExit("Mobile More menu icons must match desktop sidebar icons")
-          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding:calc(72px + max(" not in html:
+          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding:calc(48px + max(" not in html:
               raise SystemExit("Mobile status-bar safe-area spacing is missing")
 
           if "planner-calendar-and-device-switch-v1" not in html:
@@ -244,7 +244,7 @@ jobs:
               raise SystemExit("Calendar date selection or task creation action is missing")
           if "plannerMonthOverview" not in html or "planner-month-stat" not in html or "planner-day-count" not in html:
               raise SystemExit("Planner calendar month summary and per-day counts are missing")
-          if "layout-calendar-tablet-polish-v98" not in html or "grid-template-columns:184px minmax(0,1fr)!important" not in html:
+          if "layout-calendar-tablet-polish-v99" not in html or "grid-template-columns:184px minmax(0,1fr)!important" not in html:
               raise SystemExit("Tablet navigation must show compact labels beside icons")
           if "device-mode-icon tablet" not in html or "device-mode-copy" not in html:
               raise SystemExit("Device mode selector must use a clear tablet symbol and compact text labels")
@@ -252,10 +252,10 @@ jobs:
               raise SystemExit("Planner calendar month navigation must follow the Persian calendar")
           if "brand-name{display:block!important" not in html or "nav-label{display:block!important" not in html:
               raise SystemExit("Tablet navigation labels must override the compact icon-only mode")
-          if "padding:calc(72px + max(" not in html or "padding-top:calc(72px + max(" not in html:
+          if "padding:calc(48px + max(" not in html or "padding-top:calc(48px + max(" not in html:
               raise SystemExit("Mobile top safe-area spacing must keep page content below the status bar")
 
-          if "studyflow-public-v98" not in sw or "serviceWorker.register('./sw.js?v=98" not in html:
+          if "studyflow-public-v99" not in sw or "serviceWorker.register('./sw.js?v=99" not in html:
               raise SystemExit("Service worker cache and registration must use version 88")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -265,7 +265,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=98" not in sw or "manifest.webmanifest?v=98" not in html:
+          if "manifest.webmanifest?v=99" not in sw or "manifest.webmanifest?v=99" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
@@ -287,7 +287,7 @@ jobs:
           references = set(re.findall(r"var\(--([\w-]+)", css))
           if "panel" in references and "panel" not in declarations:
               raise SystemExit("Missing --panel theme token")
-          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(72px + max(" not in html:
+          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(48px + max(" not in html:
               raise SystemExit("Mobile layout must use the final safe-area-aware top padding rule")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
