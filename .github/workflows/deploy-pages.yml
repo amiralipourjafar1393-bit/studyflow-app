@@ -208,10 +208,27 @@ jobs:
                   raise SystemExit("Exam budget is incomplete: " + token)
           if "examCalendarVersion||0)<4" not in html:
               raise SystemExit("Exam calendar migration was not added")
-          if "میانبرهای سریع" in html or "data-action=\"new-exam\"" in html[html.index('id="page-home"'):html.index('id="page-school"')]:
-              raise SystemExit("Redundant dashboard shortcut strip is still present")
+          home = html[html.index('id="page-home"'):html.index('id="page-school"')]
+          if "میانبرهای سریع" not in home or 'data-action="new-exam"' not in home or 'data-action="new-task"' not in home:
+              raise SystemExit("The requested dashboard quick shortcuts must remain available")
+          if 'data-action="show-quiz-prompt"' in html or "case 'show-quiz-prompt':" in html:
+              raise SystemExit("The redundant quiz prompt display button must remain removed")
+          if 'data-action="refresh-progress"' in html or "case 'refresh-progress':" in html:
+              raise SystemExit("The redundant progress refresh button must remain removed")
+          if 'id="timeTodayButton"' not in html or "$('#timeTodayButton').classList.toggle('hidden',date===today())" not in html:
+              raise SystemExit("The jump-to-today control must be hidden when today is already selected")
+          if 'data-action="record-grade"' in html[html.index('id="page-subjects"'):html.index('id="page-tasks"')].split('id="gradeHistory"')[1]:
+              raise SystemExit("The duplicate grade-history registration button must remain removed")
           if "next-exam-urgent" not in html or "exam-row-urgent" not in html:
               raise SystemExit("Urgent exam visual emphasis is missing")
+          if '＋ تعیین زمان</button>' in html[html.index('id="unscheduledSchoolPanel"'):html.index('id="page-time"')]:
+              raise SystemExit("The misleading unscheduled-class action must remain removed")
+          if '＋ تکلیف برای این روز</button>' in html[html.index('id="page-planner"'):html.index('id="page-subjects"')]:
+              raise SystemExit("The duplicate planner task-creation button must remain removed")
+          if 'data-action="show-quiz-prompt"' in html or "case 'show-quiz-prompt':" in html:
+              raise SystemExit("The redundant quiz prompt control remains")
+          if "میانبرهای سریع" not in html:
+              raise SystemExit("Dashboard shortcuts must not be removed")
 
           sidebar_bottom = html[html.index('<div class="sidebar-bottom">'):html.index("</aside>")]
           sidebar_render = html[html.index("function renderSidebar()"):html.index("function renderHome()", html.index("function renderSidebar()"))]
