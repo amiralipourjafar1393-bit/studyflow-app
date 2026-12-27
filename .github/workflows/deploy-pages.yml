@@ -97,8 +97,10 @@ jobs:
           quiz_prompt = html[html.index("function buildQuizAIPrompt()"):html.index("function showQuizPrompt()")]
           if "مجموع maxPoints همهٔ سؤال‌ها باید دقیقاً ۲۰ باشد" not in quiz_prompt or "correctIndex" not in quiz_prompt or "فقط یک شیء JSON معتبر" not in quiz_prompt:
               raise SystemExit("Quiz prompt must enforce the import schema, strict JSON, and fair scoring")
-          if 'data-action="copy-quiz-prompt"' not in quiz or "function showQuizPrompt()" not in html or "const p=showQuizPrompt()" not in html:
-              raise SystemExit("Quiz prompt copy control must build and reveal the prompt before copying")
+          if 'data-action="show-quiz-prompt"' not in quiz or 'data-action="copy-quiz-prompt"' not in quiz:
+              raise SystemExit("Quiz prompt preview and copy controls are missing")
+          if "case 'show-quiz-prompt':showQuizPrompt();notify('پرامپت آزمون آماده شد.');break;" not in html:
+              raise SystemExit("Quiz prompt preview action is not connected")
           beyond_page = html[html.index('id="page-beyond"'):html.index('id="page-settings"')]
           if 'id="beyondPromptGrade"' not in beyond_page or 'id="beyondPromptLevel"' not in beyond_page or 'id="beyondPromptSubject"' not in beyond_page:
               raise SystemExit("Beyond prompt builder must provide selectable grade, level, and subject")
