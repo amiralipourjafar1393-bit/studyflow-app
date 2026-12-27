@@ -291,6 +291,9 @@ jobs:
               raise SystemExit("Mobile layout must use the final safe-area-aware top padding rule")
           if "school-auto-date-compact-v99" not in html or "flex-wrap:nowrap" not in html or ".school-auto-date .time-date-center span" not in html:
               raise SystemExit("School automatic time/date notice must remain a compact single-line row")
+          compact_school_css = html[html.index('id="school-auto-date-compact-v99"'):html.index("</style>", html.index('id="school-auto-date-compact-v99"'))]
+          if "overflow:visible;text-overflow:clip" not in compact_school_css or "text-overflow:ellipsis" in compact_school_css:
+              raise SystemExit("School automatic time/date notice must show the full text without ellipsis")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
           settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
