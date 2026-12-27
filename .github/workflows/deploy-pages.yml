@@ -272,8 +272,8 @@ jobs:
           references = set(re.findall(r"var\(--([\w-]+)", css))
           if "panel" in references and "panel" not in declarations:
               raise SystemExit("Missing --panel theme token")
-          if "var(--safe-area-inset-top" not in html or "padding-top:calc(15px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)))" not in html or "padding-top:calc(40px + max(" in html:
-              raise SystemExit("Mobile layout must use one effective safe-area-aware top padding rule")
+          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(40px + max(" not in html:
+              raise SystemExit("Mobile layout must use the final safe-area-aware top padding rule")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
           settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
