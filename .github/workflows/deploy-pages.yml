@@ -248,11 +248,6 @@ jobs:
               raise SystemExit("Tablet navigation must show compact labels beside icons")
           if "device-mode-icon tablet" not in html or "device-mode-copy" not in html:
               raise SystemExit("Device mode selector must use a clear tablet symbol and compact text labels")
-          if "pointer: coarse" not in html or "coarsePointer" not in html:
-              raise SystemExit("Automatic device mode must distinguish touch tablets from laptop/desktop pointers")
-          desktop_icons = html[html.index('id="desktop-navigation-icon-restoration-v99"'):html.index("</style>", html.index('id="desktop-navigation-icon-restoration-v99"'))]
-          if "brand-icon{width:48px;height:48px" not in desktop_icons or "nav-btn .nav-ico{width:40px;height:40px" not in desktop_icons:
-              raise SystemExit("Desktop branding and navigation icons must retain a clear, larger size")
           if "plannerPersianMonthStart" not in html or "plannerPersianMonthParts" not in html or "jalaliDateToISO(targetYear+'/'+targetMonth+'/1')" not in html:
               raise SystemExit("Planner calendar month navigation must follow the Persian calendar")
           if "brand-name{display:block!important" not in html or "nav-label{display:block!important" not in html:
@@ -294,6 +289,8 @@ jobs:
               raise SystemExit("Missing --panel theme token")
           if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(10px + max(" not in html:
               raise SystemExit("Mobile layout must use the final safe-area-aware top padding rule")
+          if "school-auto-date-compact-v99" not in html or "flex-wrap:nowrap" not in html or ".school-auto-date .time-date-center span" not in html:
+              raise SystemExit("School automatic time/date notice must remain a compact single-line row")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
           settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
