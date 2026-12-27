@@ -74,9 +74,19 @@ async function pass(browser,g,n){
   await plan.waitFor({state:'visible',timeout:10000});await plan.click();
   await p.locator('#modalBackdrop.show').waitFor({state:'visible'});
   await p.locator('#modalBody input[name="count"]').fill('3');await p.locator('#modalSubmit').click();
-  await p.waitForFunction(()=>!document.querySelector('#modalBackdrop')?.classList.contains('show')&&document.querySelector('#page-tasks')?.classList.contains('active'));
-  assert.equal(await p.evaluate(()=>(JSON.parse(localStorage.getItem('studyflow-pro-v2')||'{}').tasks||[]).filter(x=>x.note==='برنامه مرور خودکار برای امتحان').length),3);
-  assert.equal(await p.locator('#modalBackdrop.show').count(),0);
+  await p.waitForTimeout(300);
+  const reviewTransition=await p.evaluate(()=>{
+   const saved=JSON.parse(localStorage.getItem('studyflow-pro-v2')||'{}');
+   return {
+    modalOpen:!!document.querySelector('#modalBackdrop')?.classList.contains('show'),
+    activePages:[...document.querySelectorAll('section.page.active')].map(x=>x.id),
+    reviewCount:(saved.tasks||[]).filter(x=>x.note==='برنامه مرور خودکار برای امتحان').length,
+    toast:document.querySelector('#toast')?.innerText||''
+   };
+  });
+  assert.equal(reviewTransition.reviewCount,3,'review tasks were not stored: '+JSON.stringify(reviewTransition)+'; page errors: '+errors.join(' | '));
+  assert.equal(reviewTransition.modalOpen,false,'review modal remained open: '+JSON.stringify(reviewTransition)+'; page errors: '+errors.join(' | '));
+  assert.ok(reviewTransition.activePages.includes('page-tasks'),'tasks page not activated: '+JSON.stringify(reviewTransition)+'; page errors: '+errors.join(' | '));
 
   await pageTo(p,'home');
   await p.evaluate(()=>{const e=[...document.querySelectorAll('[data-action="new-task"]')].find(x=>x.getClientRects().length);if(!e)throw new Error('new task button missing');e.click()});
