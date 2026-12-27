@@ -212,8 +212,12 @@ jobs:
               "progress": "📈", "settings": "⚙"
           }
           for page, icon in required_nav.items():
-              if 'data-page="' + page + '"' not in sidebar or icon not in sidebar[sidebar.index('data-page="' + page + '"')-80:sidebar.index('data-page="' + page + '"')+180]:
-                  raise SystemExit("Desktop navigation item/icon missing or inconsistent: " + page)
+              marker = 'data-page="' + page + '"'
+              if marker not in sidebar:
+                  raise SystemExit("Desktop navigation item missing: " + page)
+              start = sidebar.index(marker)
+              if icon not in sidebar[start:start+180]:
+                  raise SystemExit("Desktop navigation icon missing or inconsistent: " + page)
           for page in ["home", "school", "planner", "tasks"]:
               if 'data-page="' + page + '"' not in mobile:
                   raise SystemExit("Mobile primary navigation item missing: " + page)
