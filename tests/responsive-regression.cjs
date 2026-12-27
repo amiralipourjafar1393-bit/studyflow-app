@@ -40,11 +40,11 @@ async function pass(browser,g,n){
  const p=await ctx.newPage(),errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  try{
-  await p.goto(baseUrl,{waitUntil:'domcontentloaded'});await p.waitForSelector('#todayDate',{timeout:15000});
+  await p.goto(baseUrl,{waitUntil:'domcontentloaded'});await p.waitForSelector('#todayDate',{state:'attached',timeout:15000});
   await p.waitForFunction(m=>document.documentElement.dataset.deviceMode===m,g.mode,{timeout:10000});
   const box=await p.evaluate(()=>({w:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth,pages:document.querySelectorAll('section.page').length}));
   assert.ok(box.pages>5&&box.sw<=box.w+12,'initial responsive layout overflow: '+JSON.stringify(box));
-  const dates=await fixture(p);await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#todayDate');
+  const dates=await fixture(p);await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#todayDate',{state:'attached'});
 
   await pageTo(p,'settings');
   assert.match(await p.locator('#installAppBtn').innerText(),/از قبل نصب شده/);
