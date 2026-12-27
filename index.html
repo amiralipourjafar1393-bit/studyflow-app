@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=99">
+<link rel="manifest" href="manifest.webmanifest?v=100">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -358,7 +358,7 @@ main{min-height:100vh;min-height:100dvh}
  :root[data-device-mode="mobile"] main{padding-top:calc(10px + max(24px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))!important}
 }
 </style>
-<style id="layout-calendar-tablet-polish-v99">
+<style id="layout-calendar-tablet-polish-v100">
 @media(max-width:760px){
  :root[data-device-mode="mobile"] main{padding-top:calc(10px + max(var(--safe-area-inset-top, 0px),env(safe-area-inset-top, 0px)))!important}
 }
@@ -453,7 +453,7 @@ main{min-height:100vh;min-height:100dvh}
  .planner-day-count{font-size:6px;padding:2px}
 }
 </style>
-<style id="school-auto-date-compact-v99">
+<style id="school-auto-date-compact-v100">
 .school-auto-date{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;padding:9px 10px}
 .school-auto-date .time-date-center{display:flex;order:0!important;align-items:baseline;justify-items:initial;justify-content:center;flex:1;gap:6px;width:100%!important;min-width:0}
 .school-auto-date .time-date-center strong{flex:none;font-size:9px;line-height:1.4;white-space:nowrap}
@@ -789,33 +789,46 @@ const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let deferredInstallPrompt=null;
+let appInstallationConfirmed=false;
+function isStudyFlowInstalled(){
+ const capacitor=window.Capacitor;
+ let nativeInstalled=false,standalone=false;
+ try{nativeInstalled=typeof capacitor?.isNativePlatform==='function'&&!!capacitor.isNativePlatform()}catch{}
+ try{standalone=['standalone','minimal-ui','fullscreen','window-controls-overlay'].some(mode=>window.matchMedia?.('(display-mode: '+mode+')').matches)}catch{}
+ return appInstallationConfirmed||nativeInstalled||standalone||window.navigator.standalone===true||location.protocol==='capacitor:';
+}
+function updateInstallAppStatus(){
+ const button=$('#installAppBtn'),hint=$('#installAppHint');
+ if(!button)return isStudyFlowInstalled();
+ if(isStudyFlowInstalled()){
+  deferredInstallPrompt=null;button.textContent='برنامه از قبل نصب شده';button.dataset.installed='true';button.disabled=false;
+  if(hint)hint.textContent='درس‌یار از قبل روی این دستگاه نصب شده است؛ نیازی به نصب دوباره نیست.';
+  return true;
+ }
+ button.dataset.installed='false';button.textContent='نصب درس‌یار';button.disabled=false;
+ if(hint)hint.textContent=deferredInstallPrompt?'درس‌یار آمادهٔ نصب است؛ دکمه را بزن.':'برای نصب مستقیم، مرورگر باید از نصب برنامه‌های وب پشتیبانی کند.';
+ return false;
+}
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();
- deferredInstallPrompt=event;
- const button=$('#installAppBtn');
- if(button){button.disabled=false;button.textContent='نصب درس‌یار';}
- const hint=$('#installAppHint');
- if(hint)hint.textContent='درس‌یار آمادهٔ نصب است؛ دکمه را بزن.';
+ if(isStudyFlowInstalled()){updateInstallAppStatus();return}
+ deferredInstallPrompt=event;updateInstallAppStatus();
 });
 window.addEventListener('appinstalled',()=>{
- deferredInstallPrompt=null;
- const button=$('#installAppBtn');
- if(button){button.disabled=true;button.textContent='درس‌یار نصب شد';}
- const hint=$('#installAppHint');
- if(hint)hint.textContent='درس‌یار با موفقیت به‌صورت برنامه نصب شد.';
+ appInstallationConfirmed=true;deferredInstallPrompt=null;updateInstallAppStatus();
+ if($('#installAppHint'))$('#installAppHint').textContent='درس‌یار با موفقیت به‌صورت برنامه نصب شد.';
 });
 async function installStudyFlowApp(){
- const standalone=window.matchMedia?.('(display-mode: standalone)').matches||window.navigator.standalone===true;
- if(standalone){notify('درس‌یار از قبل به‌صورت برنامه نصب شده است.');return;}
- if(!deferredInstallPrompt){notify('این مرورگر در حال حاضر نصب مستقیم را ارائه نمی‌کند. صفحه را در مرورگر Chrome باز کن و از منوی آن گزینه «نصب برنامه» را بزن؛ گزینه «افزودن میانبر» فقط میانبر می‌سازد.');return;}
- const promptEvent=deferredInstallPrompt;
- deferredInstallPrompt=null;
+ if(isStudyFlowInstalled()){updateInstallAppStatus();notify('درس‌یار از قبل روی این دستگاه نصب شده است.');return;}
+ if(!deferredInstallPrompt){updateInstallAppStatus();notify('در این مرورگر، نصب مستقیم در دسترس نیست. از منوی مرورگر گزینهٔ «نصب برنامه» را بررسی کن.');return;}
+ const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;updateInstallAppStatus();
  try{
   await promptEvent.prompt();
   const choice=await promptEvent.userChoice;
   if(choice?.outcome==='accepted')notify('درخواست نصب درس‌یار پذیرفته شد.');
   else notify('نصب برنامه لغو شد.');
- }catch(error){notify('نصب مستقیم در این مرورگر ممکن نشد؛ از منوی مرورگر گزینه نصب برنامه را بررسی کن.');}
+ }catch(error){notify('درخواست نصب انجام نشد؛ وضعیت نصب برنامه را بررسی کن.');}
+ updateInstallAppStatus();
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const schoolToday=()=>today();
@@ -1226,7 +1239,7 @@ function normalize(value){
  s.version=Math.max(6,Number(source.version)||6);
  return s;
 }
-let state=loadState(),pageNow='home',modalHandler=null,toastTimer=null,clockInterval=null,promptType='quiz',promptText='';
+let state=loadState(),pageNow='home',modalHandler=null,modalGeneration=0,modalSubmitting=false,toastTimer=null,clockInterval=null,promptType='quiz',promptText='';
 window.__studyFlowDeviceMode=state.settings.deviceMode||'auto';updateDeviceMode();
 function save(render=true){try{localStorage.setItem('studyflow-pro-v2',JSON.stringify(state));}catch(e){notify('ذخیره‌سازی مرورگر در دسترس نیست؛ فایل پشتیبان بگیر.')}if(render)renderAll()}
 function notify(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
@@ -1253,7 +1266,7 @@ function syncPageHeadings(){
   heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle);
  });
 }
-function go(p){if(!pageMeta[p])return;const currentPage=$$('.page').find(x=>x.classList.contains('active'))?.id;if(state.quizRun&&currentPage==='page-quiz'&&p!=='quiz'){requestQuizExit(p);return}$$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];syncPageHeadings();if(p==='school')renderSchool();if(p==='planner')renderSchedule();if(p==='progress')renderProgress();if(p==='quiz'){fillFilters();renderQuiz();}if(p==='life'){renderLifeJournal();renderLifeChat()}if(p==='beyond')renderBeyond();window.scrollTo({top:0,behavior:'smooth'})}
+function go(p){if(!pageMeta[p])return;const currentPage=$('.page').find(x=>x.classList.contains('active'))?.id;if(state.quizRun&&currentPage==='page-quiz'&&p!=='quiz'){requestQuizExit(p);return}if(currentPage!=='page-'+p&&$('#modalBackdrop')?.classList.contains('show'))closeModal();$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('#mobileMore')?.classList.toggle('active',!['home','school','planner','tasks'].includes(p));$('#topTitle').textContent=pageMeta[p][0];$('#topSub').textContent=pageMeta[p][1];syncPageHeadings();if(p==='school')renderSchool();if(p==='planner')renderSchedule();if(p==='progress')renderProgress();if(p==='quiz'){fillFilters();renderQuiz();}if(p==='life'){renderLifeJournal();renderLifeChat()}if(p==='beyond')renderBeyond();window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){window.__studyFlowDeviceMode=state.settings.deviceMode||'auto';updateDeviceMode();fillFilters();renderHome();renderSchool();renderTimeManager();renderCourses();renderTasks();renderExams();renderSchedule();renderFocus();renderQuiz();renderAI();renderSettings();renderLifeJournal();renderLifeChat();renderBeyond();renderSidebar();applyTheme();}
 function yearDigits(n){return new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(n)}
 function yearTitle(v){const parts=String(v||defaultYear).split('-').map(Number);return parts.length===2?`${yearDigits(parts[0])}–${yearDigits(parts[1])}`:String(v)}
@@ -1373,10 +1386,10 @@ function renderPlannerCalendar(){
  const monthEndDate=parseDate(nextMonthISO||toISO(first));monthEndDate.setDate(monthEndDate.getDate()-1);
  const offset=weekdayIndex(first),start=new Date(first);start.setDate(first.getDate()-offset);
  const monthStart=toISO(first),monthEnd=toISO(monthEndDate);
- const monthTasks=state.tasks.filter(t=>t.due&&t.due>=monthStart&&t.due<=monthEnd);
+ const monthTasks=state.tasks.filter(t=>!t.done&&t.due&&t.due>=monthStart&&t.due<=monthEnd);
  const monthExams=state.exams.filter(x=>x.date&&x.date>=monthStart&&x.date<=monthEnd);
  const taskCounts=new Map(),examCounts=new Map();
- state.tasks.forEach(t=>{if(t.due)taskCounts.set(t.due,(taskCounts.get(t.due)||0)+1)});
+ state.tasks.forEach(t=>{if(!t.done&&t.due)taskCounts.set(t.due,(taskCounts.get(t.due)||0)+1)});
  state.exams.forEach(x=>{if(x.date)examCounts.set(x.date,(examCounts.get(x.date)||0)+1)});
  const todayKey=today(),selected=plannerSelectedDate||today(),cells=[];
  let scheduledDays=0;
@@ -1409,10 +1422,10 @@ function renderPlannerCalendar(){
  renderPlannerDayDetails(selected);
 }
 function renderPlannerDayDetails(date){
- const tasks=state.tasks.filter(t=>t.due===date||(!t.done&&t.due&&t.due<date)).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+ const tasks=state.tasks.filter(t=>!t.done&&(t.due===date||(t.due&&t.due<date))).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
  const undated=state.tasks.filter(t=>!t.done&&!t.due).sort((a,b)=>(a.created||0)-(b.created||0));
  const exams=state.exams.filter(x=>x.date===date),events=dayEvents(date);
- const openCount=tasks.filter(t=>!t.done).length,doneCount=tasks.filter(t=>t.done).length;
+ const openCount=tasks.length,doneCount=state.tasks.filter(t=>t.done&&t.due===date).length;
  $('#plannerSelectedTitle').textContent=date===today()?'کارهای امروز':'برنامهٔ '+plannerDateLabel(date);
  $('#plannerSelectedSub').textContent=date===today()?'امروز به‌صورت خودکار انتخاب شده است.':'روز انتخاب‌شده در تقویم';
  $('#plannerDayStats').innerHTML='<div class="planner-day-stat"><small>تکالیف باز</small><strong>'+fa(openCount)+'</strong></div><div class="planner-day-stat"><small>تکالیف انجام‌شده</small><strong>'+fa(doneCount)+'</strong></div><div class="planner-day-stat"><small>امتحان‌ها</small><strong>'+fa(exams.length)+'</strong></div>';
@@ -2202,13 +2215,22 @@ function fillFilters(){
  renderFocusDisplay();
 }
 function makeYears(){const y=1405;return Array.from({length:9},(_,i)=>{const a=y-2+i;return `<option value="${a}-${a+1}">${yearDigits(a)}–${yearDigits(a+1)}</option>`}).join('')}
-function renderSettings(){if(!$('#profileName'))return;$('#profileName').value=state.profile.name||'';$('#profileGrade').value=state.profile.grade;$('#profileYear').innerHTML=makeYears();$('#profileYear').value=state.profile.year||defaultYear;$('#profileTrack').value=state.profile.track||'general';$('#trackWrap').classList.toggle('hidden',+state.profile.grade<10);$('#profileGoal').value=state.profile.goal||60;$('#focusLength').value=state.settings.focus||25;$('#breakLength').value=state.settings.break||5;$('#darkMode').checked=!!state.settings.dark;$('#showGoal').checked=state.settings.showGoal!==false;$('[data-theme]').forEach(x=>x.classList.toggle('selected',x.dataset.theme===(state.settings.theme||'mint')));$('[data-mode]').forEach(x=>x.classList.toggle('selected',x.dataset.mode===(state.settings.deviceMode||'auto')));const hint=$('#deviceModeHint');if(hint)hint.textContent=({auto:'حالت خودکار؛ دستگاه بر اساس اندازهٔ صفحه تشخیص داده می‌شود.',mobile:'حالت گوشی فعال است.',tablet:'حالت تبلت فعال است.',desktop:'حالت دسکتاپ فعال است.'})[state.settings.deviceMode||'auto'];}
+function renderSettings(){if(!$('#profileName'))return;$('#profileName').value=state.profile.name||'';$('#profileGrade').value=state.profile.grade;$('#profileYear').innerHTML=makeYears();$('#profileYear').value=state.profile.year||defaultYear;$('#profileTrack').value=state.profile.track||'general';$('#trackWrap').classList.toggle('hidden',+state.profile.grade<10);$('#profileGoal').value=state.profile.goal||60;$('#focusLength').value=state.settings.focus||25;$('#breakLength').value=state.settings.break||5;$('#darkMode').checked=!!state.settings.dark;$('#showGoal').checked=state.settings.showGoal!==false;$('[data-theme]').forEach(x=>x.classList.toggle('selected',x.dataset.theme===(state.settings.theme||'mint')));$('[data-mode]').forEach(x=>x.classList.toggle('selected',x.dataset.mode===(state.settings.deviceMode||'auto')));const hint=$('#deviceModeHint');if(hint)hint.textContent=({auto:'حالت خودکار؛ دستگاه بر اساس اندازهٔ صفحه تشخیص داده می‌شود.',mobile:'حالت گوشی فعال است.',tablet:'حالت تبلت فعال است.',desktop:'حالت دسکتاپ فعال است.'})[state.settings.deviceMode||'auto'];updateInstallAppStatus();}
 function applyTheme(){const palettes={mint:['#24bba8','#dff8f3','#073c38'],blue:['#7185ef','#edf0ff','#283b91'],purple:['#987cde','#f1edff','#493477'],orange:['#e49b58','#fff3e5','#714014']};const [a,b,c]=palettes[state.settings.theme]||palettes.mint;document.documentElement.style.setProperty('--accent',a);document.documentElement.style.setProperty('--accent2',b);document.documentElement.style.setProperty('--accent-ink',c);document.body.classList.toggle('dark',!!state.settings.dark);}
 function fillStatic(){const d=new Date();$('#todayDate').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(d);}
-function openModal(title,html,handler,label='ذخیره'){modalHandler=handler;$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modalSubmit').textContent=label;$('#modalBackdrop').classList.add('show');$('#modalBackdrop').setAttribute('aria-hidden','false');const first=$('#modalBody').querySelector('input,select,textarea');if(first)setTimeout(()=>first.focus(),30)}
-function closeModal(){$('#modalBackdrop').classList.remove('show');$('#modalBackdrop').setAttribute('aria-hidden','true');modalHandler=null;$('#modalForm').reset()}
+function openModal(title,html,handler,label='ذخیره'){
+ modalGeneration++;modalSubmitting=false;modalHandler=handler;
+ $('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modalSubmit').textContent=label;$('#modalSubmit').disabled=false;
+ $('#modalBackdrop').classList.add('show');$('#modalBackdrop').setAttribute('aria-hidden','false');
+ const first=$('#modalBody').querySelector('input,select,textarea');if(first)setTimeout(()=>first.focus(),30);
+}
+function closeModal(){
+ modalGeneration++;modalSubmitting=false;modalHandler=null;
+ $('#modalBackdrop').classList.remove('show');$('#modalBackdrop').setAttribute('aria-hidden','true');
+ $('#modalSubmit').disabled=false;$('#modalForm').reset();
+}
 function submitModal(e){
- e.preventDefault();if(!modalHandler)return;
+ e.preventDefault();if(!modalHandler||modalSubmitting)return;
  const d=new FormData(e.target);
  for(const field of e.target.querySelectorAll('[data-jalali-date]')){
   const raw=String(field.value||'').trim();
@@ -2217,10 +2239,27 @@ function submitModal(e){
   if(!iso){notify('تاریخ معتبر نیست. آن را به شمسی و با قالب ۱۴۰۵/۱۰/۰۲ وارد کن.');field.focus();return}
   d.set(field.name,iso);
  }
- const fn=modalHandler,ok=fn(d);
- if(ok!==false)closeModal();
+ const fn=modalHandler,generation=modalGeneration;
+ const finish=ok=>{
+  if(generation!==modalGeneration)return;
+  if(ok!==false)closeModal();
+  else{modalSubmitting=false;$('#modalSubmit').disabled=false}
+ };
+ let result;
+ try{result=fn(d)}catch(error){
+  if(generation===modalGeneration){modalSubmitting=false;$('#modalSubmit').disabled=false;notify(error?.message||'ثبت اطلاعات انجام نشد.')}
+  return;
  }
-$('#modalForm').addEventListener('submit',submitModal);$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+ if(result&&typeof result.then==='function'){
+  modalSubmitting=true;$('#modalSubmit').disabled=true;
+  Promise.resolve(result).then(finish).catch(error=>{
+   if(generation===modalGeneration){modalSubmitting=false;$('#modalSubmit').disabled=false;notify(error?.message||'ثبت اطلاعات انجام نشد.')}
+  });
+  return;
+ }
+ finish(result);
+}
+
 function editProfileForm(){const years=makeYears();openModal('شروع مسیر مطالعه',`<p class="muted" style="font-size:10px;margin:0 0 12px">برای تنظیم اولیه درس‌یار، پایه و سال تحصیلی فعلی‌ات را انتخاب کن.</p><div class="form-grid"><div class="field"><label>نام نمایشی (اختیاری)</label><input name="name" maxlength="30" value="${esc(state.profile.name)}" placeholder="نام کوچک"></div><div class="field"><label>پایه تحصیلی</label><select name="grade">${Object.entries(gradeNames).map(([v,n])=>`<option value="${v}" ${v===state.profile.grade?'selected':''}>${n}</option>`).join('')}</select></div><div class="field"><label>سال تحصیلی</label><select name="year">${years}</select></div><div class="field"><label>رشته (دهم تا دوازدهم)</label><select name="track"><option value="general">هنوز مشخص نیست</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input type="number" name="goal" min="15" max="600" value="${+state.profile.goal||60}"></div></div>`,d=>{applyProfile({name:d.get('name'),grade:d.get('grade'),year:d.get('year'),track:d.get('track'),goal:d.get('goal')});state.profile.setupDone=true;save();notify('پروفایل تحصیلی‌ات ذخیره شد.');});$('#modalBody [name="year"]').value=state.profile.year||defaultYear;$('#modalBody [name="track"]').value=state.profile.track||'general';}
 function applyProfile(p){
  const oldKey=String(state.profile.grade)+'|'+String(state.profile.track);
@@ -2655,7 +2694,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=99',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=100',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>

@@ -59,6 +59,7 @@ jobs:
           PY
           node --check /tmp/studyflow-inline.js
           node --check site/ai-config.js
+          node --check tests/responsive-regression.cjs
           python3 - <<'PY'
           import json, re
           from html.parser import HTMLParser
@@ -283,7 +284,7 @@ jobs:
               raise SystemExit("Calendar date selection or task creation action is missing")
           if "plannerMonthOverview" not in html or "planner-month-stat" not in html or "planner-day-count" not in html:
               raise SystemExit("Planner calendar month summary and per-day counts are missing")
-          if "layout-calendar-tablet-polish-v99" not in html or "grid-template-columns:184px minmax(0,1fr)!important" not in html:
+          if "layout-calendar-tablet-polish-v100" not in html or "grid-template-columns:184px minmax(0,1fr)!important" not in html:
               raise SystemExit("Tablet navigation must show compact labels beside icons")
           if "device-mode-icon tablet" not in html or "device-mode-copy" not in html:
               raise SystemExit("Device mode selector must use a clear tablet symbol and compact text labels")
@@ -294,8 +295,24 @@ jobs:
           if "padding:calc(10px + max(" not in html or "padding-top:calc(10px + max(" not in html:
               raise SystemExit("Mobile top safe-area spacing must keep page content below the status bar")
 
-          if "studyflow-public-v99" not in sw or "serviceWorker.register('./sw.js?v=99" not in html:
-              raise SystemExit("Service worker cache and registration must use version 88")
+          if "studyflow-public-v100" not in sw or "serviceWorker.register('./sw.js?v=100" not in html:
+              raise SystemExit("Service worker cache and registration must use version 100")
+          if "modalGeneration" not in html or "modalSubmitting" not in html or "Promise.resolve(result).then(finish)" not in html:
+              raise SystemExit("Modal lifecycle must be safe for nested and asynchronous dialogs")
+          if "currentPage!=='page-'+p&&$('#modalBackdrop')?.classList.contains('show'))closeModal()" not in html:
+              raise SystemExit("Temporary dialogs must close on successful page navigation")
+          if "const monthTasks=state.tasks.filter(t=>!t.done&&t.due&&t.due>=monthStart&&t.due<=monthEnd)" not in html:
+              raise SystemExit("Completed tasks must not be counted in calendar months")
+          if "state.tasks.forEach(t=>{if(!t.done&&t.due)taskCounts.set(t.due" not in html:
+              raise SystemExit("Completed tasks must not create calendar day markers")
+          if "const tasks=state.tasks.filter(t=>!t.done&&(t.due===date||(t.due&&t.due<date)))" not in html:
+              raise SystemExit("Completed tasks must not appear in calendar day details")
+          if "function isStudyFlowInstalled()" not in html or "capacitor.isNativePlatform()" not in html or "درس‌یار از قبل روی این دستگاه نصب شده است" not in html:
+              raise SystemExit("Settings must detect an installed native app or standalone PWA")
+          if "updateInstallAppStatus();" not in html[html.index("function renderSettings()"):html.index("function applyTheme()")]:
+              raise SystemExit("Settings must refresh the installation state on display")
+          if not Path("tests/responsive-regression.cjs").is_file():
+              raise SystemExit("Nine-pass responsive browser suite is missing")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
           if 'id="installAppBtn"' not in html or "case 'install-app':installStudyFlowApp();break;" not in html:
@@ -304,7 +321,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=99" not in sw or "manifest.webmanifest?v=99" not in html:
+          if "manifest.webmanifest?v=100" not in sw or "manifest.webmanifest?v=100" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
@@ -328,9 +345,9 @@ jobs:
               raise SystemExit("Missing --panel theme token")
           if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(10px + max(" not in html:
               raise SystemExit("Mobile layout must use the final safe-area-aware top padding rule")
-          if "school-auto-date-compact-v99" not in html or "school-auto-date-status" not in html or ".school-auto-date-status>.pill" not in html:
+          if "school-auto-date-compact-v100" not in html or "school-auto-date-status" not in html or ".school-auto-date-status>.pill" not in html:
               raise SystemExit("School automatic update badge must be on its own second line")
-          compact_school_css = html[html.index('id="school-auto-date-compact-v99"'):html.index("</style>", html.index('id="school-auto-date-compact-v99"'))]
+          compact_school_css = html[html.index('id="school-auto-date-compact-v100"'):html.index("</style>", html.index('id="school-auto-date-compact-v100"'))]
           if "flex-direction:column" not in compact_school_css or "overflow:visible;text-overflow:clip" not in compact_school_css or "text-overflow:ellipsis" in compact_school_css:
               raise SystemExit("School automatic date text must remain fully visible with the badge below it")
           if 'data-action="restore-school"' in html or "function restoreSchoolSchedule()" in html or "case 'restore-school':" in html:
@@ -408,6 +425,10 @@ jobs:
               if not Path("site", icon["src"].removeprefix("./")).is_file():
                   raise SystemExit("Missing PWA icon: " + icon["src"])
 
+          if not Path("tests/responsive-regression.cjs").is_file():
+              raise SystemExit("Nine-pass responsive browser suite is missing")
+          if "Run nine responsive UI regression passes" not in Path(".github/workflows/deploy-pages.yml").read_text(encoding="utf-8"):
+              raise SystemExit("Nine-pass responsive test workflow step is missing")
           print("StudyFlow integrity checks passed.")
           PY
 
@@ -419,6 +440,31 @@ jobs:
       - name: Install native bundle dependencies
         working-directory: native-app
         run: npm install --no-audit --no-fund
+
+      - name: Run nine responsive UI regression passes
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOLS_DIR="$RUNNER_TEMP/studyflow-browser-tests"
+          mkdir -p "$TOOLS_DIR" test-results
+          npm install --prefix "$TOOLS_DIR" --no-save --no-audit --no-fund playwright
+          "$TOOLS_DIR/node_modules/.bin/playwright" install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE/site" >/tmp/studyflow-site-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..25}; do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          NODE_PATH="$TOOLS_DIR/node_modules" STUDYFLOW_TEST_URL="http://127.0.0.1:8765/index.html" node tests/responsive-regression.cjs
+
+      - name: Upload nine-pass responsive evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyflow-responsive-nine-pass-evidence
+          path: test-results/
+          if-no-files-found: ignore
 
       - name: Build and publish offline-ready Android bundle to Pages
         working-directory: native-app
