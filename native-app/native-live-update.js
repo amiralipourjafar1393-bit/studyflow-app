@@ -1,4 +1,6 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
+
+window.StudyFlowNativeApp = true;
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 
 const UPDATE_MANIFEST_URL = 'https://amiralipourjafar1393-bit.github.io/studyflow-app/native-update.json';

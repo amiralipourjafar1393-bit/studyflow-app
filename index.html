@@ -792,8 +792,8 @@ let deferredInstallPrompt=null;
 let appInstallationConfirmed=false;
 function isStudyFlowInstalled(){
  const capacitor=window.Capacitor;
- let nativeInstalled=false,standalone=false;
- try{nativeInstalled=typeof capacitor?.isNativePlatform==='function'&&!!capacitor.isNativePlatform()}catch{}
+ let nativeInstalled=window.StudyFlowNativeApp===true,standalone=false;
+ try{nativeInstalled=nativeInstalled||(typeof capacitor?.isNativePlatform==='function'&&!!capacitor.isNativePlatform())}catch{}
  try{standalone=['standalone','minimal-ui','fullscreen','window-controls-overlay'].some(mode=>window.matchMedia?.('(display-mode: '+mode+')').matches)}catch{}
  return appInstallationConfirmed||nativeInstalled||standalone||window.navigator.standalone===true||location.protocol==='capacitor:';
 }

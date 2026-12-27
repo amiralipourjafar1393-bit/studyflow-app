@@ -36,7 +36,10 @@ async function pageTo(p,name){
 }
 async function pass(browser,g,n){
  const ctx=await browser.newContext({viewport:{width:g.width,height:g.height},isMobile:g.isMobile,hasTouch:g.hasTouch,deviceScaleFactor:g.isMobile?2:1,serviceWorkers:'block'});
- await ctx.addInitScript(()=>Object.defineProperty(window,'Capacitor',{configurable:true,value:{isNativePlatform:()=>true,getPlatform:()=>'android'}}));
+ await ctx.addInitScript(()=>{
+  window.StudyFlowNativeApp=true;
+  Object.defineProperty(window,'Capacitor',{configurable:true,value:{isNativePlatform:()=>true,getPlatform:()=>'android'}});
+ });
  const p=await ctx.newPage(),errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  try{

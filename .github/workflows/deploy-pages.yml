@@ -307,7 +307,7 @@ jobs:
               raise SystemExit("Completed tasks must not create calendar day markers")
           if "const tasks=state.tasks.filter(t=>!t.done&&(t.due===date||(t.due&&t.due<date)))" not in html:
               raise SystemExit("Completed tasks must not appear in calendar day details")
-          if "function isStudyFlowInstalled()" not in html or "capacitor.isNativePlatform()" not in html or "درس‌یار از قبل روی این دستگاه نصب شده است" not in html:
+          if "function isStudyFlowInstalled()" not in html or "window.StudyFlowNativeApp===true" not in html or "capacitor.isNativePlatform()" not in html or "درس‌یار از قبل روی این دستگاه نصب شده است" not in html:
               raise SystemExit("Settings must detect an installed native app or standalone PWA")
           if "updateInstallAppStatus();" not in html[html.index("function renderSettings()"):html.index("function applyTheme()")]:
               raise SystemExit("Settings must refresh the installation state on display")
@@ -409,6 +409,8 @@ jobs:
               raise SystemExit("Native update checks must not be blocked by online-state hints")
           if "scheduleRetry()" not in live or "publishStatus('downloaded'" not in live:
               raise SystemExit("Live updater must retry failures and report downloaded updates")
+          if "window.StudyFlowNativeApp = true;" not in live:
+              raise SystemExit("Native bundle must expose a reliable installed-app marker to Settings")
           if "replace(/\\s+/g" not in html or "replace(/\\s+(?:من|درس‌یار)$/" not in html:
               raise SystemExit("Repeated page title matching must normalize whitespace and trailing page labels")
           if "'\\n\\n'+" not in html:
