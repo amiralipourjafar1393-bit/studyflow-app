@@ -299,6 +299,10 @@ jobs:
               raise SystemExit("Service worker cache and registration must use version 100")
           if "modalGeneration" not in html or "modalSubmitting" not in html or "Promise.resolve(result).then(finish)" not in html:
               raise SystemExit("Modal lifecycle must be safe for nested and asynchronous dialogs")
+          if "$('#modalForm').addEventListener('submit',submitModal)" not in html:
+              raise SystemExit("Modal form submit handler must be wired to submitModal")
+          if "$('#modalBackdrop').addEventListener('click'" not in html or "document.addEventListener('keydown'" not in html:
+              raise SystemExit("Modal backdrop and Escape dismissal handlers are missing")
           if re.search(r"(?<!\$)\$\('\[data-theme\]'\)\.forEach", html) or re.search(r"(?<!\$)\$\('\[data-mode\]'\)\.forEach", html):
               raise SystemExit("Settings multi-element selectors must use querySelectorAll")
           if "$$('[data-theme]').forEach" not in html or "$$('[data-mode]').forEach" not in html:

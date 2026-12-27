@@ -2259,6 +2259,9 @@ function submitModal(e){
  }
  finish(result);
 }
+$('#modalForm').addEventListener('submit',submitModal);
+$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 function editProfileForm(){const years=makeYears();openModal('شروع مسیر مطالعه',`<p class="muted" style="font-size:10px;margin:0 0 12px">برای تنظیم اولیه درس‌یار، پایه و سال تحصیلی فعلی‌ات را انتخاب کن.</p><div class="form-grid"><div class="field"><label>نام نمایشی (اختیاری)</label><input name="name" maxlength="30" value="${esc(state.profile.name)}" placeholder="نام کوچک"></div><div class="field"><label>پایه تحصیلی</label><select name="grade">${Object.entries(gradeNames).map(([v,n])=>`<option value="${v}" ${v===state.profile.grade?'selected':''}>${n}</option>`).join('')}</select></div><div class="field"><label>سال تحصیلی</label><select name="year">${years}</select></div><div class="field"><label>رشته (دهم تا دوازدهم)</label><select name="track"><option value="general">هنوز مشخص نیست</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input type="number" name="goal" min="15" max="600" value="${+state.profile.goal||60}"></div></div>`,d=>{applyProfile({name:d.get('name'),grade:d.get('grade'),year:d.get('year'),track:d.get('track'),goal:d.get('goal')});state.profile.setupDone=true;save();notify('پروفایل تحصیلی‌ات ذخیره شد.');});$('#modalBody [name="year"]').value=state.profile.year||defaultYear;$('#modalBody [name="track"]').value=state.profile.track||'general';}
 function applyProfile(p){
