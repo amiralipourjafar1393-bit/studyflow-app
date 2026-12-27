@@ -50,6 +50,7 @@ async function pass(browser,g,n){
   const dates=await fixture(p);await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#todayDate',{state:'attached'});
 
   await pageTo(p,'settings');
+  assert.equal(await p.evaluate(()=>window.StudyFlowNativeApp),true,'native app marker must be present');
   assert.match(await p.locator('#installAppBtn').innerText(),/از قبل نصب شده/);
   assert.match(await p.locator('#installAppHint').innerText(),/از قبل روی این دستگاه نصب شده/);
   await p.locator('#installAppBtn').click();await p.waitForFunction(()=>document.querySelector('#toast')?.classList.contains('show'));
