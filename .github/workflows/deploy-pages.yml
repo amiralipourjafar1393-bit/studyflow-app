@@ -289,11 +289,17 @@ jobs:
               raise SystemExit("Missing --panel theme token")
           if "shared-navigation-and-phone-safe-area-v1" not in html or "padding-top:calc(10px + max(" not in html:
               raise SystemExit("Mobile layout must use the final safe-area-aware top padding rule")
-          if "school-auto-date-compact-v99" not in html or "flex-wrap:nowrap" not in html or ".school-auto-date .time-date-center span" not in html:
-              raise SystemExit("School automatic time/date notice must remain a compact single-line row")
+          if "school-auto-date-compact-v99" not in html or "school-auto-date-status" not in html or ".school-auto-date-status>.pill" not in html:
+              raise SystemExit("School automatic update badge must be on its own second line")
           compact_school_css = html[html.index('id="school-auto-date-compact-v99"'):html.index("</style>", html.index('id="school-auto-date-compact-v99"'))]
-          if "overflow:visible;text-overflow:clip" not in compact_school_css or "text-overflow:ellipsis" in compact_school_css:
-              raise SystemExit("School automatic time/date notice must show the full text without ellipsis")
+          if "flex-direction:column" not in compact_school_css or "overflow:visible;text-overflow:clip" not in compact_school_css or "text-overflow:ellipsis" in compact_school_css:
+              raise SystemExit("School automatic date text must remain fully visible with the badge below it")
+          if 'data-action="restore-school"' in html or "function restoreSchoolSchedule()" in html or "case 'restore-school':" in html:
+              raise SystemExit("The school clear button and its action must be removed")
+          if 'data-action="choose-quiz-ai"' not in html or "case 'choose-quiz-ai':chooseQuizAI();break;" not in html or 'data-action="start-quiz">شروع آزمون' in html:
+              raise SystemExit("Quiz prompt builder must offer a working AI provider selector instead of starting a quiz")
+          if "function chooseQuizAI()" not in html or "state.aiTools" not in html or "بازکردن ابزار انتخاب‌شده" not in html:
+              raise SystemExit("Quiz prompt AI provider selector must use the configured AI tools")
           if "function syncPageHeadings()" not in html or "heading.classList.toggle('hidden',sectionTitle===pageTitle||shortened===pageTitle)" not in html:
               raise SystemExit("Repeated page titles must be hidden when the top bar already names the same section")
           settings_page = html[html.index('id="page-settings"'):html.index("</main>")]
