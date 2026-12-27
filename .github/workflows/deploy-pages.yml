@@ -213,8 +213,9 @@ jobs:
           home = html[html.index('id="page-home"'):html.index('id="page-school"')]
           if "میانبرهای سریع" not in home or 'data-action="new-exam"' not in home or 'data-action="new-task"' not in home:
               raise SystemExit("The requested dashboard quick shortcuts must remain available")
-          if 'data-action="show-quiz-prompt"' in html or "case 'show-quiz-prompt':" in html:
-              raise SystemExit("The redundant quiz prompt display button must remain removed")
+          quiz_builder = html[html.index('id="page-quiz"'):html.index('id="page-ai"')]
+          if 'data-action="show-quiz-prompt"' not in quiz_builder or "case 'show-quiz-prompt':showQuizPrompt();notify('پرامپت آزمون آماده شد.');break;" not in html:
+              raise SystemExit("The quiz prompt preview control must remain available and functional")
           if 'data-action="refresh-progress"' in html or "case 'refresh-progress':" in html:
               raise SystemExit("The redundant progress refresh button must remain removed")
           if 'id="timeTodayButton"' not in html or "$('#timeTodayButton').classList.toggle('hidden',date===today())" not in html:
@@ -227,8 +228,6 @@ jobs:
               raise SystemExit("The misleading unscheduled-class action must remain removed")
           if '＋ تکلیف برای این روز</button>' in html[html.index('id="page-planner"'):html.index('id="page-subjects"')]:
               raise SystemExit("The duplicate planner task-creation button must remain removed")
-          if 'data-action="show-quiz-prompt"' in html or "case 'show-quiz-prompt':" in html:
-              raise SystemExit("The redundant quiz prompt control remains")
           if "میانبرهای سریع" not in html:
               raise SystemExit("Dashboard shortcuts must not be removed")
 
