@@ -202,6 +202,29 @@ jobs:
           if "illustrated-navigation-icons-v2" in html:
               raise SystemExit("The requested old navigation icon style was not restored")
 
+          sidebar = html[html.index('<nav class="nav" id="sideNav">'):html.index('</nav>', html.index('<nav class="nav" id="sideNav">'))]
+          mobile = html[html.index('<nav class="mobile-nav"'):html.index('</nav>', html.index('<nav class="mobile-nav"'))]
+          more_menu = html[html.index("function showMore()"):html.index("function exportData()", html.index("function showMore()"))]
+          required_nav = {
+              "home": "🏠", "school": "🏫", "time": "⏱️", "planner": "🗓️",
+              "subjects": "📚", "tasks": "✅", "exams": "📝", "focus": "◷",
+              "quiz": "🧩", "ai": "✨", "life": "🌿", "beyond": "🚀",
+              "progress": "📈", "settings": "⚙"
+          }
+          for page, icon in required_nav.items():
+              if 'data-page="' + page + '"' not in sidebar or icon not in sidebar[sidebar.index('data-page="' + page + '"')-80:sidebar.index('data-page="' + page + '"')+180]:
+                  raise SystemExit("Desktop navigation item/icon missing or inconsistent: " + page)
+          for page in ["home", "school", "planner", "tasks"]:
+              if 'data-page="' + page + '"' not in mobile:
+                  raise SystemExit("Mobile primary navigation item missing: " + page)
+          for page, icon in required_nav.items():
+              if page not in ["home", "school", "planner", "tasks"] and page not in more_menu:
+                  raise SystemExit("Mobile More navigation item missing: " + page)
+          if "focus:'◷'" not in more_menu or "subjects:'📚'" not in more_menu or "ai:'✨'" not in more_menu:
+              raise SystemExit("Mobile More menu icons must match desktop sidebar icons")
+          if "shared-navigation-and-phone-safe-area-v1" not in html or "padding:calc(40px + max(" not in html:
+              raise SystemExit("Mobile status-bar safe-area spacing is missing")
+
           if "planner-calendar-and-device-switch-v1" not in html:
               raise SystemExit("Planner calendar and device mode styling are missing")
           for token in ["plannerMonthGrid", "plannerDayTasks", "plannerDayExams", "plannerDaySchedule", "plannerUndatedTasks", "planner-prev-month", "planner-next-month"]:
@@ -213,7 +236,7 @@ jobs:
           if "planner-select-date" not in html or "new-task-from-calendar" not in html:
               raise SystemExit("Calendar date selection or task creation action is missing")
 
-          if "studyflow-public-v94" not in sw or "serviceWorker.register('./sw.js?v=94" not in html:
+          if "studyflow-public-v95" not in sw or "serviceWorker.register('./sw.js?v=95" not in html:
               raise SystemExit("Service worker cache and registration must use version 88")
           if '<div class="brand-icon"><img src="./icon-512-v72.png" alt="نشان درس‌یار"></div>' not in html:
               raise SystemExit("The in-app StudyFlow brand mark must use the new icon")
@@ -223,7 +246,7 @@ jobs:
               raise SystemExit("The app installation prompt handler is missing")
           if len(manifest.get("icons", [])) < 2 or any(icon.get("purpose") != "any" for icon in manifest.get("icons", [])[:2]):
               raise SystemExit("PWA icons must provide standard any-purpose PNGs")
-          if "manifest.webmanifest?v=94" not in sw or "manifest.webmanifest?v=94" not in html:
+          if "manifest.webmanifest?v=95" not in sw or "manifest.webmanifest?v=95" not in html:
               raise SystemExit("The page and service worker must use the same manifest cache version")
           if 'brand-icon"><svg' in html:
               raise SystemExit("The old in-app StudyFlow brand icon is still present")
