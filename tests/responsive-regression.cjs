@@ -22,7 +22,7 @@ async function fixture(page){
   s.tasks=[
    {id:'test-done-today',title:'تکلیف انجام‌شده امروز آزمایشی',courseId:c.id,due:d(0),done:true,created:Date.now()-3000,priority:'عادی'},
    {id:'test-open-today',title:'تکلیف باز امروز آزمایشی',courseId:c.id,due:d(0),done:false,created:Date.now()-2000,priority:'متوسط'},
-   {id:'test-done-yesterday',title:'تکلیف انجام‌شده دیروز آزمایشی',courseId:c.id,due:d(-1),done:true,created:Date.now()-1000,priority:'عادی'}
+   {id:'test-done-yesterday',title:'تکلیف انجام‌شده دیروز آزمایشی',courseId:c.id,due:d(-1),done:false,status:'completed',created:Date.now()-1000,priority:'عادی'}
   ];
   s.exams=[{id:'test-review-exam',courseId:c.id,date:d(5),topic:'محدوده آزمون آزمایشی',displayName:'امتحان آزمایشی',ready:15,created:Date.now()}];
   s.profile={...(s.profile||{}),grade:'8',track:'general',setupDone:true,goal:60};

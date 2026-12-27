@@ -89,6 +89,10 @@ jobs:
               raise SystemExit("Duplicate static HTML ids: " + ", ".join(duplicates))
           if not parser.pages or any(not value.startswith("page-") for value in parser.pages):
               raise SystemExit("Page sections are missing valid ids")
+          if "$('#modalForm').addEventListener('submit',submitModal)" not in html:
+              raise SystemExit("Modal forms must use the shared submit handler so successful actions close and persist")
+          if "function isTaskDone(task)" not in html or "status??task.state" not in html:
+              raise SystemExit("Calendar and task lists must normalize completed tasks from older saved records")
 
           quiz = html[html.index('id="page-quiz"'):html.index('id="page-ai"')]
           if quiz.index('id="quizResults"') > quiz.index('id="questionList"'):
