@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=95">
+<link rel="manifest" href="manifest.webmanifest?v=96">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -334,7 +334,7 @@ main{min-height:100vh;min-height:100dvh}
  html{scroll-padding-top:calc(44px + env(safe-area-inset-top,0px))}
  body{padding-top:0}
  :root[data-device-mode="mobile"] main{padding-top:calc(40px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)))!important}
- .mobile-nav button span:last-child{font-size:10px}
+ .mobile-nav button span:last-child{font-size:9px;white-space:normal;line-height:1.2;max-width:100%}
 }
 @media(display-mode:standalone) and (max-width:760px){
  :root[data-device-mode="mobile"] main{padding-top:calc(40px + max(24px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))!important}
@@ -634,7 +634,7 @@ main{min-height:100vh;min-height:100dvh}
 </section>
 </main>
 </div>
-<nav class="mobile-nav" id="mobileNav" aria-label="پیمایش اصلی"><button type="button" class="active" data-page="home" aria-label="داشبورد"><span aria-hidden="true">🏠</span><span>داشبورد</span></button><button type="button" data-page="school" aria-label="برنامه مدرسه"><span aria-hidden="true">🏫</span><span>مدرسه</span></button><button type="button" data-page="planner" aria-label="برنامه مطالعه"><span aria-hidden="true">🗓️</span><span>برنامه</span></button><button type="button" data-page="tasks" aria-label="تکالیف و کارها"><span aria-hidden="true">✅</span><span>تکالیف</span></button><button type="button" id="mobileMore" class="mobile-more" data-action="more" aria-label="بخش‌های بیشتر"><span aria-hidden="true">☷</span><span>بیشتر</span></button></nav>
+<nav class="mobile-nav" id="mobileNav" aria-label="پیمایش اصلی"><button type="button" class="active" data-page="home" aria-label="داشبورد"><span aria-hidden="true">🏠</span><span>داشبورد</span></button><button type="button" data-page="school" aria-label="برنامه مدرسه"><span aria-hidden="true">🏫</span><span>برنامه مدرسه</span></button><button type="button" data-page="planner" aria-label="برنامه مطالعه"><span aria-hidden="true">🗓️</span><span>برنامه مطالعه</span></button><button type="button" data-page="tasks" aria-label="تکالیف و کارها"><span aria-hidden="true">✅</span><span>تکالیف و کارها</span></button><button type="button" id="mobileMore" class="mobile-more" data-action="more" aria-label="بخش‌های بیشتر"><span aria-hidden="true">☷</span><span>بخش‌های بیشتر</span></button></nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h2 id="modalTitle">افزودن</h2><button class="modal-close" data-action="close-modal" aria-label="بستن">×</button></div><form id="modalForm"><div id="modalBody"></div><div class="modal-actions"><button class="btn primary" type="submit" id="modalSubmit">ذخیره</button><button class="btn outline" type="button" data-action="close-modal">انصراف</button></div></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./ai-config.js"></script>
@@ -2393,7 +2393,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=95',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=96',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
