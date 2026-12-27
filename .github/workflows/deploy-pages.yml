@@ -202,6 +202,16 @@ jobs:
           if "illustrated-navigation-icons-v2" in html:
               raise SystemExit("The requested old navigation icon style was not restored")
 
+          sidebar_bottom = html[html.index('<div class="sidebar-bottom">'):html.index("</aside>")]
+          sidebar_render = html[html.index("function renderSidebar()"):html.index("function renderHome()", html.index("function renderSidebar()"))]
+          if 'class="avatar grade-avatar" id="sideAvatar" data-grade="8"' not in sidebar_bottom or '>۸</div>' not in sidebar_bottom:
+              raise SystemExit("Sidebar grade badge must show a numeric grade by default")
+          for token in ["selectedGrade", "gradeNumber=yearDigits(selectedGrade)", "$('#sideAvatar').textContent=gradeNumber", "$('#sideAvatar').dataset.grade=String(selectedGrade)", "$('#sideAvatar').setAttribute('aria-label','پایه '+gradeNumber)"]:
+              if token not in sidebar_render:
+                  raise SystemExit("Sidebar grade badge is not synchronized with the selected grade: " + token)
+          if ".grade-avatar{width:40px;height:40px" not in html or "border-radius:50%" not in html:
+              raise SystemExit("Sidebar grade number badge must be visually distinct and readable")
+
           sidebar = html[html.index('<nav class="nav" id="sideNav">'):html.index('</nav>', html.index('<nav class="nav" id="sideNav">'))]
           mobile = html[html.index('<nav class="mobile-nav"'):html.index('</nav>', html.index('<nav class="mobile-nav"'))]
           more_menu = html[html.index("function showMore()"):html.index("function exportData()", html.index("function showMore()"))]
