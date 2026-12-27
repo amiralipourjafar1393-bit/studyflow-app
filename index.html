@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101a33">
 <meta name="description" content="درس‌یار؛ همراه مطالعه از پایه هشتم تا دوازدهم">
-<link rel="manifest" href="manifest.webmanifest?v=96">
+<link rel="manifest" href="manifest.webmanifest?v=97">
 <link rel="icon" href="icon-v72.svg" type="image/svg+xml">
 <title>درس‌یار | همراه مطالعه</title>
 <style>
@@ -340,6 +340,97 @@ main{min-height:100vh;min-height:100dvh}
  :root[data-device-mode="mobile"] main{padding-top:calc(40px + max(24px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))!important}
 }
 </style>
+<style id="layout-calendar-tablet-polish-v97">
+@media(max-width:760px){
+ :root[data-device-mode="mobile"] main{padding-top:calc(72px + max(var(--safe-area-inset-top, 0px),env(safe-area-inset-top, 0px)))!important}
+}
+@media(display-mode:standalone) and (max-width:760px){
+ :root[data-device-mode="mobile"] main{padding-top:calc(72px + max(30px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)))!important}
+}
+.planner-month-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.planner-month-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--paper2)}
+.planner-month-stat-copy{display:grid;gap:1px;min-width:0}
+.planner-month-stat-copy small{font-size:9px;font-weight:900;color:var(--muted)}
+.planner-month-stat-copy span{font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.planner-month-stat>strong{font-size:18px;line-height:1.2;flex:none}
+.planner-month-stat>strong.task{color:#168b7e}
+.planner-month-stat>strong.exam{color:#b77c32}
+.planner-month-stat>strong.schedule{color:#6378df}
+.planner-day-cell{min-height:78px;justify-content:flex-start;transition:background .16s,border-color .16s,transform .16s}
+.planner-day-cell:hover{border-color:var(--accent);transform:translateY(-1px)}
+.planner-day-cell:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.planner-day-cell.past:not(.selected){background:color-mix(in srgb,var(--paper2) 70%,var(--bg))}
+.planner-day-cell.outside{opacity:.34}
+.planner-day-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:3px}
+.planner-today-tag{font-size:7px;line-height:1.5;padding:1px 5px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:900}
+.planner-day-markers{width:100%;gap:3px;min-height:16px;align-content:flex-start}
+.planner-day-count{display:inline-flex;align-items:center;gap:3px;min-width:14px;padding:2px 4px;border-radius:7px;font-size:8px;font-weight:900;line-height:1.2}
+.planner-day-count.task{background:var(--accent2);color:#168b7e}
+.planner-day-count.exam{background:var(--amber2);color:#ae762b}
+.planner-day-count.schedule{background:var(--blue2);color:#586fd0}
+.planner-day-count .planner-dot{width:5px;height:5px;flex-basis:5px}
+.device-mode-options{gap:7px}
+.device-mode-btn{min-height:62px;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;padding:8px 10px;text-align:right}
+.device-mode-icon{position:relative;display:block;flex:none;width:19px;height:27px;border:2px solid currentColor;border-radius:5px;color:var(--blue);background:var(--paper)}
+.device-mode-icon:after{content:"";position:absolute;width:3px;height:3px;left:50%;bottom:2px;transform:translateX(-50%);border-radius:50%;background:currentColor}
+.device-mode-icon.tablet{width:28px;height:21px;border-radius:4px}
+.device-mode-icon.tablet:after{width:3px;height:3px;bottom:2px}
+.device-mode-icon.desktop{width:27px;height:19px;border-radius:3px}
+.device-mode-icon.desktop:after{width:9px;height:2px;bottom:-5px;border-radius:2px}
+.device-mode-copy{display:grid;gap:1px;min-width:0}
+.device-mode-copy strong{font-size:10px;line-height:1.5}
+.device-mode-copy small{font-size:8px;line-height:1.4;color:var(--muted);white-space:nowrap}
+.device-mode-btn.selected .device-mode-icon{color:var(--accent)}
+:root[data-device-mode="tablet"] .app{grid-template-columns:184px minmax(0,1fr)!important}
+:root[data-device-mode="tablet"] .sidebar{padding:16px 10px 12px;overflow-y:auto;scrollbar-width:thin}
+:root[data-device-mode="tablet"] .brand{justify-content:flex-start;gap:8px;padding:3px 4px 15px}
+:root[data-device-mode="tablet"] .brand-icon{width:36px;height:36px;margin:0;flex:0 0 36px}
+:root[data-device-mode="tablet"] .brand-name{display:block;font-size:14px}
+:root[data-device-mode="tablet"] .brand-sub{display:block;font-size:7px;letter-spacing:1.2px}
+:root[data-device-mode="tablet"] .nav-label{display:block;padding:5px 7px;font-size:9px}
+:root[data-device-mode="tablet"] .nav{gap:4px;overflow-y:auto;min-height:0}
+:root[data-device-mode="tablet"] .nav-btn{justify-content:flex-start;gap:7px;min-height:39px;padding:6px 7px;border-radius:10px;font-size:10px!important;line-height:1.45;white-space:normal}
+:root[data-device-mode="tablet"] .nav-btn .nav-ico{width:27px;height:27px;flex:0 0 27px;border-radius:9px;font-size:16px}
+:root[data-device-mode="tablet"] .nav-btn[title]:hover:after,:root[data-device-mode="tablet"] .nav-btn[title]:focus-visible:after{display:none}
+:root[data-device-mode="tablet"] .goal-mini{display:block;padding:9px 10px;margin:8px 1px}
+:root[data-device-mode="tablet"] .goal-mini-title{font-size:8px}
+:root[data-device-mode="tablet"] .goal-mini strong{font-size:13px}
+:root[data-device-mode="tablet"] .profile-chip{justify-content:flex-start;padding:8px 3px;gap:7px}
+:root[data-device-mode="tablet"] .profile-chip>div:not(.avatar){display:block!important}
+:root[data-device-mode="tablet"] .profile-chip strong{font-size:9px}
+:root[data-device-mode="tablet"] .profile-chip small{font-size:7px}
+:root[data-device-mode="tablet"] .profile-chip .avatar{width:30px;height:30px;flex:0 0 30px}
+:root[data-device-mode="tablet"] main{padding:22px 18px 45px!important}
+:root[data-device-mode="tablet"] .planner-day-cell{min-height:70px}
+@media(max-width:900px){
+ :root[data-device-mode="tablet"] .settings-grid,
+ :root[data-device-mode="tablet"] .content-grid,
+ :root[data-device-mode="tablet"] .ai-layout,
+ :root[data-device-mode="tablet"] .focus-layout,
+ :root[data-device-mode="tablet"] .life-layout{grid-template-columns:1fr!important}
+ :root[data-device-mode="tablet"] .hero-art{display:none}
+ :root[data-device-mode="tablet"] .section-head{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:760px){
+ .planner-month-overview{gap:5px;margin-top:10px}
+ .planner-month-stat{padding:7px 6px;gap:4px;align-items:flex-start}
+ .planner-month-stat-copy small{font-size:8px}
+ .planner-month-stat-copy span{font-size:7px}
+ .planner-month-stat>strong{font-size:15px}
+ .planner-day-cell{min-height:54px;padding:6px 4px}
+ .planner-day-markers{min-height:14px}
+ .planner-day-count{font-size:7px;padding:2px 3px;gap:2px}
+ .planner-today-tag{font-size:6px;padding:1px 3px}
+ .device-mode-options{grid-template-columns:1fr;gap:6px}
+ .device-mode-btn{min-height:52px;padding:7px 10px}
+ .device-mode-icon{transform:scale(.9)}
+}
+@media(max-width:420px){
+ .planner-day-cell{min-height:48px;padding:5px 3px}
+ .planner-day-markers{gap:2px;min-height:12px}
+ .planner-day-count{font-size:6px;padding:2px}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -428,6 +519,7 @@ main{min-height:100vh;min-height:100dvh}
   <div class="section-head"><div><h1>تقویم و برنامه من</h1><p>روزها، تکالیف، امتحان‌ها و زمان‌های مطالعه‌ات را در یک نگاه مدیریت کن.</p></div><div class="toolbar"><button class="btn primary" data-action="new-task-from-calendar">＋ تکلیف برای این روز</button><button class="btn outline" data-action="new-schedule">＋ افزودن بازه هفتگی</button></div></div>
   <div class="planner-calendar panel">
     <div class="planner-calendar-head"><div><div class="panel-title">تقویم ماهانه</div><div class="panel-desc" id="plannerMonthCaption">ماه جاری</div></div><div class="planner-calendar-controls"><button class="btn outline small" data-action="planner-prev-month" aria-label="ماه قبل">‹</button><button class="btn soft small" data-action="planner-today">امروز</button><button class="btn outline small" data-action="planner-next-month" aria-label="ماه بعد">›</button></div></div>
+    <div class="planner-month-overview" id="plannerMonthOverview" aria-live="polite"></div>
     <div class="planner-weekdays"><div>شنبه</div><div>یکشنبه</div><div>دوشنبه</div><div>سه‌شنبه</div><div>چهارشنبه</div><div>پنجشنبه</div><div>جمعه</div></div>
     <div class="planner-month-grid" id="plannerMonthGrid"></div>
     <div class="planner-legend"><span><i class="planner-dot task"></i> تکلیف</span><span><i class="planner-dot exam"></i> امتحان</span><span><i class="planner-dot schedule"></i> برنامه روز</span></div>
@@ -625,7 +717,7 @@ main{min-height:100vh;min-height:100dvh}
     </div>
     <div class="settings-card"><h3>نصب درس‌یار روی گوشی</h3><p class="muted" style="font-size:10px;margin-top:-3px">با نصب برنامه، درس‌یار مثل یک برنامهٔ جداگانه با آیکون خودش باز می‌شود؛ این با ساخت میانبر فرق دارد.</p><div class="toolbar"><button type="button" class="btn primary" id="installAppBtn" data-action="install-app">نصب درس‌یار</button></div><p class="note" id="installAppHint" style="margin-top:11px">برای نصب مستقیم، مرورگر باید از نصب برنامه‌های وب پشتیبانی کند.</p></div>
     <div class="settings-card"><h3>مشخصات تحصیلی</h3><div class="form-grid"><div class="field wide"><label>نام نمایشی (اختیاری)</label><input id="profileName" maxlength="30" placeholder="مثلاً نام دلخواه"></div><div class="field"><label>پایه تحصیلی فعلی</label><select id="profileGrade"><option value="8">هشتم</option><option value="9">نهم</option><option value="10">دهم</option><option value="11">یازدهم</option><option value="12">دوازدهم</option></select></div><div class="field"><label>سال تحصیلی</label><select id="profileYear"></select></div><div class="field wide" id="trackWrap"><label>رشته (برای پایه دهم تا دوازدهم)</label><select id="profileTrack"><option value="general">هنوز مشخص نیست / عمومی</option><option value="math">ریاضی‌فیزیک</option><option value="science">علوم تجربی</option><option value="humanities">علوم انسانی</option><option value="technical">فنی‌وحرفه‌ای / مهارتی</option></select></div><div class="field wide"><label>هدف مطالعه روزانه (دقیقه)</label><input id="profileGoal" type="number" min="15" max="600" step="5"></div></div><button class="btn primary" style="margin-top:13px" data-action="save-profile">ذخیره مشخصات و درس‌ها</button><p class="note" style="margin-top:11px">با تغییر پایه یا رشته، درس‌های برنامه درسی جدید اضافه می‌شوند و درس‌های قبلی برای حفظ سابقه آرشیو می‌شوند؛ تکالیف و سوابق قبلی پاک نمی‌شوند.</p></div>
-        <div class="settings-card"><h3>حالت نمایش دستگاه</h3><p class="muted" style="font-size:10px;margin-top:-3px">چیدمان درس‌یار را متناسب با دستگاهت انتخاب کن. حالت انتخاب‌شده ذخیره می‌شود و با بازکردن دوبارهٔ برنامه باقی می‌ماند.</p><div class="device-mode-options"><button type="button" class="device-mode-btn" data-action="set-device-mode" data-mode="mobile"><span>📱</span><strong>گوشی</strong><small>چیدمان موبایل</small></button><button type="button" class="device-mode-btn" data-action="set-device-mode" data-mode="tablet"><span>▣</span><strong>تبلت</strong><small>چیدمان میانی</small></button><button type="button" class="device-mode-btn" data-action="set-device-mode" data-mode="desktop"><span>🖥️</span><strong>دسکتاپ</strong><small>نمایش گسترده</small></button></div><p class="note" id="deviceModeHint" style="margin-top:10px">در حالت خودکار، اندازهٔ صفحه تشخیص داده می‌شود.</p></div>
+        <div class="settings-card"><h3>حالت نمایش دستگاه</h3><p class="muted" style="font-size:10px;margin-top:-3px">چیدمان درس‌یار را متناسب با دستگاهت انتخاب کن. حالت انتخاب‌شده ذخیره می‌شود و با بازکردن دوبارهٔ برنامه باقی می‌ماند.</p><div class="device-mode-options"><button type="button" class="device-mode-btn" data-action="set-device-mode" data-mode="mobile" aria-label="فعال‌کردن حالت گوشی"><span class="device-mode-icon phone" aria-hidden="true"></span><span class="device-mode-copy"><strong>گوشی</strong><small>چیدمان فشرده</small></span></button><button type="button" class="device-mode-btn" data-action="set-device-mode" data-mode="tablet" aria-label="فعال‌کردن حالت تبلت"><span class="device-mode-icon tablet" aria-hidden="true"></span><span class="device-mode-copy"><strong>تبلت</strong><small>چیدمان میانی</small></span></button><button type="button" class="device-mode-btn" data-action="set-device-mode" data-mode="desktop" aria-label="فعال‌کردن حالت دسکتاپ"><span class="device-mode-icon desktop" aria-hidden="true"></span><span class="device-mode-copy"><strong>دسکتاپ</strong><small>چیدمان گسترده</small></span></button></div><p class="note" id="deviceModeHint" style="margin-top:10px">در حالت خودکار، اندازهٔ صفحه تشخیص داده می‌شود.</p></div>
     <div class="settings-card"><h3>ظاهر برنامه</h3><div class="field"><label>رنگ اصلی</label><div class="theme-options" id="themeOptions"><button type="button" class="theme-dot" style="background:#24bba8" data-theme="mint" aria-label="سبزآبی"></button><button type="button" class="theme-dot" style="background:#7185ef" data-theme="blue" aria-label="آبی"></button><button type="button" class="theme-dot" style="background:#a17cdd" data-theme="purple" aria-label="بنفش"></button><button type="button" class="theme-dot" style="background:#e49b58" data-theme="orange" aria-label="نارنجی"></button></div></div><div class="switch-row"><span>حالت تیره</span><label><input id="darkMode" type="checkbox"> فعال</label></div><div class="switch-row"><span>نمایش یادآوری هدف روزانه</span><label><input id="showGoal" type="checkbox" checked> فعال</label></div></div>
     <div class="settings-card"><h3>تنظیم تایمر تمرکز</h3><div class="form-grid"><div class="field"><label>مدت تمرکز (دقیقه)</label><input id="focusLength" type="number" min="1" max="90" step="1"></div><div class="field"><label>مدت استراحت (دقیقه)</label><input id="breakLength" type="number" min="1" max="30"></div></div><button class="btn soft" style="margin-top:12px" data-action="save-timer-settings">ذخیره زمان‌ها</button></div>
     <div class="settings-card"><h3>پشتیبان‌گیری و بازیابی</h3><p class="muted" style="font-size:10px;margin-top:-3px">فایل پشتیبان همه اطلاعات درس‌یار، از جمله دفتر شخصی، گفت‌وگوها و پاسخ‌های آزمون را هم شامل می‌شود. آن را فقط در جای امن نگه دار؛ اطلاعات ورود هوش مصنوعی داخل فایل نیست.</p><div class="toolbar"><button class="btn primary" data-action="export">دریافت پشتیبان</button><button class="btn outline" data-action="import">بازیابی اطلاعات</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="note" style="margin-top:11px">اطلاعات در همین مرورگر ذخیره می‌شود. برای انتقال به دستگاه دیگر، پشتیبان بگیر و آن را در دستگاه جدید بازیابی کن.</p></div>
@@ -1196,15 +1288,39 @@ function renderPlannerCalendar(){
  const grid=$('#plannerMonthGrid');if(!grid)return;
  const first=new Date(plannerMonthDate.getFullYear(),plannerMonthDate.getMonth(),1,12);
  const offset=weekdayIndex(first),start=new Date(first);start.setDate(first.getDate()-offset);
- $('#plannerMonthCaption').textContent=plannerMonthTitle(first);
+ const monthStart=toISO(first),monthEnd=toISO(new Date(first.getFullYear(),first.getMonth()+1,0,12));
+ const monthTasks=state.tasks.filter(t=>t.due&&t.due>=monthStart&&t.due<=monthEnd);
+ const monthExams=state.exams.filter(x=>x.date&&x.date>=monthStart&&x.date<=monthEnd);
  const todayKey=today(),selected=plannerSelectedDate||today(),cells=[];
+ let scheduledDays=0;
+ $('#plannerMonthCaption').textContent=plannerMonthTitle(first);
+ const overview=$('#plannerMonthOverview');
+ if(overview){
+  overview.innerHTML='<div class="planner-month-stat"><div class="planner-month-stat-copy"><small>تکلیف باز</small><span>از '+fa(monthTasks.length)+' تکلیف ثبت‌شده</span></div><strong class="task">'+fa(monthTasks.filter(t=>!t.done).length)+'</strong></div>'+
+   '<div class="planner-month-stat"><div class="planner-month-stat-copy"><small>امتحان‌های ماه</small><span>امتحان ثبت‌شده</span></div><strong class="exam">'+fa(monthExams.length)+'</strong></div>'+
+   '<div class="planner-month-stat"><div class="planner-month-stat-copy"><small>روزهای برنامه‌دار</small><span>مدرسه یا مطالعه</span></div><strong class="schedule" id="plannerScheduledDays">'+fa(0)+'</strong></div>';
+ }
  for(let i=0;i<42;i++){
   const d=new Date(start);d.setDate(start.getDate()+i);
   const key=toISO(d),inside=d.getMonth()===first.getMonth();
-  const taskCount=state.tasks.filter(t=>t.due===key).length,examCount=state.exams.filter(x=>x.date===key).length,hasSchedule=dayEvents(key).length>0;
-  cells.push('<button type="button" class="planner-day-cell '+(inside?'':'outside')+' '+(key===todayKey?'today':'')+' '+(key===selected?'selected':'')+'" data-action="planner-select-date" data-date="'+key+'" aria-label="'+esc(plannerDateLabel(key))+'"><span class="planner-day-number">'+fa(persianDayNumber(d))+'</span><span class="planner-day-markers">'+(taskCount?'<i class="planner-dot task"></i>':'')+(examCount?'<i class="planner-dot exam"></i>':'')+(hasSchedule?'<i class="planner-dot schedule"></i>':'')+'</span></button>');
+  const taskCount=state.tasks.filter(t=>t.due===key).length;
+  const examCount=state.exams.filter(x=>x.date===key).length;
+  const scheduleCount=dayEvents(key).length;
+  if(inside&&scheduleCount)scheduledDays++;
+  const details=[];
+  if(taskCount)details.push(fa(taskCount)+' تکلیف');
+  if(examCount)details.push(fa(examCount)+' امتحان');
+  if(scheduleCount)details.push(fa(scheduleCount)+' برنامه');
+  const label=plannerDateLabel(key)+(details.length?'؛ '+details.join('، '):'؛ رویدادی ثبت نشده');
+  const todayTag=key===todayKey?'<span class="planner-today-tag">امروز</span>':'';
+  const markers=(taskCount?'<span class="planner-day-count task"><i class="planner-dot task"></i>'+fa(taskCount)+'</span>':'')+
+   (examCount?'<span class="planner-day-count exam"><i class="planner-dot exam"></i>'+fa(examCount)+'</span>':'')+
+   (scheduleCount?'<span class="planner-day-count schedule"><i class="planner-dot schedule"></i>'+fa(scheduleCount)+'</span>':'');
+  cells.push('<button type="button" class="planner-day-cell '+(inside?'':'outside')+' '+(key<todayKey&&inside?'past ':'')+(key===todayKey?'today':'')+' '+(key===selected?'selected':'')+'" data-action="planner-select-date" data-date="'+key+'" aria-label="'+esc(label)+'" aria-pressed="'+(key===selected?'true':'false')+'"><span class="planner-day-top"><span class="planner-day-number">'+fa(persianDayNumber(d))+'</span>'+todayTag+'</span><span class="planner-day-markers">'+markers+'</span></button>');
  }
  grid.innerHTML=cells.join('');
+ const scheduledDaysLabel=$('#plannerScheduledDays');
+ if(scheduledDaysLabel)scheduledDaysLabel.textContent=fa(scheduledDays);
  renderPlannerDayDetails(selected);
 }
 function renderPlannerDayDetails(date){
@@ -2393,7 +2509,7 @@ function startSchoolClockRefresh(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if($('#page-school')?.classList.contains('active'))renderSchool();if($('#page-home')?.classList.contains('active'))renderHome();}});
 }
 fillStatic();renderAll();initializeStudyFlowAI();startSchoolClockRefresh();if(!state.profile.setupDone)editProfileForm();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=96',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener('load',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload(),{once:true});navigator.serviceWorker.register('./sw.js?v=97',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});},{once:true});
 })();
 </script>
 </body>
