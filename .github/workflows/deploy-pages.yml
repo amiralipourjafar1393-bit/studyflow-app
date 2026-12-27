@@ -313,11 +313,11 @@ jobs:
               raise SystemExit("Settings theme and device-mode controls must all render safely")
           if "currentPage!=='page-'+p&&$('#modalBackdrop')?.classList.contains('show'))closeModal()" not in html:
               raise SystemExit("Temporary dialogs must close on successful page navigation")
-          if "const monthTasks=state.tasks.filter(t=>!t.done&&t.due&&t.due>=monthStart&&t.due<=monthEnd)" not in html:
+          if "const monthTasks=state.tasks.filter(t=>!isTaskDone(t)&&t.due&&t.due>=monthStart&&t.due<=monthEnd)" not in html:
               raise SystemExit("Completed tasks must not be counted in calendar months")
-          if "state.tasks.forEach(t=>{if(!t.done&&t.due)taskCounts.set(t.due" not in html:
+          if "state.tasks.forEach(t=>{if(!isTaskDone(t)&&t.due)taskCounts.set(t.due" not in html:
               raise SystemExit("Completed tasks must not create calendar day markers")
-          if "const tasks=state.tasks.filter(t=>!t.done&&(t.due===date||(t.due&&t.due<date)))" not in html:
+          if "const tasks=state.tasks.filter(t=>!isTaskDone(t)&&(t.due===date||(t.due&&t.due<date)))" not in html:
               raise SystemExit("Completed tasks must not appear in calendar day details")
           if "function isStudyFlowInstalled()" not in html or "window.StudyFlowNativeApp===true" not in html or "capacitor.isNativePlatform()" not in html or "درس‌یار از قبل روی این دستگاه نصب شده است" not in html:
               raise SystemExit("Settings must detect an installed native app or standalone PWA")
