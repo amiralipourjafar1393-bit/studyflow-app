@@ -2659,7 +2659,6 @@ function renderNativeUpdateStatus(payload){
 window.addEventListener('studyflow-native-update-status',event=>renderNativeUpdateStatus(event.detail||{}));
 try{const stored=JSON.parse(localStorage.getItem('studyflow-native-update-status-v2')||'null');if(stored)renderNativeUpdateStatus(stored)}catch{}
 // Centralized click handling: every dynamic and static action uses the same event path.
-$('#modalForm').addEventListener('submit',submitModal);
 document.addEventListener('click',e=>{
  const pageBtn=e.target.closest('[data-page]');if(pageBtn){go(pageBtn.dataset.page);return}
  const morePage=e.target.closest('[data-more-page]');if(morePage){const p=morePage.dataset.morePage;closeModal();go(p);return}
