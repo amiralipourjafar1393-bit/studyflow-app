@@ -434,6 +434,11 @@ main{min-height:100vh;min-height:100dvh}
  .planner-day-count{font-size:6px;padding:2px}
 }
 </style>
+<style id="desktop-navigation-icon-restoration-v99">
+:root[data-device-mode="desktop"] .brand-icon{width:48px;height:48px;flex:0 0 48px}
+:root[data-device-mode="desktop"] .nav-btn{min-height:50px;gap:13px}
+:root[data-device-mode="desktop"] .nav-btn .nav-ico{width:40px;height:40px;flex:0 0 40px;font-size:21px;border-radius:13px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -738,7 +743,8 @@ main{min-height:100vh;min-height:100dvh}
 'use strict';
 function updateDeviceMode(){
  const width=Math.round(window.visualViewport?.width||window.innerWidth||document.documentElement.clientWidth);
- const automatic=width<=760?'mobile':width<=1199?'tablet':'desktop';
+ const coarsePointer=window.matchMedia?.('(pointer: coarse)').matches===true;
+ const automatic=width<=760?'mobile':width<=1199&&coarsePointer?'tablet':'desktop';
  const preferred=window.__studyFlowDeviceMode||'auto';
  document.documentElement.dataset.deviceMode=preferred==='auto'?automatic:preferred;
 }

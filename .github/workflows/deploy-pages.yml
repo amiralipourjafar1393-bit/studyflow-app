@@ -248,6 +248,11 @@ jobs:
               raise SystemExit("Tablet navigation must show compact labels beside icons")
           if "device-mode-icon tablet" not in html or "device-mode-copy" not in html:
               raise SystemExit("Device mode selector must use a clear tablet symbol and compact text labels")
+          if "pointer: coarse" not in html or "coarsePointer" not in html:
+              raise SystemExit("Automatic device mode must distinguish touch tablets from laptop/desktop pointers")
+          desktop_icons = html[html.index('id="desktop-navigation-icon-restoration-v99"'):html.index("</style>", html.index('id="desktop-navigation-icon-restoration-v99"'))]
+          if "brand-icon{width:48px;height:48px" not in desktop_icons or "nav-btn .nav-ico{width:40px;height:40px" not in desktop_icons:
+              raise SystemExit("Desktop branding and navigation icons must retain a clear, larger size")
           if "plannerPersianMonthStart" not in html or "plannerPersianMonthParts" not in html or "jalaliDateToISO(targetYear+'/'+targetMonth+'/1')" not in html:
               raise SystemExit("Planner calendar month navigation must follow the Persian calendar")
           if "brand-name{display:block!important" not in html or "nav-label{display:block!important" not in html:
