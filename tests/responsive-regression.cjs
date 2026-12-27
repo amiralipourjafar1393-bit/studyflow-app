@@ -102,6 +102,14 @@ async function pass(browser,g,n){
    await pageTo(p,name);
    const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+12);
    assert.equal(overflow,false,'horizontal overflow in '+name);
+   if(name==='school'){
+    const alignment=await p.locator('.school-auto-date-status>.pill').evaluate(el=>{
+     const badge=el.getBoundingClientRect(),row=el.parentElement.getBoundingClientRect();
+     return Math.abs((badge.left+badge.width/2)-(row.left+row.width/2));
+    });
+    assert.ok(alignment<2,'school auto-update badge is not centered; horizontal offset: '+alignment+'px');
+    await p.screenshot({path:path.join(outputDir,g.mode+'-pass-'+n+'-school.png'),fullPage:true,animations:'disabled'});
+   }
    if(name==='home'||name==='planner')await p.screenshot({path:path.join(outputDir,g.mode+'-pass-'+n+'-'+name+'.png'),fullPage:true,animations:'disabled'});
   }
   assert.deepEqual(errors,[],'JavaScript errors: '+errors.join(' | '));
