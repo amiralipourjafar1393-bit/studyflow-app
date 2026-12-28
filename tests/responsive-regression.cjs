@@ -102,6 +102,42 @@ async function pageTo(p,name){
  await p.evaluate(n=>{const e=[...document.querySelectorAll('[data-page]')].find(x=>x.dataset.page===n);if(!e)throw new Error('missing page button '+n);e.click()},name);
  await p.waitForSelector('#page-'+name+'.active');
 }
+async function verifyEssayGradeNavigationWarning(page){
+ async function seed(mode){
+  await page.evaluate(mode=>{
+   const key=window.StudyFlowStorageKey,s=JSON.parse(localStorage.getItem(key)||'{}');
+   s.courses=Array.isArray(s.courses)?s.courses:[];
+   let course=s.courses.find(x=>x&&x.active!==false);
+   if(!course){course={id:'essay-warning-course',name:'درس آزمون',grade:'8',track:'general',active:true,source:'custom'};s.courses.push(course)}
+   const id='essay-warning-'+mode;
+   s.questions=[{id,text:'سؤال آزمایشی برای بررسی هشدار خروج',type:mode,courseId:course.id,topic:'آزمایشی',maxPoints:5,rubric:'پاسخ دقیق و کامل',sampleAnswer:'پاسخ نمونه',options:mode==='mcq'?['گزینه الف','گزینه ب','گزینه پ','گزینه ت']:[],correct:0}];
+   s.quizRun={ids:[id],answers:{[id]:mode==='essay'?'پاسخ آزمایشی':0},index:0,courseId:course.id,mode,packageId:null,startedAt:Date.now(),endsAt:Date.now()+600000,title:'آزمون آزمایشی'};
+   localStorage.setItem(key,JSON.stringify(s));
+  },mode);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#todayDate',{state:'attached'});
+  await pageTo(page,'quiz');
+  await page.locator('[data-action="quiz-submit"]').waitFor({state:'visible'});
+ }
+ async function blocked(){
+  return page.evaluate(()=>{
+   const event=new Event('beforeunload',{cancelable:true});
+   window.dispatchEvent(event);
+   return event.defaultPrevented;
+  });
+ }
+ await seed('essay');
+ assert.equal(await blocked(),true,'leaving an unfinished essay quiz normally must still show the save warning');
+ await seed('mcq');
+ assert.equal(await blocked(),true,'leaving an unfinished multiple-choice quiz must still show the save warning');
+ await seed('essay');
+ page.on('popup',popup=>popup.close().catch(()=>{}));
+ await page.locator('[data-action="quiz-submit"]').click();
+ await page.waitForTimeout(120);
+ assert.equal(await blocked(),false,'moving from an essay quiz to its grading prompt must not show the unsaved-page warning');
+ console.log('PASS essay grading navigation warning is bypassed only for grading');
+}
+
 async function pass(browser,g,n){
  const ctx=await browser.newContext({viewport:{width:g.width,height:g.height},isMobile:g.isMobile,hasTouch:g.hasTouch,deviceScaleFactor:g.isMobile?2:1,serviceWorkers:'block'});
  await ctx.addInitScript(()=>{
@@ -182,6 +218,7 @@ async function pass(browser,g,n){
    }
    if(name==='home'||name==='planner')await p.screenshot({path:path.join(outputDir,g.mode+'-pass-'+n+'-'+name+'.png'),fullPage:true,animations:'disabled'});
   }
+  await verifyEssayGradeNavigationWarning(p);
   assert.deepEqual(errors,[],'JavaScript errors: '+errors.join(' | '));
   console.log('PASS '+g.label+' / '+n+' / '+g.width+'x'+g.height);
  }finally{await ctx.close()}

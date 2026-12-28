@@ -1279,7 +1279,7 @@ function normalize(value){
  s.version=Math.max(6,Number(source.version)||6);
  return s;
 }
-let state=loadState(),pageNow='home',modalHandler=null,modalGeneration=0,modalSubmitting=false,toastTimer=null,clockInterval=null,promptType='quiz',promptText='';
+let state=loadState(),pageNow='home',modalHandler=null,modalGeneration=0,modalSubmitting=false,toastTimer=null,clockInterval=null,promptType='quiz',promptText='',essayGradeExternalNavigation=false,essayGradeExternalNavigationTimer=null;
 window.__studyFlowDeviceMode=state.settings.deviceMode||'auto';updateDeviceMode();
 function save(render=true){try{localStorage.setItem(STUDYFLOW_STORAGE_KEY,JSON.stringify(state));}catch(e){notify('ذخیره‌سازی محلی در دسترس نیست؛ فایل پشتیبان بگیر.')}if(render)renderAll()}
 function notify(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
@@ -2128,6 +2128,11 @@ async function pasteChatGPTResponse(){
  }
 }
 let lastEssayGradePrompt='';
+function allowEssayGradeExternalNavigation(){
+ essayGradeExternalNavigation=true;
+ clearTimeout(essayGradeExternalNavigationTimer);
+ essayGradeExternalNavigationTimer=setTimeout(()=>{essayGradeExternalNavigation=false;essayGradeExternalNavigationTimer=null},1500);
+}
 function buildEssayGradePrompt(entries){
  const payload={grade:String(state.profile.grade||'8'),subject:courseName(state.questions.find(q=>q.id===entries[0]?.id)?.courseId||''),instructions:'تمام پاسخ‌های دانش‌آموز در همین پیام آمده است؛ هیچ سؤال تازه‌ای از او نپرس و از او نخواه پاسخ‌ها را دوباره تایپ کند. همه سؤال‌ها را یک‌جا تصحیح کن. برای پاسخ ناقص نمره جزئی بده و برای پاسخ خالی صفر ثبت کن. rubric معیار اصلی است و sample_answer فقط پاسخ راهنماست. برای هر سؤال بازخورد کوتاه، نکات درست و موارد نیازمند اصلاح را بنویس.',entries};
  return 'تو دبیر دقیق و منصف پایه '+payload.grade+' هستی. همین حالا تمام پاسخ‌های آزمون زیر را یک‌جا تصحیح کن.\n\nخروجی فقط JSON معتبر باشد؛ هیچ مقدمه، Markdown، کدبلاک یا سؤال تکمیلی ننویس. قالب دقیق: {"questions":[{"id":"شناسه ورودی","maxPoints":عدد,"earnedPoints":عدد,"feedback":"بازخورد","strengths":["نکته درست"],"improvements":["مورد نیازمند اصلاح"]}],"totalPoints":عدد,"earnedPoints":عدد,"overallFeedback":"جمع‌بندی کوتاه"}. برای هر شناسه ورودی دقیقاً یک نتیجه بساز و id را عیناً حفظ کن. maxPoints با max_points ورودی برابر باشد؛ earnedPoints بین صفر و maxPoints باشد. جمع کل‌ها باید دقیق محاسبه شوند.\n\nداده‌های آزمون (همه پاسخ‌ها داخل همین داده هستند):\n'+JSON.stringify(payload);
@@ -2148,6 +2153,8 @@ async function requestEssayGrade(){
   if(preview)preview.value=lastEssayGradePrompt;
   const chatUrl='https://chatgpt.com/',chatLink=panel?.querySelector('a[href^="https://chatgpt.com"]');
   if(chatLink)chatLink.href=chatUrl;
+  save(false);
+  allowEssayGradeExternalNavigation();
   let copyPromise=null;
   try{if(navigator.clipboard?.writeText)copyPromise=navigator.clipboard.writeText(lastEssayGradePrompt)}catch{}
   const chatTab=window.open(chatUrl,'_blank');
@@ -2734,9 +2741,10 @@ if(state.timer.endsAt){if(state.timer.endsAt>Date.now()){clockInterval=setInterv
 checkTimeReminders();if(state.settings.reminders){reminderInterval=setInterval(checkTimeReminders,20000)}else{reminderInterval=setInterval(checkTimeReminders,30000)}
 if(state.quizRun){startQuizClock()}
 window.addEventListener('beforeunload',e=>{
- if(state.quizRun&&$('#page-quiz')?.classList.contains('active')){e.preventDefault();e.returnValue=''}
+ if(!essayGradeExternalNavigation&&state.quizRun&&$('#page-quiz')?.classList.contains('active')){e.preventDefault();e.returnValue=''}
 });
 window.addEventListener('pagehide',()=>{
+ if(essayGradeExternalNavigation){essayGradeExternalNavigation=false;clearTimeout(essayGradeExternalNavigationTimer);essayGradeExternalNavigationTimer=null;return}
  if(state.quizRun&&$('#page-quiz')?.classList.contains('active'))pauseActiveQuiz(true);
 });
 window.addEventListener('pageshow',()=>{
