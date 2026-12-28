@@ -2741,7 +2741,8 @@ if(state.timer.endsAt){if(state.timer.endsAt>Date.now()){clockInterval=setInterv
 checkTimeReminders();if(state.settings.reminders){reminderInterval=setInterval(checkTimeReminders,20000)}else{reminderInterval=setInterval(checkTimeReminders,30000)}
 if(state.quizRun){startQuizClock()}
 window.addEventListener('beforeunload',e=>{
- if(!essayGradeExternalNavigation&&state.quizRun&&$('#page-quiz')?.classList.contains('active')){e.preventDefault();e.returnValue=''}
+ const movingEssayToGrading=state.quizRun?.mode==='essay'&&state.quizRun?.sentForGrading===true;
+ if(!essayGradeExternalNavigation&&!movingEssayToGrading&&state.quizRun&&$('#page-quiz')?.classList.contains('active')){e.preventDefault();e.returnValue=''}
 });
 window.addEventListener('pagehide',()=>{
  if(essayGradeExternalNavigation){essayGradeExternalNavigation=false;clearTimeout(essayGradeExternalNavigationTimer);essayGradeExternalNavigationTimer=null;return}
