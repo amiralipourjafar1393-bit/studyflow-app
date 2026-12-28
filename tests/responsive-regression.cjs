@@ -13,7 +13,7 @@ const groups=[
 ];
 async function fixture(page){
  return page.evaluate(()=>{
-  const key='studyflow-pro-v2',s=JSON.parse(localStorage.getItem(key)||'{}');
+  const key=window.StudyFlowStorageKey;if(!key)throw new Error('scoped storage key is missing');const s=JSON.parse(localStorage.getItem(key)||'{}');
   s.courses=Array.isArray(s.courses)?s.courses:[];
   let c=s.courses.find(x=>x&&x.active!==false&&!x.hiddenFromCourseList);
   if(!c){c={id:'regression-course',name:'درس آزمایشی',grade:'8',track:'general',active:true,source:'custom',progress:0,created:Date.now()};s.courses.push(c)}
@@ -30,6 +30,73 @@ async function fixture(page){
   return {today:d(0),yesterday:d(-1)};
  });
 }
+async function verifyStorageIsolation(browser,g,n){
+ const ctx=await browser.newContext({viewport:{width:g.width,height:g.height},serviceWorkers:'block'});
+ const modes=['web','pwa','native'];
+ const pages=[];
+ try{
+  for(const mode of modes){
+   const p=await ctx.newPage();
+   await p.addInitScript(value=>{
+    if(!localStorage.getItem('studyflow-pro-v2')){
+     localStorage.setItem('studyflow-pro-v2',JSON.stringify({version:6,migrationProbe:'legacy-data-preserved',profile:{grade:'8',track:'general',setupDone:true}}));
+    }
+    if(value==='native')window.StudyFlowNativeApp=true;
+    if(value==='pwa')Object.defineProperty(navigator,'standalone',{configurable:true,value:true});
+   },mode);
+   await p.goto(baseUrl,{waitUntil:'domcontentloaded'});
+   await p.waitForSelector('#todayDate',{state:'attached',timeout:15000});
+   const initial=await p.evaluate(()=>({
+    context:window.StudyFlowStorageContext,
+    key:window.StudyFlowStorageKey,
+    seed:JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'null')?.migrationProbe,
+    authKey:window.StudyFlowAuthStorageKey
+   }));
+   assert.equal(initial.context,mode,'storage context was detected incorrectly for '+mode);
+   assert.equal(initial.key,'studyflow-pro-v2:'+mode,'unexpected storage key for '+mode);
+   assert.equal(initial.seed,'legacy-data-preserved','legacy data was not preserved during one-time migration for '+mode);
+   assert.equal(initial.authKey,'studyflow-ai-auth-v1:'+mode,'AI login storage is not scoped for '+mode);
+   pages.push(p);
+  }
+  const keys=await Promise.all(pages.map(p=>p.evaluate(()=>{
+   const key=window.StudyFlowStorageKey;
+   const value=JSON.parse(localStorage.getItem(key)||'{}');
+   value.isolationProbe=window.StudyFlowStorageContext;
+   localStorage.setItem(key,JSON.stringify(value));
+   return key;
+  })));
+  assert.equal(new Set(keys).size,3,'website, installed PWA, and Android app must have three separate storage keys');
+  for(const p of pages){
+   const stored=await p.evaluate(allKeys=>Object.fromEntries(allKeys.map(key=>[
+    key,JSON.parse(localStorage.getItem(key)||'null')?.isolationProbe||null
+   ])),keys);
+   for(const mode of modes){
+    const key='studyflow-pro-v2:'+mode;
+    assert.equal(stored[key],mode,'saving in one app changed or shared another app storage value: '+JSON.stringify(stored));
+   }
+  }
+  for(let i=0;i<pages.length;i++){
+   await pages[i].reload({waitUntil:'domcontentloaded'});
+   const marker=await pages[i].evaluate(()=>({
+    context:window.StudyFlowStorageContext,
+    value:JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').isolationProbe
+   }));
+   assert.equal(marker.context,modes[i]);
+   assert.equal(marker.value,modes[i],'app state was not retained independently after reload');
+  }
+  await pageTo(pages[0],'settings');
+  pages[0].on('dialog',dialog=>dialog.accept());
+  await pages[0].locator('[data-action="reset"]').click();
+  await pages[0].waitForFunction(()=>document.querySelector('#toast')?.classList.contains('show'));
+  const afterReset=await pages[0].evaluate(keys=>({
+   own:JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').isolationProbe||null,
+   others:keys.slice(1).map(key=>JSON.parse(localStorage.getItem(key)||'null')?.isolationProbe||null)
+  }),keys);
+  assert.equal(afterReset.own,null,'reset must clear only this environment’s records');
+  assert.deepEqual(afterReset.others,['pwa','native'],'reset in the website must not delete PWA or Android data');
+  console.log('PASS storage isolation / '+g.label+' / '+n);
+ }finally{await ctx.close()}
+}
 async function pageTo(p,name){
  await p.evaluate(n=>{const e=[...document.querySelectorAll('[data-page]')].find(x=>x.dataset.page===n);if(!e)throw new Error('missing page button '+n);e.click()},name);
  await p.waitForSelector('#page-'+name+'.active');
@@ -45,6 +112,8 @@ async function pass(browser,g,n){
  try{
   await p.goto(baseUrl,{waitUntil:'domcontentloaded'});await p.waitForSelector('#todayDate',{state:'attached',timeout:15000});
   await p.waitForFunction(m=>document.documentElement.dataset.deviceMode===m,g.mode,{timeout:10000});
+  assert.equal(await p.evaluate(()=>window.StudyFlowStorageContext),'native','installed Android app must use its own storage namespace');
+  await verifyStorageIsolation(browser,g,n);
   const box=await p.evaluate(()=>({w:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth,pages:document.querySelectorAll('section.page').length}));
   assert.ok(box.pages>5&&box.sw<=box.w+12,'initial responsive layout overflow: '+JSON.stringify(box));
   const dates=await fixture(p);await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#todayDate',{state:'attached'});
@@ -76,7 +145,7 @@ async function pass(browser,g,n){
   await p.locator('#modalBody input[name="count"]').fill('3');await p.locator('#modalSubmit').click();
   await p.waitForTimeout(300);
   const reviewTransition=await p.evaluate(()=>{
-   const saved=JSON.parse(localStorage.getItem('studyflow-pro-v2')||'{}');
+   const saved=JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}');
    return {
     modalOpen:!!document.querySelector('#modalBackdrop')?.classList.contains('show'),
     activePages:[...document.querySelectorAll('section.page.active')].map(x=>x.id),
@@ -96,7 +165,7 @@ async function pass(browser,g,n){
   const value=await select.locator('option').evaluateAll(xs=>xs.find(x=>x.value)?.value||'');
   assert.ok(value,'course field is empty');await select.selectOption(value);await p.locator('#modalSubmit').click();
   await p.waitForFunction(()=>!document.querySelector('#modalBackdrop')?.classList.contains('show'));
-  assert.equal(await p.evaluate(()=>(JSON.parse(localStorage.getItem('studyflow-pro-v2')||'{}').tasks||[]).some(x=>x.title==='تکلیف فرم آزمایشی')),true);
+  assert.equal(await p.evaluate(()=>(JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').tasks||[]).some(x=>x.title==='تکلیف فرم آزمایشی')),true);
 
   for(const name of ['home','school','time','planner','tasks','exams','quiz','settings']){
    await pageTo(p,name);

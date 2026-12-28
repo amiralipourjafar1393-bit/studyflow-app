@@ -6,7 +6,7 @@ import { LiveUpdate } from '@capawesome/capacitor-live-update';
 const UPDATE_MANIFEST_URL = 'https://amiralipourjafar1393-bit.github.io/studyflow-app/native-update.json';
 const UPDATE_BASE_URL = 'https://amiralipourjafar1393-bit.github.io/studyflow-app/native-updates/';
 const NATIVE_VERSION_CODE = 2;
-const CHECK_KEY = 'studyflow-native-live-update-last-check-v2';
+const CHECK_KEY = 'studyflow-native-live-update-last-check-v2:native';
 const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 let updateCheckPromise = null;
 let appReady = false;
@@ -15,7 +15,7 @@ let retryAttempts = 0;
 
 function publishStatus(state, message, extra = {}) {
   const payload = { state, message, checkedAt: Date.now(), ...extra };
-  try { localStorage.setItem('studyflow-native-update-status-v2', JSON.stringify(payload)); } catch {}
+  try { localStorage.setItem('studyflow-native-update-status-v2:native', JSON.stringify(payload)); } catch {}
   window.dispatchEvent(new CustomEvent('studyflow-native-update-status', { detail: payload }));
 }
 
