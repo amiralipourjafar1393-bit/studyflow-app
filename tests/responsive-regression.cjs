@@ -58,22 +58,24 @@ async function verifyStorageIsolation(browser,g,n){
    assert.equal(initial.authKey,'studyflow-ai-auth-v1:'+mode,'AI login storage is not scoped for '+mode);
    pages.push(p);
   }
-  const keys=await Promise.all(pages.map(p=>p.evaluate(()=>{
-   const key=window.StudyFlowStorageKey;
-   const value=JSON.parse(localStorage.getItem(key)||'{}');
-   value.isolationProbe=window.StudyFlowStorageContext;
-   localStorage.setItem(key,JSON.stringify(value));
-   return key;
-  })));
-  assert.equal(new Set(keys).size,3,'website, installed PWA, and Android app must have three separate storage keys');
+  const keys=[];
   for(const p of pages){
-   const stored=await p.evaluate(allKeys=>Object.fromEntries(allKeys.map(key=>[
-    key,JSON.parse(localStorage.getItem(key)||'null')?.isolationProbe||null
-   ])),keys);
-   for(const mode of modes){
-    const key='studyflow-pro-v2:'+mode;
-    assert.equal(stored[key],mode,'saving in one app changed or shared another app storage value: '+JSON.stringify(stored));
-   }
+   keys.push(await p.evaluate(()=>{
+    const key=window.StudyFlowStorageKey;
+    const value=JSON.parse(localStorage.getItem(key)||'{}');
+    value.isolationProbe=window.StudyFlowStorageContext;
+    localStorage.setItem(key,JSON.stringify(value));
+    return key;
+   }));
+  }
+  assert.equal(new Set(keys).size,3,'website, installed PWA, and Android app must have three separate storage keys');
+  for(let i=0;i<pages.length;i++){
+   const stored=await pages[i].evaluate(()=>({
+    key:window.StudyFlowStorageKey,
+    value:JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'null')?.isolationProbe||null
+   }));
+   assert.equal(stored.key,'studyflow-pro-v2:'+modes[i]);
+   assert.equal(stored.value,modes[i],'the '+modes[i]+' app did not retain its own saved records');
   }
   for(let i=0;i<pages.length;i++){
    await pages[i].reload({waitUntil:'domcontentloaded'});
@@ -88,12 +90,11 @@ async function verifyStorageIsolation(browser,g,n){
   pages[0].on('dialog',dialog=>dialog.accept());
   await pages[0].locator('[data-action="reset"]').click();
   await pages[0].waitForFunction(()=>document.querySelector('#toast')?.classList.contains('show'));
-  const afterReset=await pages[0].evaluate(keys=>({
-   own:JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').isolationProbe||null,
-   others:keys.slice(1).map(key=>JSON.parse(localStorage.getItem(key)||'null')?.isolationProbe||null)
-  }),keys);
-  assert.equal(afterReset.own,null,'reset must clear only this environment’s records');
-  assert.deepEqual(afterReset.others,['pwa','native'],'reset in the website must not delete PWA or Android data');
+  const ownAfterReset=await pages[0].evaluate(()=>JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').isolationProbe||null);
+  const otherAfterReset=[];
+  for(const p of pages.slice(1))otherAfterReset.push(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').isolationProbe||null));
+  assert.equal(ownAfterReset,null,'reset must clear only this environment’s records');
+  assert.deepEqual(otherAfterReset,['pwa','native'],'reset in the website must not delete PWA or Android data');
   console.log('PASS storage isolation / '+g.label+' / '+n);
  }finally{await ctx.close()}
 }
