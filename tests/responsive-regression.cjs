@@ -114,6 +114,7 @@ async function verifyEssayGradeNavigationWarning(browser,g){
   try{
    await page.goto(baseUrl,{waitUntil:'domcontentloaded'});
    await page.waitForSelector('#todayDate',{state:'attached'});
+   await page.waitForFunction(()=>typeof window.StudyFlowStorageKey==='string'&&window.StudyFlowStorageKey.length>0&&typeof window.StudyFlowStorageContext==='string');
    await page.evaluate(mode=>{
     const key=window.StudyFlowStorageKey,s=JSON.parse(localStorage.getItem(key)||'{}');
     s.courses=Array.isArray(s.courses)?s.courses:[];
@@ -126,6 +127,7 @@ async function verifyEssayGradeNavigationWarning(browser,g){
    },mode);
    await page.reload({waitUntil:'domcontentloaded'});
    await page.waitForSelector('#todayDate',{state:'attached'});
+   await page.waitForFunction(()=>typeof window.StudyFlowStorageKey==='string'&&window.StudyFlowStorageKey.length>0&&typeof window.StudyFlowStorageContext==='string');
    await pageTo(page,'quiz');
    await page.locator('[data-action="quiz-submit"]').waitFor({state:'visible'});
    if(submitForGrading){
