@@ -1,8 +1,7 @@
 name: Deploy StudyFlow to GitHub Pages
 # Publishes the current native installer and verified offline OTA bundle from the repository.
+# Web publishing is manual; Android APK publication runs separately.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
