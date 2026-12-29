@@ -2547,7 +2547,7 @@ function ensureAutomaticQuestionPackages(){
   }
   const ids=[...new Set([...(pack.questionIds||[]).map(String),...group.questions.map(q=>String(q.id))])];
   if(!arrayEqual(pack.questionIds,ids)){pack.questionIds=ids;pack.updatedAt=Date.now();changed=true}
-  for(const q of group){
+  for(const q of group.questions){
    if(String(q.packageId||'')!==String(pack.id))assign(q,'packageId',pack.id);
   }
  }
