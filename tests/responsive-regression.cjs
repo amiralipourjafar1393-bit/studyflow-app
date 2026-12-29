@@ -145,6 +145,52 @@ async function verifyEssayGradeNavigationWarning(browser,g){
  console.log('PASS essay grading navigation warning is bypassed only for grading');
 }
 
+async function verifyTimerCompletionAlerts(browser,g){
+ const ctx=await browser.newContext({viewport:{width:g.width,height:g.height},serviceWorkers:'block'});
+ try{
+  const p=await ctx.newPage();
+  await p.addInitScript(()=>{
+   window.__studyFlowVibrationPatterns=[];
+   window.__studyFlowToneFrequencies=[];
+   Object.defineProperty(navigator,'vibrate',{configurable:true,value:pattern=>{window.__studyFlowVibrationPatterns.push(Array.isArray(pattern)?pattern.slice():pattern);return true}});
+   class TestAudioContext{
+    constructor(){this.state='running';this.currentTime=0;this.destination={}}
+    resume(){this.state='running';return Promise.resolve()}
+    createOscillator(){
+     const scope=window;
+     return {type:'sine',frequency:{setValueAtTime(value){scope.__studyFlowToneFrequencies.push(value)}},connect(){},start(){},stop(){}};
+    }
+    createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}}
+   }
+   window.AudioContext=TestAudioContext;
+   window.webkitAudioContext=TestAudioContext;
+   let currentTime=Date.now();
+   Date.now=()=>currentTime;
+   window.__advanceStudyFlowClock=milliseconds=>{currentTime+=milliseconds};
+  });
+  await p.goto(baseUrl,{waitUntil:'domcontentloaded'});
+  await p.waitForSelector('#todayDate',{state:'attached',timeout:15000});
+  await fixture(p);
+  await p.reload({waitUntil:'domcontentloaded'});
+  await p.waitForSelector('#todayDate',{state:'attached',timeout:15000});
+  await pageTo(p,'focus');
+  const course=await p.locator('#focusCourse option').evaluateAll(options=>options.find(option=>option.value)?.value||'');
+  assert.ok(course,'focus timer has no selectable course');
+  await p.locator('#focusCourse').selectOption(course);
+  await p.locator('#focusCustomMinutes').fill('1');
+  await p.locator('[data-action="apply-focus-custom"]').click();
+  await p.locator('#timerStart').click();
+  assert.match(await p.locator('#timerStart').innerText(),/مکث/,'timer did not start');
+  await p.evaluate(()=>window.__advanceStudyFlowClock(62000));
+  await p.waitForFunction(()=>window.__studyFlowVibrationPatterns.length===1&&window.__studyFlowToneFrequencies.length===3,{timeout:5000});
+  assert.deepEqual(await p.evaluate(()=>window.__studyFlowVibrationPatterns[0]),[350,150,350,150,550],'timer completion did not request the vibration pattern');
+  assert.deepEqual(await p.evaluate(()=>window.__studyFlowToneFrequencies),[880,740,880],'timer completion did not play the three-note sound');
+  assert.match(await p.locator('#timerMode').innerText(),/استراحت/,'focus completion did not transition to break mode');
+  await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(()=>window.__studyFlowVibrationPatterns.length),1,'timer completion alert repeated after ending');
+  console.log('PASS timer completion sound and vibration / '+g.label);
+ }finally{await ctx.close()}
+}
 async function pass(browser,g,n){
  const ctx=await browser.newContext({viewport:{width:g.width,height:g.height},isMobile:g.isMobile,hasTouch:g.hasTouch,deviceScaleFactor:g.isMobile?2:1,serviceWorkers:'block'});
  await ctx.addInitScript(()=>{
@@ -230,7 +276,7 @@ async function pass(browser,g,n){
   await p.waitForFunction(()=>!document.querySelector('#modalBackdrop')?.classList.contains('show'));
   assert.equal(await p.evaluate(()=>(JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').tasks||[]).some(x=>x.title==='تکلیف فرم آزمایشی')),true);
 
-  for(const name of ['home','school','time','planner','tasks','exams','quiz','settings']){
+  for(const name of ['home','school','time','focus','planner','tasks','exams','quiz','settings']){
    await pageTo(p,name);
    const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+12);
    assert.equal(overflow,false,'horizontal overflow in '+name);
@@ -245,6 +291,7 @@ async function pass(browser,g,n){
    if(name==='home'||name==='planner')await p.screenshot({path:path.join(outputDir,g.mode+'-pass-'+n+'-'+name+'.png'),fullPage:true,animations:'disabled'});
   }
   await verifyEssayGradeNavigationWarning(browser,g);
+  if(g.mode==='mobile'&&n===1)await verifyTimerCompletionAlerts(browser,g);
   assert.deepEqual(errors,[],'JavaScript errors: '+errors.join(' | '));
   console.log('PASS '+g.label+' / '+n+' / '+g.width+'x'+g.height);
  }finally{await ctx.close()}

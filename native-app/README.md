@@ -22,4 +22,6 @@ The workflow `.github/workflows/build-android-apk.yml` builds the APK. The workf
 - Display name: `درس‌یار`
 - Capacitor: `8.7.2`
 - Live Update plugin: `8.9.0`
-- Native version code: `2`
+- Native version code: `3`
+- Native version name: `1.2.0`
+- Android vibration permission: enabled for timer alerts

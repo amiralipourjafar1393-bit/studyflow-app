@@ -76,6 +76,27 @@ jobs:
         working-directory: native-app
         run: npx cap add android
 
+      - name: Enable vibration permission for timer alerts
+        working-directory: native-app
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          text = path.read_text()
+          permission = '<uses-permission android:name="android.permission.VIBRATE" />'
+          if permission not in text:
+              start = text.find("<manifest")
+              if start < 0:
+                  raise SystemExit("Android manifest opening tag was not found")
+              end = text.find(">", start)
+              if end < 0:
+                  raise SystemExit("Android manifest opening tag is incomplete")
+              text = text[:end + 1] + "\n    " + permission + text[end + 1:]
+          path.write_text(text)
+          PY
+          grep -q 'android.permission.VIBRATE' android/app/src/main/AndroidManifest.xml
+
       - name: Set native app version
         working-directory: native-app
         shell: bash
@@ -85,15 +106,15 @@ jobs:
           import re
           path = Path("android/app/build.gradle")
           text = path.read_text()
-          text, count_code = re.subn(r"versionCode\s+\d+", "versionCode 2", text, count=1)
-          text, count_name = re.subn(r"versionName\s+['\"][^'\"]+['\"]", 'versionName "1.1.0"', text, count=1)
+          text, count_code = re.subn(r"versionCode\s+\d+", "versionCode 3", text, count=1)
+          text, count_name = re.subn(r"versionName\s+['\"][^'\"]+['\"]", 'versionName "1.2.0"', text, count=1)
           if count_code != 1 or count_name != 1:
               raise SystemExit("Could not set Android versionCode 2 / versionName 1.1.0")
           path.write_text(text)
           PY
           grep -q 'applicationId "com.studyflow.app"' android/app/build.gradle
-          grep -q 'versionCode 2' android/app/build.gradle
-          grep -q 'versionName "1.1.0"' android/app/build.gradle
+          grep -q 'versionCode 3' android/app/build.gradle
+          grep -q 'versionName "1.2.0"' android/app/build.gradle
 
       - name: Generate native app icon
         working-directory: native-app
@@ -117,7 +138,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)"
           test -x "$AAPT"
           "$AAPT" dump badging "$APK" | grep -q "package: name='com.studyflow.app'"
-          "$AAPT" dump badging "$APK" | grep -q "versionCode='2'"
+          "$AAPT" dump badging "$APK" | grep -q "versionCode='3'"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
           "$APKSIGNER" verify "$APK"
           echo "APK package, versionCode and signature structure verified."
@@ -126,7 +147,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: studyflow-android-apk-v1.1.0
+          name: studyflow-android-apk-v1.2.0
           path: native-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
@@ -146,5 +167,5 @@ jobs:
             echo "The published APK is already current."
             exit 0
           fi
-          git commit -m "Publish StudyFlow Android v1.1.0 APK"
+          git commit -m "Publish StudyFlow Android v1.2.0 APK"
           git push origin HEAD:main
