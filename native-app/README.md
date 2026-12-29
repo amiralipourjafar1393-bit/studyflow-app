@@ -22,6 +22,7 @@ The workflow `.github/workflows/build-android-apk.yml` builds the APK. The workf
 - Display name: `درس‌یار`
 - Capacitor: `8.7.2`
 - Live Update plugin: `8.9.0`
-- Native version code: `3`
-- Native version name: `1.2.0`
+- Native version code: `4`
+- Native version name: `1.3.0`
 - Android vibration permission: enabled for timer alerts
+- Exam records automatically count as completed at 8:00 AM on their exam date; past exams are hidden from the upcoming list.
