@@ -142,11 +142,14 @@ async function verifyEssayGradeNavigationWarning(browser,g){
     await page.locator('[data-action="quiz-submit"]').click();
     await page.waitForTimeout(120);
    }
-   return await page.evaluate(()=>{
+   const unloadResult=await page.evaluate(()=>{
     const event=new Event('beforeunload',{cancelable:true});
-    window.dispatchEvent(event);
-    return event.defaultPrevented;
+    const dispatchAllowed=window.dispatchEvent(event);
+    let saved={};try{saved=JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}')}catch{}
+    return {defaultPrevented:event.defaultPrevented,dispatchAllowed,activePage:document.querySelector('#page-quiz')?.classList.contains('active'),mode:saved.quizRun?.mode,sentForGrading:saved.quizRun?.sentForGrading,button:!!document.querySelector('#page-quiz.active #quizRunner [data-action="quiz-submit"]')};
    });
+   if(!unloadResult.defaultPrevented)throw new Error('beforeunload diagnostic: '+JSON.stringify(unloadResult)+'; page errors: '+pageErrors.join(' | '));
+   return unloadResult.defaultPrevented;
   }finally{await ctx.close()}
  }
  assert.equal(await scenario('essay',false),true,'leaving an unfinished essay quiz normally must still show the save warning');
