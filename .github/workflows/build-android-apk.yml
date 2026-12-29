@@ -42,17 +42,13 @@ jobs:
         working-directory: native-app
         run: npm install --no-audit --no-fund
 
-      - name: Prepare bundled StudyFlow web app
+      - name: Prepare bundled StudyFlow Android app
         working-directory: native-app
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y librsvg2-bin
           mkdir -p www assets
           cp ../index.html ../ai-config.js ../manifest.webmanifest ../icon-v72.svg www/
-          rsvg-convert --width=192 --height=192 --output=www/icon-192-v72.png ../icon-v72.svg
-          rsvg-convert --width=512 --height=512 --output=www/icon-512-v72.png ../icon-v72.svg
           sed 's/width="512" height="512"/width="1024" height="1024"/' ../icon-v72.svg > assets/logo.svg
           npm run build:live-update
           python3 - <<'PY'
