@@ -109,7 +109,8 @@ async function verifyEssayGradeNavigationWarning(browser,g){
    window.StudyFlowNativeApp=true;
    Object.defineProperty(window,'Capacitor',{configurable:true,value:{isNativePlatform:()=>true,getPlatform:()=>'android'}});
   });
-  const page=await ctx.newPage();
+  const page=await ctx.newPage(),pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
   page.on('popup',popup=>popup.close().catch(()=>{}));
   try{
    await page.goto(baseUrl,{waitUntil:'domcontentloaded'});
@@ -128,8 +129,15 @@ async function verifyEssayGradeNavigationWarning(browser,g){
    await page.reload({waitUntil:'domcontentloaded'});
    await page.waitForSelector('#todayDate',{state:'attached'});
    await page.waitForFunction(()=>typeof window.StudyFlowStorageKey==='string'&&window.StudyFlowStorageKey.length>0&&typeof window.StudyFlowStorageContext==='string');
+   await page.waitForFunction(()=>{try{const saved=JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}');return Array.isArray(saved.questions)&&saved.questions.length===1&&Array.isArray(saved.quizRun?.ids)&&saved.quizRun.ids.length===1}catch{return false}},{timeout:10000});
    await pageTo(page,'quiz');
-   await page.locator('[data-action="quiz-submit"]').waitFor({state:'visible'});
+   await page.locator('#page-quiz.active #quizRunner [data-action="quiz-submit"]').waitFor({state:'visible',timeout:10000}).catch(async error=>{
+    const diagnostic=await page.evaluate(()=>{
+     let saved={};try{saved=JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}')}catch{}
+     return {storageKey:window.StudyFlowStorageKey,context:window.StudyFlowStorageContext,quizRun:saved.quizRun,questionCount:saved.questions?.length,activePages:[...document.querySelectorAll('section.page.active')].map(x=>x.id),runner:document.querySelector('#quizRunner')?.innerHTML?.slice(0,1200)||''};
+    });
+    throw new Error('Quiz runner diagnostic: '+JSON.stringify(diagnostic)+'; page errors: '+pageErrors.join(' | ')+'; '+error.message);
+   });
    if(submitForGrading){
     await page.locator('[data-action="quiz-submit"]').click();
     await page.waitForTimeout(120);
