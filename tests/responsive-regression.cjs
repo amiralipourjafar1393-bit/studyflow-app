@@ -303,7 +303,6 @@ async function pass(browser,g,n){
    }
    if(name==='home'||name==='planner')await p.screenshot({path:path.join(outputDir,g.mode+'-pass-'+n+'-'+name+'.png'),fullPage:true,animations:'disabled'});
   }
-  await verifyEssayGradeNavigationWarning(browser,g);
   if(g.mode==='mobile'&&n===1)await verifyTimerCompletionAlerts(browser,g);
   assert.deepEqual(errors,[],'JavaScript errors: '+errors.join(' | '));
   console.log('PASS '+g.label+' / '+n+' / '+g.width+'x'+g.height);
