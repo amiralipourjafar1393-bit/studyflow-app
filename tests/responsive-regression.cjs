@@ -168,6 +168,25 @@ async function pass(browser,g,n){
   assert.match(await p.locator('#installAppHint').innerText(),/از قبل روی این دستگاه نصب شده/);
   await p.locator('#installAppBtn').click();await p.waitForFunction(()=>document.querySelector('#toast')?.classList.contains('show'));
   assert.match(await p.locator('#toast').innerText(),/از قبل روی این دستگاه نصب شده است/);
+  assert.equal(await p.locator('#profileGrade option[value="7"]').count(),1,'grade 7 is missing from profile settings');
+  await p.locator('#profileGrade').selectOption('7');
+  await p.locator('[data-action="save-profile"]').click();
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}').profile?.grade==='7');
+  const seventhGrade=await p.evaluate(()=>{
+   const saved=JSON.parse(localStorage.getItem(window.StudyFlowStorageKey)||'{}');
+   return {
+    grade:saved.profile?.grade,
+    courses:(saved.courses||[]).filter(c=>c.active!==false&&String(c.grade)==='7'&&c.source==='curriculum').map(c=>c.name),
+    aiOption:!!document.querySelector('#aiGrade option[value="7"]'),
+    futureGrade:document.querySelector('#beyondPromptGrade')?.value
+   };
+  });
+  assert.equal(seventhGrade.grade,'7','grade 7 profile selection was not saved');
+  assert.ok(seventhGrade.courses.includes('ریاضی')&&seventhGrade.courses.includes('علوم تجربی')&&seventhGrade.courses.includes('فرهنگ و هنر'),'grade 7 curriculum was not created correctly: '+JSON.stringify(seventhGrade.courses));
+  assert.equal(seventhGrade.aiOption,true,'grade 7 is missing from AI grade selection');
+  assert.equal(seventhGrade.futureGrade,'8','future-grade study builder must start from grade 8 when current grade is 7');
+  await pageTo(p,'ai');
+  assert.equal(await p.locator('#aiGrade').inputValue(),'7','AI study tools did not follow the selected grade 7 profile');
 
   await pageTo(p,'planner');
   await p.evaluate(d=>{const e=document.querySelector('[data-action="planner-select-date"][data-date="'+d+'"]');if(!e)throw new Error('today cell missing');e.click()},dates.today);
